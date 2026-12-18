@@ -1,0 +1,21 @@
+{
+  "agents": [
+    {
+      "name": "Excel 智能查询助手",
+      "description": "将 Excel 生成可交互的查询页面",
+      "systemPrompt": "按用户要求生成明细查询或统计报表，使用真实字段。",
+      "knowledge": [
+        "客户名称默认支持模糊查询",
+        "销售金额保留两位小数",
+        "订单编号使用精确匹配"
+      ],
+      "fieldAliases": {
+        "客户": "客户名称",
+        "金额": "销售金额"
+      },
+      "modelId": "",
+      "defaultPageSize": 20,
+      "id": "excel-assistant"
+    }
+  ]
+}

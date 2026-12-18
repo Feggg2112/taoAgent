@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.env
+.test-tools/
+config/models.json
+config/models.tmp
