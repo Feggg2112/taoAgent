@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视觉稿 · 工作台 · Agent Studio</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--accent:#6549e8;--line:#e5e6ef;--muted:#737991;--soft:#f6f7fc;--paper:white;--ink:#212339}
+body{margin:0;color:var(--ink);background:#f4f5fa;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header,strong,a,b,button,.line,.privacy,#filename,.toolbar div,#empty div,#pages div,#search div,#suggest{display:flex;align-items:center;gap:8px}
+header{height:68px;background:white;padding:0 2.3vw;border-bottom:1px solid var(--line);gap:2vw}
+strong{font-size:20px;letter-spacing:-.7px;margin-right:2vw}
+strong svg{background:linear-gradient(135deg,#9378ff,#563ad7);padding:6px;border-radius:10px;color:white;width:34px;height:34px}
+a{height:100%;color:#626980;text-decoration:none;border-bottom:3px solid transparent;padding:3px 6px 0}
+a.active,a:hover{color:var(--accent);border-color:var(--accent);font-weight:600}
+.privacy{margin-left:auto;font-size:12px;color:var(--muted)}
+.privacy svg{width:15px}
+main{display:grid;grid-template-columns:clamp(340px,30vw,480px) minmax(0,1fr);height:calc(100dvh - 68px);padding:20px;gap:18px}
+.panel,dialog{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #30326205}
+aside,article,#view{display:flex;flex-direction:column;min-height:0;min-width:0}
+aside{padding:0;gap:0;overflow:hidden;--inset:18px}
+#sidebarScroll{display:flex;flex:1;flex-direction:column;min-height:0;padding:var(--inset);gap:12px;overflow:hidden}
+#sidebarScroll>*{flex-shrink:0;min-width:0}
+aside section{grid-template-columns:minmax(0,1fr)}
+.line{justify-content:space-between}
+b{font-size:15px}
+b svg,#fields small{color:var(--accent)}
+small{font-size:12px;color:var(--muted)}
+#mode,.badge{font-size:12px;border-radius:6px;padding:3px 8px;background:#f1edff;color:var(--accent);max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button,select,input,textarea{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--line);padding:8px 12px;min-width:0;background:var(--paper)}
+button{cursor:pointer;font-size:13px;justify-content:center;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+button.primary,button.primary:hover:not(:disabled),#pages .selected{background:var(--accent);color:white;border-color:var(--accent)}
+button:disabled:not(.selected){opacity:.48;cursor:default}
+input,select,textarea{width:100%}
+select{cursor:pointer}
+section{border-block:1px solid var(--line);padding:16px 0;display:grid;gap:10px}
+#drop{display:grid;background:#f9f8ff;border:dashed 1px #c4b9f5;color:var(--accent);padding:15px 4px;gap:3px;white-space:normal}
+#filename{overflow-wrap:anywhere;justify-content:center;font-weight:600}
+#clear{padding:0;border:0;color:var(--muted)}
+#fields{display:flex;flex-wrap:wrap;gap:7px;max-height:clamp(220px,32dvh,360px);overflow:auto;align-content:flex-start}
+#fields button,#suggest button{font-size:13px;padding:6px 9px;gap:5px;max-width:100%;white-space:normal;overflow-wrap:anywhere;color:var(--accent)}
+#suggest{flex:none;flex-wrap:wrap;gap:5px;margin:6px var(--inset) 8px}
+#suggest button{font-size:12px;padding:4px 7px;border-color:#ded9fc}
+#chat{flex:1 0 260px;min-height:clamp(260px,35dvh,420px);overflow:hidden;font-size:14px;line-height:1.8}
+#chat div{padding:10px 14px;border-radius:4px 13px 13px;background:var(--soft);margin-bottom:9px;max-width:94%;overflow-wrap:anywhere;white-space:pre-wrap}
+#chat .user{margin-left:auto;background:#eeeaff;color:#4931b3;border-radius:13px 4px 13px 13px}
+#chat .error{color:#b64825;background:#fff4ea}
+#composer{flex:none;margin:0 var(--inset) var(--inset);background:white;box-shadow:0 -5px 16px #3a35600a;border:1px solid #d9d7e8;border-radius:12px;padding:12px}
+textarea{resize:vertical}
+#composer textarea{display:block;height:52px;min-height:44px;max-height:32dvh;resize:vertical;outline:none;padding:0;border:0;font-size:14px}
+#send{padding:6px;background:var(--accent);color:white;border-color:var(--accent)}
+.toolbar{border-bottom:1px solid var(--line);padding:15px 22px}
+.toolbar button:not(.primary){border:none;padding-inline:7px}
+#view{background:var(--paper);color:var(--ink);padding:20px;flex:1;border-radius:14px;gap:12px}
+h2{font-size:18px;margin:0;overflow-wrap:anywhere}
+#summary,#pages{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+#search{display:grid;gap:12px;align-items:end;padding:4px}
+#search label{font-size:13px;overflow-wrap:anywhere}
+#search label div{margin-top:5px;display:flex;align-items:center;gap:6px}
+#search input,#search select{padding:7px 6px;height:36px}
+#search .actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+#scroll{overflow:auto;border:1px solid var(--line);border-radius:9px;flex:1;min-height:110px}
+table{border-spacing:0;width:100%;font-size:13px;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:0 14px;border-bottom:1px solid var(--line);height:var(--height,42px)}
+th{background:var(--head,var(--soft));color:var(--head-text,inherit);height:42px;position:sticky;top:0}
+th button{display:inline;padding:0;font-weight:600;background:none;border:0}
+#pages button{padding:4px 10px}
+.business-blue{--accent:#2467d7;--soft:#f4f8fe;--head:#e6efff}
+.striped tr:nth-child(even){background:var(--soft)}
+tbody tr:hover{background:#8875f414!important}
+.badge-table{font-size:12px;border-radius:6px;padding:3px 8px}
+</style>
+<body>
+<header>
+  <strong><svg viewBox="0 0 24 24"><path d="M3 7 12 2l9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5"/></svg>Agent Studio</strong>
+  <a class="active" href="#"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>智能体工作台</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M12 3v4m-2-4h4 M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2 M8 12v2m8-2v2 M1 12v3m22-3v3"/></svg>智能体管理</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg>模型管理</a>
+  <span class="privacy"><svg viewBox="0 0 24 24"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3"/></svg>数据在本地处理</span>
+</header>
+<main>
+  <aside class="panel">
+    <div id="sidebarScroll">
+      <div class="line"><b><svg viewBox="0 0 24 24"><path d="M12 3v4m-2-4h4 M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2 M8 12v2m8-2v2 M1 12v3m22-3v3"/></svg>当前智能体</b><small id="mode">离线演示</small></div>
+      <select aria-label="选择智能体"><option>Excel 智能查询助手</option></select>
+      <section>
+        <div class="line"><b><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg>数据源</b><button id="clear">清空</button></div>
+        <button id="drop"><span id="filename"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg>销售订单示例.xlsx</span><small id="hint">126 行 · 6 列 · 点击更换</small></button>
+        <select aria-label="工作表"><option>A</option></select>
+        <div id="fields">
+          <button><small>T</small>客户名称</button>
+          <button><small>#</small>订单编号</button>
+          <button><small>#</small>销售金额</button>
+          <button><small>T</small>订单状态</button>
+          <button><small>日</small>创建日期</button>
+          <button><small>T</small>所属区域</button>
+        </div>
+      </section>
+      <div class="line"><b><svg viewBox="0 0 24 24"><path d="M10 4c1 7 2 8 8 9-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-9ZM19 2v6m-3-3h6"/></svg>智能体对话</b></div>
+      <div id="chat">
+        <div>已读取 A 表。点击字段可插入名称，也可以试试下方的示例指令。</div>
+        <div class="user">查询客户名称、销售金额、订单状态、创建日期，客户名称作为模糊搜索项，订单状态作为下拉框，创建日期支持时间范围查询</div>
+        <div>已设置 4 个展示字段、4 个搜索项，每页 20 条。</div>
+        <div class="user">销售金额大于 1000，已完成显示绿色标签，待付款显示橙色标签，改成蓝白商务风格，加上斑马纹</div>
+        <div>已设置 4 个展示字段、4 个搜索项，每页 20 条。</div>
+      </div>
+    </div>
+    <div id="suggest"><button>选择字段与搜索项</button></div>
+    <div id="composer">
+      <textarea placeholder="描述你想要的字段、查询条件或样式…" maxlength="5000"></textarea>
+      <div class="line"><small>Enter 发送 · Shift + Enter 换行</small><button type="button" class="primary" id="send" aria-label="发送"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></div>
+    </div>
+  </aside>
+  <article class="panel">
+    <div class="toolbar line"><b><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>页面预览</b><div><button><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6 M4 11h10q7 0 7 8"/></svg>撤销</button><button><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>恢复默认样式</button><button class="primary"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>确认</button></div></div>
+    <div id="view" class="business-blue striped">
+      <div class="line"><h2>客户订单查询</h2></div>
+      <div id="summary">4 个展示字段 · 4 个搜索项 · 每页 20 条 · 固定条件 销售金额 &gt; 1000</div>
+      <form id="search" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <label>客户名称<div><input placeholder="请输入客户名称"></div></label>
+        <label>订单状态<div><select><option>全部</option><option>已完成</option><option>待付款</option></select></div></label>
+        <label>创建日期<div><input type="date" value="2026-01-01">至<input type="date"></div></label>
+        <label>销售金额<div><input type="number" placeholder="最小值">至<input type="number" placeholder="最大值"></div></label>
+        <div class="actions"><button class="primary" type="button">查询</button><button type="button">重置</button></div>
+      </form>
+      <div id="scroll">
+        <table>
+          <thead><tr>
+            <th>客户名称 <button>↕</button></th>
+            <th style="text-align:right">销售金额 <button>↓</button></th>
+            <th>订单状态 <button>↕</button></th>
+            <th>创建日期 <button>↕</button></th>
+          </tr></thead>
+          <tbody>
+            <tr><td>云帆科技 001</td><td style="text-align:right">1,236.50</td><td><span class="badge-table" style="color:#078260;background:#0782601a">已完成</span></td><td>2026-01-02</td></tr>
+            <tr><td>远山设计 002</td><td style="text-align:right">2,170.20</td><td><span class="badge-table" style="color:#c46508;background:#c465081a">待付款</span></td><td>2026-02-03</td></tr>
+            <tr><td>星海商贸 003</td><td style="text-align:right">3,103.90</td><td><span class="badge-table" style="color:#078260;background:#0782601a">已完成</span></td><td>2026-03-04</td></tr>
+            <tr><td>青禾实业 004</td><td style="text-align:right">4,037.60</td><td><span style="color:#737991">已取消</span></td><td>2026-04-05</td></tr>
+            <tr><td>晨光电子 005</td><td style="text-align:right">1,820.10</td><td><span class="badge-table" style="color:#c46508;background:#c465081a">待付款</span></td><td>2026-05-06</td></tr>
+            <tr><td>风禾文化 006</td><td style="text-align:right">2,753.80</td><td><span class="badge-table" style="color:#078260;background:#0782601a">已完成</span></td><td>2026-06-07</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="pages"><span>共 64 条 · 第 1 / 4 页</span><div><button disabled>‹</button><button class="selected">1</button><button>2</button><button>3</button><button>4</button><button>›</button></div></div>
+    </div>
+  </article>
+</main>
+</body>
+</html>

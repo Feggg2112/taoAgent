@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视觉稿 · 管理页 · Agent Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{--accent:#6549e8;--line:#e5e6ef;--muted:#737991;--soft:#f6f7fc;--paper:white;--ink:#212339}
+body{margin:0;color:var(--ink);background:#f4f5fa;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header,strong,a,b,button,.line,.privacy{display:flex;align-items:center;gap:8px}
+header{height:68px;background:white;padding:0 2.3vw;border-bottom:1px solid var(--line);gap:2vw}
+strong{font-size:20px;letter-spacing:-.7px;margin-right:2vw}
+strong svg{background:linear-gradient(135deg,#9378ff,#563ad7);padding:6px;border-radius:10px;color:white;width:34px;height:34px}
+a{height:100%;color:#626980;text-decoration:none;border-bottom:3px solid transparent;padding:3px 6px 0}
+a.active,a:hover{color:var(--accent);border-color:var(--accent);font-weight:600}
+.privacy{margin-left:auto;font-size:12px;color:var(--muted)}
+.privacy svg{width:15px}
+.panel,dialog{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #30326205}
+button,select,input,textarea{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--line);padding:8px 12px;min-width:0;background:white}
+button{cursor:pointer;font-size:13px;justify-content:center;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+button.primary,button.primary:hover:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
+.line{justify-content:space-between}
+.manage{max-width:940px;margin:40px auto;padding:0 20px}
+.manage h1{font-size:23px;margin:0}
+.manage .intro{color:var(--muted);margin:14px 0 18px}
+.manage .panel{padding:22px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.manage .panel .info{flex:1;overflow-wrap:anywhere}
+.manage .panel b{font-size:15px}
+.manage .panel p{color:var(--muted);margin:5px 0 0}
+.backdrop{position:fixed;inset:0;background:#13143355;display:flex;align-items:center;justify-content:center;padding:20px}
+dialog{width:min(94vw,510px);color:inherit;padding:26px;margin:0;position:static}
+dialog h2{font-size:18px;margin:0 0 6px}
+#inputs label{display:block;margin-top:10px;font-size:13px}
+#inputs :is(input,textarea,select){display:block;margin-top:4px;width:100%}
+#inputs textarea{min-height:64px;resize:vertical}
+dialog .line{margin-top:18px;justify-content:flex-end}
+#feedback{color:var(--accent);font-size:13px;margin:12px 0 0}
+</style>
+<body>
+<header>
+  <strong><svg viewBox="0 0 24 24"><path d="M3 7 12 2l9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5"/></svg>Agent Studio</strong>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>智能体工作台</a>
+  <a class="active" href="#"><svg viewBox="0 0 24 24"><path d="M12 3v4m-2-4h4 M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2 M8 12v2m8-2v2 M1 12v3m22-3v3"/></svg>智能体管理</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg>模型管理</a>
+  <span class="privacy"><svg viewBox="0 0 24 24"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3"/></svg>数据在本地处理</span>
+</header>
+<div class="manage">
+  <div class="line"><h1>智能体管理</h1><button class="primary">＋ 新建智能体</button></div>
+  <p class="intro">为不同业务场景设置字段别名、查询规则和模型。</p>
+  <div id="list">
+    <div class="panel line">
+      <div class="info"><b>Excel 智能查询助手</b><p>将 Excel 生成可交互的查询页面</p></div>
+      <button>编辑</button><button>删除</button>
+    </div>
+    <div class="panel line">
+      <div class="info"><b>销售分析助手</b><p>按区域与月份汇总销售金额</p></div>
+      <button>编辑</button><button>删除</button>
+    </div>
+  </div>
+</div>
+<div class="backdrop">
+  <dialog open>
+    <form>
+      <h2>编辑智能体</h2>
+      <div id="inputs">
+        <label>名称<input value="Excel 智能查询助手"></label>
+        <label>描述<input value="将 Excel 生成可交互的查询页面"></label>
+        <label>绑定模型<select><option>跟随默认模型（未设置时使用离线演示）</option><option>始终离线演示</option></select></label>
+        <label>系统提示词<textarea>按用户要求生成明细查询或统计报表，使用真实字段。</textarea></label>
+        <label>业务知识（每行一条）<textarea>客户名称默认支持模糊查询
+销售金额保留两位小数
+订单编号使用精确匹配</textarea></label>
+        <label>字段别名（每行一个 别名=表头）<textarea>客户=客户名称
+金额=销售金额</textarea></label>
+        <label>每页记录数（1–200）<input type="number" value="20"></label>
+      </div>
+      <p id="feedback"></p>
+      <div class="line"><button type="button">取消</button><button type="button" class="primary">保存</button></div>
+    </form>
+  </dialog>
+</div>
+</body>
+</html>
