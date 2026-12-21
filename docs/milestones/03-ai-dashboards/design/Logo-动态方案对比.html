@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Studio · LOGO 06 多色演化专场（6 套多色动态方案）</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100dvh;margin:0;overflow:hidden}
+body{
+  /* 星云紫多色交响组（主色 + 玫红副色 + 电光青折射色 + 暖珀高光色） */
+  --a:#6d51e8;
+  --c1:#6747e8;
+  --c2:#ec4899;
+  --c3:#06b6d4;
+  --c4:#f59e0b;
+
+  --b:#f3f4f8;
+  --p:#ffffff;
+  --t:#141726;
+  --m:#646c84;
+  --l:#dfe2ee;
+  --soft:color-mix(in srgb,var(--a) 10%,var(--p));
+  --s:color-mix(in srgb,var(--t) 3.6%,var(--p));
+  --grid-ink:color-mix(in srgb,var(--a) 26%,var(--l));
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-spring:cubic-bezier(.22,1.28,.36,1);
+  --ease-mech:cubic-bezier(.32,.72,0,1);
+  --spd:1;
+  background:var(--b);
+  color:var(--t);
+  font:13px/1.48 -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+  transition:background-color .28s ease,color .24s ease;
+}
+
+/* 商务蓝多色交响组（钴蓝 + 星云紫 + 极光青 + 暖阳橙） */
+body[data-accent=blue]{
+  --a:#1861cc;
+  --c1:#1d63dc;
+  --c2:#7c3aed;
+  --c3:#06b6d4;
+  --c4:#f97316;
+  --b:#eef3fa;--l:#d6e2f2;--t:#0f233d;--m:#526b88;
+}
+/* 翡翠青多色交响组（翡翠绿 + 深海钴蓝 + 电光青柠 + 珊瑚琥珀） */
+body[data-accent=emerald]{
+  --a:#0d8a6c;
+  --c1:#0d9473;
+  --c2:#0284c7;
+  --c3:#84cc16;
+  --c4:#f59e0b;
+  --b:#ecf5f3;--l:#d2e7e1;--t:#0e2822;--m:#4e7068;
+}
+/* 琥珀橙多色交响组（炽热橙 + 绯红品红 + 曜石金 + 暮光靛蓝撞色） */
+body[data-accent=amber]{
+  --a:#c85a14;
+  --c1:#ea580c;
+  --c2:#e11d48;
+  --c3:#facc15;
+  --c4:#6366f1;
+  --b:#f9f3ed;--l:#eadfd3;--t:#291a10;--m:#786050;
+}
+
+/* 深色模式：自动提亮四色明度与霓虹通透度 */
+body[data-mode=dark]{
+  color-scheme:dark;
+  --a:#9685ff;
+  --c1:#8b74ff;
+  --c2:#f472b6;
+  --c3:#22d3ee;
+  --c4:#fbbf24;
+  --b:#0a0c14;--p:#121624;--l:#232a40;--t:#f1f3ff;--m:#8f99b8;
+}
+body[data-mode=dark][data-accent=blue]{
+  --a:#5ca0ff;--c1:#3b82f6;--c2:#a78bfa;--c3:#2dd4bf;--c4:#fb923c;
+  --b:#090f1a;--p:#111b2b;--l:#21324b;--t:#eef5ff;--m:#8ca4c2;
+}
+body[data-mode=dark][data-accent=emerald]{
+  --a:#3ad6b0;--c1:#10b981;--c2:#38bdf8;--c3:#a3e635;--c4:#fbbf24;
+  --b:#081210;--p:#0f1f1c;--l:#1e3833;--t:#ebfbf6;--m:#86b0a6;
+}
+body[data-mode=dark][data-accent=amber]{
+  --a:#f69952;--c1:#fb923c;--c2:#fb7185;--c3:#fde047;--c4:#818cf8;
+  --b:#120d0a;--p:#1d1611;--l:#36291f;--t:#fff4ec;--m:#b59c8c;
+}
+
+/* SVG 渐变色阶动态类（跨浏览器 100% 实时响应 CSS 变量） */
+.sc1{stop-color:var(--c1);transition:stop-color .28s ease}
+.sc2{stop-color:var(--c2);transition:stop-color .28s ease}
+.sc3{stop-color:var(--c3);transition:stop-color .28s ease}
+.sc4{stop-color:var(--c4);transition:stop-color .28s ease}
+
+body.slow-mo{--spd:2.85}
+
+.lab-shell{
+  height:100dvh;
+  display:grid;
+  grid-template-rows:52px minmax(0,1fr) 138px;
+  overflow:hidden;
+}
+
+/* 顶部控制台 */
+.topbar{
+  display:flex;align-items:center;gap:8px;
+  padding:0 18px;background:var(--p);border-bottom:1px solid var(--l);
+  z-index:20;
+}
+.lab-title{
+  display:flex;align-items:center;gap:8px;font-weight:730;font-size:14px;letter-spacing:-.02em;white-space:nowrap;
+}
+.lab-badge{
+  font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:5px;
+  background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff;
+}
+.spacer{flex:1;min-width:4px}
+.ctrl-group{
+  display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:9px;
+  background:var(--s);border:1px solid var(--l);
+}
+button{
+  font:inherit;color:var(--m);background:transparent;border:1px solid transparent;
+  border-radius:7px;padding:4px 9px;font-size:11.8px;font-weight:560;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  transition:background-color .16s,color .16s,border-color .16s,box-shadow .16s,transform .12s;
+}
+button:hover{color:var(--t);background:color-mix(in srgb,var(--t) 4%,transparent)}
+button:active{transform:scale(.97)}
+button.on{
+  background:var(--p);color:var(--a);font-weight:650;
+  border-color:color-mix(in srgb,var(--a) 25%,var(--l));
+  box-shadow:0 1px 4px rgba(15,20,40,.08);
+}
+button.action-pill{
+  background:var(--soft);color:var(--a);border-color:color-mix(in srgb,var(--a) 26%,transparent);font-weight:650;
+}
+button.action-pill:hover{background:var(--a);color:#fff}
+
+.multi-swatch{
+  display:inline-flex;align-items:center;
+}
+.multi-swatch i{
+  width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:-2.5px;
+  border:1px solid var(--p);
+}
+.multi-swatch i:first-child{margin-left:0}
+
+/* 中央工作区：3x2 宽幅多色标本矩阵（6 款同屏零外层滚动条） */
+.matrix-wrap{
+  min-height:0;overflow-y:auto;padding:12px 20px;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.matrix-6{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(310px,1fr));
+  gap:13px;
+  width:min(100%,1420px);
+  margin:0 auto;
+}
+.matrix-5{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(210px,1fr));
+  gap:13px;
+  width:min(100%,1520px);
+  margin:0 auto;
+}
+
+/* 3x2 左右分栏标本卡（左：大舞台 + 多尺寸尺标；右：多色色板 + 解析 + 挂载按钮） */
+.spec-card.wide{
+  background:var(--p);
+  border:1.5px solid var(--l);
+  border-radius:15px;
+  padding:12px 13px;
+  display:grid;
+  grid-template-columns:132px minmax(0,1fr);
+  gap:13px;
+  cursor:pointer;
+  transition:border-color .22s ease,box-shadow .24s ease,transform .2s var(--ease-out);
+}
+.spec-card.tall{
+  background:var(--p);border:1.5px solid var(--l);border-radius:15px;
+  padding:13px;display:flex;flex-direction:column;gap:10px;cursor:pointer;
+  transition:border-color .22s ease,box-shadow .24s ease;
+}
+.spec-card:hover{
+  border-color:color-mix(in srgb,var(--a) 58%,var(--l));
+  box-shadow:0 12px 30px color-mix(in srgb,var(--a) 10%,rgba(12,18,38,.06));
+}
+.spec-card.picked{
+  border-color:var(--a);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 16%,transparent),0 12px 30px color-mix(in srgb,var(--a) 11%,transparent);
+}
+
+.left-viz{display:flex;flex-direction:column;gap:7px}
+.stage-box{
+  height:126px;
+  border-radius:11px;
+  background:
+    radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c1) 8%,transparent),transparent 65%),
+    radial-gradient(circle at 70% 72%,color-mix(in srgb,var(--c3) 8%,transparent),transparent 65%),
+    var(--s);
+  border:1px solid color-mix(in srgb,var(--l) 80%,transparent);
+  display:grid;place-items:center;
+  position:relative;overflow:hidden;
+}
+.construct-grid{
+  position:absolute;width:96px;height:96px;pointer-events:none;
+  opacity:0;transition:opacity .22s ease;z-index:3;
+}
+body.show-grid .construct-grid{opacity:1}
+.hero-logo{width:96px;height:96px;display:block;overflow:visible;position:relative;z-index:2}
+
+.scale-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:5px 8px;border-radius:8px;background:var(--s);border:1px solid color-mix(in srgb,var(--l) 70%,transparent);
+}
+.scale-item{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--m);font-family:"SF Mono",ui-monospace,monospace}
+.scale-item svg{display:block;overflow:visible}
+
+.right-info{display:flex;flex-direction:column;gap:6px;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.num-tag{
+  font-family:"SF Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:10.5px;font-weight:700;padding:1.5px 6.5px;border-radius:5px;
+  background:var(--s);color:var(--m);border:1px solid var(--l);
+}
+.spec-card.picked .num-tag{background:var(--a);color:#fff;border-color:var(--a)}
+
+.palette-pills{display:inline-flex;align-items:center;gap:4px}
+.palette-pills span{
+  width:11px;height:11px;border-radius:50%;display:inline-block;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.12);
+  transition:background-color .28s ease,transform .18s ease;
+}
+.spec-card:hover .palette-pills span{transform:scale(1.12)}
+
+.right-info h3{margin:0;font-size:14.5px;font-weight:730;letter-spacing:-.02em;display:flex;align-items:baseline;gap:6px}
+.right-info .en{font-size:11px;font-weight:500;color:var(--m)}
+.right-info p{margin:0;font-size:11.8px;color:var(--m);line-height:1.48}
+.motion-spec{
+  margin-top:auto;
+  padding:6px 8px;border-radius:8px;
+  background:color-mix(in srgb,var(--a) 5.5%,var(--p));
+  border:1px solid color-mix(in srgb,var(--a) 15%,var(--l));
+  font-size:11.3px;line-height:1.42;color:var(--t);
+}
+.motion-spec b{color:var(--a);font-weight:650}
+
+.card-actions{display:flex;align-items:center;gap:5px;margin-top:2px}
+.card-actions button{padding:4px 8px;font-size:11.4px}
+
+/* ==========================================================================
+   LOGO 06 多色专场（06-A ~ 06-F）内部几何与光学光谱动效系统
+   零整块歪斜旋转！所有动效均为球体裁剪域内部的百叶、光球、焦点核、色块物理滑移
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   06-A · 光谱日冕 (Chromatic Louver) — 原版 06 几何 + 四色虹彩渐变百叶
+   -------------------------------------------------------------------------- */
+.c6a-dome{transition:transform calc(.46s * var(--spd)) var(--ease-mech)}
+.c6a-b{
+  transform-box:fill-box;transform-origin:center;
+  transition:transform calc(.48s * var(--spd)) var(--ease-spring);
+}
+.c6a-b2{transition-delay:calc(35ms * var(--spd))}
+.c6a-b3{transition-delay:calc(70ms * var(--spd))}
+.c6a-b4{transition-delay:calc(105ms * var(--spd))}
+.c6a-rim{
+  transform-box:view-box;transform-origin:50% 50%;
+  opacity:.25;transform:rotate(-18deg);
+  transition:transform calc(.6s * var(--spd)) var(--ease-out),opacity calc(.35s * var(--spd)) ease;
+}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6a-dome{transform:translate(2px,-1.6px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6a-b1{transform:translate(-4px,-2.3px) scaleY(1.14)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6a-b2{transform:translate(4px,-2.7px) scaleY(1.22)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6a-b3{transform:translate(-4px,-3.0px) scaleY(1.28)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6a-b4{transform:translate(3px,-3.1px) scaleY(1.35)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6a-rim{opacity:.85;transform:rotate(24deg)}
+
+@keyframes c6aWave{
+  0%,100%{transform:translate(0,0) scaleY(1)}
+  50%{transform:translate(-3px,-2.6px) scaleY(1.24)}
+}
+:is(body.mode-think,.think-avatar) .c6a-b1{animation:c6aWave calc(1.4s * var(--spd)) ease-in-out infinite}
+:is(body.mode-think,.think-avatar) .c6a-b2{animation:c6aWave calc(1.4s * var(--spd)) ease-in-out calc(.13s * var(--spd)) infinite}
+:is(body.mode-think,.think-avatar) .c6a-b3{animation:c6aWave calc(1.4s * var(--spd)) ease-in-out calc(.26s * var(--spd)) infinite}
+:is(body.mode-think,.think-avatar) .c6a-b4{animation:c6aWave calc(1.4s * var(--spd)) ease-in-out calc(.39s * var(--spd)) infinite}
+
+
+/* --------------------------------------------------------------------------
+   06-B · 双曜交食 (Solaris Dual-Eclipse) — 冷调主穹顶 + 暖阳地平线日冕与暖色百叶
+   -------------------------------------------------------------------------- */
+.c6b-dome{transition:transform calc(.48s * var(--spd)) var(--ease-mech)}
+.c6b-corona{
+  transform-box:fill-box;transform-origin:center;
+  transition:transform calc(.48s * var(--spd)) var(--ease-spring),opacity calc(.3s * var(--spd)) ease;
+}
+.c6b-sun{
+  transition:transform calc(.54s * var(--spd)) var(--ease-spring);
+}
+.c6b-b{
+  transform-box:fill-box;transform-origin:center;
+  transition:transform calc(.48s * var(--spd)) var(--ease-spring);
+}
+.c6b-b2{transition-delay:calc(40ms * var(--spd))}
+.c6b-b3{transition-delay:calc(80ms * var(--spd))}
+.c6b-b4{transition-delay:calc(120ms * var(--spd))}
+
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6b-dome{transform:translateY(-2px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6b-corona{transform:translateY(-1.8px) scaleY(1.35)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6b-sun{transform:translate(-5px,-3px) scale(1.08)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6b-b1{transform:translate(5px,-2.2px) scaleY(1.14)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6b-b2{transform:translate(6px,-2.6px) scaleY(1.2)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6b-b3{transform:translate(7px,-2.9px) scaleY(1.26)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6b-b4{transform:translate(8px,-3.0px) scaleY(1.32)}
+
+@keyframes c6bEclipse{
+  0%,100%{transform:translate(0,0)}
+  50%{transform:translate(6px,-2.4px) scaleY(1.18)}
+}
+:is(body.mode-think,.think-avatar) .c6b-b1{animation:c6bEclipse calc(1.5s * var(--spd)) ease-in-out infinite}
+:is(body.mode-think,.think-avatar) .c6b-b2{animation:c6bEclipse calc(1.5s * var(--spd)) ease-in-out calc(.14s * var(--spd)) infinite}
+:is(body.mode-think,.think-avatar) .c6b-b3{animation:c6bEclipse calc(1.5s * var(--spd)) ease-in-out calc(.28s * var(--spd)) infinite}
+:is(body.mode-think,.think-avatar) .c6b-b4{animation:c6bEclipse calc(1.5s * var(--spd)) ease-in-out calc(.42s * var(--spd)) infinite}
+
+
+/* --------------------------------------------------------------------------
+   06-C · 棱镜分光 (Prism Stepped 06) — 错位阶梯胶囊多色分光条 + 独立光谱信号珠
+   -------------------------------------------------------------------------- */
+.c6c-s1,.c6c-s2,.c6c-s3,.c6c-s4,.c6c-dot{
+  transition:transform calc(.48s * var(--spd)) var(--ease-spring);
+}
+.c6c-s2{transition-delay:calc(30ms * var(--spd))}
+.c6c-s3{transition-delay:calc(60ms * var(--spd))}
+.c6c-s4{transition-delay:calc(90ms * var(--spd))}
+
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6c-s1{transform:translateX(-4.5px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6c-s2{transform:translateX(4.5px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6c-dot{transform:translateX(3.5px) scale(1.18);transform-box:fill-box;transform-origin:center}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6c-s3{transform:translateX(5.5px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6c-s4{transform:translateX(-4px)}
+
+@keyframes c6cSlideL{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+@keyframes c6cSlideR{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+:is(body.mode-think,.think-avatar) .c6c-s1{animation:c6cSlideL calc(1.4s * var(--spd)) ease-in-out infinite}
+:is(body.mode-think,.think-avatar) .c6c-s2{animation:c6cSlideR calc(1.4s * var(--spd)) ease-in-out calc(.15s * var(--spd)) infinite}
+:is(body.mode-think,.think-avatar) .c6c-s3{animation:c6cSlideR calc(1.4s * var(--spd)) ease-in-out calc(.3s * var(--spd)) infinite}
+:is(body.mode-think,.think-avatar) .c6c-s4{animation:c6cSlideL calc(1.4s * var(--spd)) ease-in-out calc(.45s * var(--spd)) infinite}
+
+
+/* --------------------------------------------------------------------------
+   06-D · 极光琉璃 (Aurora Dichroic 06) — 二向色流体多色光斑网格 + 玻璃倒角百叶
+   -------------------------------------------------------------------------- */
+.c6d-orb1,.c6d-orb2,.c6d-orb3{
+  transition:transform calc(.68s * var(--spd)) var(--ease-out);
+}
+.c6d-slot{
+  transform-box:fill-box;transform-origin:center;
+  transition:transform calc(.46s * var(--spd)) var(--ease-spring);
+}
+.c6d-sl2{transition-delay:calc(35ms * var(--spd))}
+.c6d-sl3{transition-delay:calc(70ms * var(--spd))}
+
+/* Hover：内部三颗极光色彩球流体漂移产生真实二向色流转，负空间百叶槽精细呼吸收窄 */
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6d-orb1{transform:translate(10px,5px) scale(1.12)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6d-orb2{transform:translate(-11px,-4px) scale(1.15)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6d-orb3{transform:translate(7px,-9px) scale(1.15)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6d-slot{transform:scaleY(.62)}
+
+@keyframes c6dAurora1{0%,100%{transform:translate(0,0)}50%{transform:translate(11px,6px)}}
+@keyframes c6dAurora2{0%,100%{transform:translate(0,0)}50%{transform:translate(-11px,-5px)}}
+@keyframes c6dAurora3{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-9px)}}
+:is(body.mode-think,.think-avatar) .c6d-orb1{animation:c6dAurora1 calc(2.2s * var(--spd)) ease-in-out infinite}
+:is(body.mode-think,.think-avatar) .c6d-orb2{animation:c6dAurora2 calc(2.2s * var(--spd)) ease-in-out infinite}
+:is(body.mode-think,.think-avatar) .c6d-orb3{animation:c6dAurora3 calc(2.2s * var(--spd)) ease-in-out infinite}
+
+
+/* --------------------------------------------------------------------------
+   06-E · 星瞳日冕 (Focal Jewel 06) — 冷调百叶球 + 地平线负空间凹槽嵌合异色宝石核
+   -------------------------------------------------------------------------- */
+.c6e-jewel-group{
+  transition:transform calc(.52s * var(--spd)) var(--ease-spring);
+}
+.c6e-jewel{
+  transform-box:fill-box;transform-origin:center;
+  transition:transform calc(.48s * var(--spd)) var(--ease-spring);
+}
+.c6e-b{
+  transform-box:fill-box;transform-origin:center;
+  transition:transform calc(.46s * var(--spd)) var(--ease-spring);
+}
+.c6e-b2{transition-delay:calc(35ms * var(--spd))}
+.c6e-b3{transition-delay:calc(70ms * var(--spd))}
+
+/* Hover：暖色焦点宝石核沿 -45° 地平线槽向左滑移对中并聚能放大，下方百叶随之波纹响应 */
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6e-jewel-group{transform:translateX(-9px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6e-jewel{transform:scale(1.18)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6e-b1{transform:translateY(-1.8px) scaleY(1.12)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6e-b2{transform:translateY(-2.2px) scaleY(1.18)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6e-b3{transform:translateY(-2.5px) scaleY(1.24)}
+
+@keyframes c6eOrbit{
+  0%,100%{transform:translateX(2px)}
+  50%{transform:translateX(-11px)}
+}
+:is(body.mode-think,.think-avatar) .c6e-jewel-group{animation:c6eOrbit calc(1.75s * var(--spd)) ease-in-out infinite}
+
+
+/* --------------------------------------------------------------------------
+   06-F · 交织光栅 (Bento Weave 06) — 06 圆球百叶内嵌双色交错 Bento 栅格模块
+   -------------------------------------------------------------------------- */
+.c6f-r1,.c6f-r2,.c6f-r3,.c6f-r4{
+  transition:transform calc(.48s * var(--spd)) var(--ease-spring);
+}
+.c6f-r2{transition-delay:calc(35ms * var(--spd))}
+.c6f-r3{transition-delay:calc(70ms * var(--spd))}
+.c6f-r4{transition-delay:calc(105ms * var(--spd))}
+
+/* Hover：每一行冷暖双色 Bento 百叶沿 -45° 导轨交错反向滑移锁位 */
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6f-r1{transform:translate(4.5px,-2px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6f-r2{transform:translate(-5px,-2.2px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6f-r3{transform:translate(4.5px,-2.4px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .c6f-r4{transform:translate(-3px,-2.4px)}
+
+@keyframes c6fWeaveA{0%,100%{transform:translateX(-3px)}50%{transform:translateX(4.5px)}}
+@keyframes c6fWeaveB{0%,100%{transform:translateX(3.5px)}50%{transform:translateX(-5px)}}
+:is(body.mode-think,.think-avatar) .c6f-r1{animation:c6fWeaveA calc(1.55s * var(--spd)) ease-in-out infinite}
+:is(body.mode-think,.think-avatar) .c6f-r2{animation:c6fWeaveB calc(1.55s * var(--spd)) ease-in-out calc(.12s * var(--spd)) infinite}
+:is(body.mode-think,.think-avatar) .c6f-r3{animation:c6fWeaveA calc(1.55s * var(--spd)) ease-in-out calc(.24s * var(--spd)) infinite}
+
+
+/* 早期单色归档（V2 / V1 兼容样式） */
+.v21-blade,.m3-bar{transform-box:fill-box;transform-origin:center;transition:transform .45s var(--ease-spring)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v21-blade{transform:translateY(-2.6px) scaleY(1.2)}
+.v22-wrap{transform-box:view-box;transform-origin:50% 50%;transform:rotate(-28deg)}
+.v22-stream{stroke-dasharray:24 76;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset .75s var(--ease-mech),opacity .2s}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v22-stream{stroke-dashoffset:0;opacity:.92}
+.v23-a1,.v23-a2,.v23-a3{transition:transform .48s var(--ease-spring)}
+.v23-core{transform-box:view-box;transform-origin:50% 50%;transition:transform .52s var(--ease-spring)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v23-a1{transform:translate(0,-2.8px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v23-a2{transform:translate(2.42px,1.4px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v23-a3{transform:translate(-2.42px,1.4px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v23-core{transform:rotate(60deg) scale(1.12)}
+.v24-blade-a,.v24-blade-b,.v24-star{transform-box:view-box;transform-origin:50% 50%;transition:transform .5s var(--ease-spring)}
+.v24-blade-b{transform:rotate(180deg)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v24-blade-a{transform:rotate(28deg) scale(.96)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v24-blade-b{transform:rotate(208deg) scale(.96)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v24-star{transform:rotate(-45deg) scale(1.22)}
+.v25-track,.v25-pin{transform-box:fill-box;transform-origin:center;transition:transform .42s var(--ease-spring),opacity .28s}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v25-t1{transform:translate(2.5px,-2.5px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v25-t3{transform:translate(-2.5px,2.5px)}
+:is(.spec-card:hover,.brand-lockup:hover,body.force-hover) .v25-pin{opacity:1;transform:scale(1.34)}
+
+@keyframes logoReveal{
+  0%{opacity:0;transform:scale(.86);filter:blur(3px)}
+  100%{opacity:1;transform:none;filter:none}
+}
+body.replaying .as-logo{animation:logoReveal calc(.5s * var(--spd)) var(--ease-spring) both}
+
+/* ==========================================================================
+   底部真实场景实时装配预览台 (Live Contextual Simulator)
+   ========================================================================== */
+.sim-dock{
+  background:var(--p);
+  border-top:1px solid var(--l);
+  padding:10px 20px;
+  display:grid;
+  grid-template-columns:1.25fr 1fr .85fr;
+  gap:14px;
+  align-items:stretch;
+}
+.sim-panel{
+  border:1px solid var(--l);
+  border-radius:12px;
+  background:var(--s);
+  padding:9px 13px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:6px;
+  min-width:0;
+}
+.sim-caption{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;font-weight:650;color:var(--m);letter-spacing:.02em;
+}
+.mock-header{
+  height:46px;border-radius:10px;background:var(--p);border:1px solid var(--l);
+  padding:0 13px;display:flex;align-items:center;gap:11px;
+  box-shadow:0 2px 8px rgba(15,20,40,.03);
+}
+.brand-lockup{
+  display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;
+  padding:4px 6px;border-radius:8px;
+}
+.brand-lockup svg{width:28px;height:28px;display:block;overflow:visible}
+.brand-word{font-size:15.5px;font-weight:740;letter-spacing:-.03em;color:var(--t)}
+.brand-sub{
+  font-family:"SF Mono",ui-monospace,monospace;font-size:10px;font-weight:650;
+  letter-spacing:.08em;padding:1.5px 6px;border-radius:4px;
+  background:var(--soft);color:var(--a);
+}
+.mock-nav-pills{display:flex;gap:5px;margin-left:auto}
+.mock-pill{font-size:11.2px;padding:3px 9px;border-radius:6px;color:var(--m);background:var(--s)}
+.mock-pill.active{color:var(--a);background:var(--soft);font-weight:600}
+
+.mock-chat-stream{
+  height:46px;border-radius:10px;background:var(--p);border:1px solid var(--l);
+  padding:0 12px;display:flex;align-items:center;gap:10px;
+}
+.think-avatar{
+  width:31px;height:31px;border-radius:9px;background:var(--soft);
+  border:1px solid color-mix(in srgb,var(--a) 20%,transparent);
+  display:grid;place-items:center;flex:none;
+}
+.think-avatar svg{width:22px;height:22px;display:block;overflow:visible}
+
+.mock-tabs-row{height:46px;display:flex;align-items:center;gap:10px}
+.browser-tab{
+  flex:1;height:36px;border-radius:9px 9px 4px 4px;background:var(--p);border:1px solid var(--l);
+  padding:0 11px;display:flex;align-items:center;gap:8px;min-width:0;
+}
+.browser-tab svg{width:16px;height:16px;flex:none;display:block;overflow:visible}
+.browser-tab span{font-size:11.8px;font-weight:560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-tile{
+  width:40px;height:40px;border-radius:11px;background:var(--p);border:1px solid var(--l);
+  display:grid;place-items:center;flex:none;box-shadow:0 3px 10px rgba(15,20,40,.06);
+}
+.app-tile svg{width:27px;height:27px;display:block;overflow:visible}
+
+.trim{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#toast{
+  position:fixed;bottom:152px;left:50%;transform:translateX(-50%);
+  background:#1b1f33;color:#fff;padding:8px 15px;border-radius:9px;font-size:12.5px;
+  box-shadow:0 8px 26px rgba(0,0,0,.25);z-index:99;pointer-events:none;
+  opacity:0;transition:opacity .18s,transform .18s;
+}
+#toast.show{opacity:1;transform:translate(-50%,-4px)}
+
+@media(max-width:1180px){
+  html,body,.lab-shell{height:auto;overflow:auto}
+  .lab-shell{display:flex;flex-direction:column}
+  .topbar{flex-wrap:wrap;height:auto;padding:10px 14px}
+  .matrix-6,.matrix-5{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .sim-dock{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body data-accent="violet" data-mode="light">
+<div class="lab-shell" id="app"></div>
+<div id="toast" role="status"></div>
+
+<script>
+const ACCENTS={
+  violet:{name:'星云紫四色组',dots:['#6747e8','#ec4899','#06b6d4','#f59e0b']},
+  blue:{name:'商务蓝四色组',dots:['#1d63dc','#7c3aed','#06b6d4','#f97316']},
+  emerald:{name:'翡翠青四色组',dots:['#0d9473','#0284c7','#84cc16','#f59e0b']},
+  amber:{name:'琥珀橙四色组',dots:['#ea580c','#e11d48','#facc15','#6366f1']}
+};
+
+const CONSTRUCT_SVG=`<svg class="construct-grid" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <rect x="10" y="10" width="44" height="44" stroke="var(--grid-ink)" stroke-width=".6" stroke-dasharray="2 2"/>
+  <circle cx="32" cy="32" r="22" stroke="var(--grid-ink)" stroke-width=".65"/>
+  <line x1="12" y1="52" x2="52" y2="12" stroke="var(--grid-ink)" stroke-width=".65"/>
+  <line x1="0" y1="32" x2="64" y2="32" stroke="var(--grid-ink)" stroke-width=".5" opacity=".6"/>
+  <line x1="32" y1="0" x2="32" y2="64" stroke="var(--grid-ink)" stroke-width=".5" opacity=".6"/>
+</svg>`;
+
+/* ==========================================================================
+   第三辑（LOGO 06 多色专场 · 默认呈现）：6 套围绕「日冕光栅」基因的多色动态方案
+   每套均使用 4 色和弦变量 (--c1, --c2, --c3, --c4)，既保持丰富多色层次，又随主题联动换色
+   ========================================================================== */
+const LOGOS_06_MULTI=[
+  {
+    id:'06-A',
+    name:'光谱日冕',
+    en:'Chromatic Louver',
+    desc:'保留 06 最纯粹的 -45° 对数百叶球剪影，主穹顶由核心色过渡至品红，下方 4 道百叶依次折射出琥珀金与电光青四色光谱。',
+    motion:'<b>Hover 光谱快门：</b>4 道多色百叶按 35ms 相位差做相机快门波纹收放，同时奇偶色带反向微滑移产生霓虹流光。',
+    svg:(uid)=>`<svg class="as-logo logo-06a" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="c6aC_${uid}"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6aD_${uid}" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc3"/>
+          <stop offset=".38" class="sc1"/>
+          <stop offset="1" class="sc2"/>
+        </linearGradient>
+        <linearGradient id="c6aB1_${uid}" x1="10" y1="35" x2="54" y2="35" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc1"/><stop offset=".6" class="sc2"/><stop offset="1" class="sc4"/>
+        </linearGradient>
+        <linearGradient id="c6aB2_${uid}" x1="10" y1="42" x2="54" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc2"/><stop offset="1" class="sc4"/>
+        </linearGradient>
+        <linearGradient id="c6aB3_${uid}" x1="10" y1="48" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc3"/><stop offset=".55" class="sc1"/><stop offset="1" class="sc2"/>
+        </linearGradient>
+        <linearGradient id="c6aB4_${uid}" x1="14" y1="53" x2="50" y2="53" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc3"/><stop offset="1" class="sc4"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6aC_${uid})">
+        <g transform="rotate(-45 32 32)">
+          <rect class="c6a-dome" x="2" y="6" width="60" height="24.5" fill="url(#c6aD_${uid})"/>
+          <rect class="c6a-b c6a-b1" x="2" y="33.4" width="60" height="4.8" fill="url(#c6aB1_${uid})"/>
+          <rect class="c6a-b c6a-b2" x="2" y="41.1" width="60" height="3.6" fill="url(#c6aB2_${uid})"/>
+          <rect class="c6a-b c6a-b3" x="2" y="47.5" width="60" height="2.5" fill="url(#c6aB3_${uid})"/>
+          <rect class="c6a-b c6a-b4" x="2" y="52.1" width="60" height="1.6" fill="url(#c6aB4_${uid})"/>
+        </g>
+      </g>
+      <path class="c6a-rim" d="M13.8 22.5 A20.6 20.6 0 0 1 41.5 13.8" stroke="#ffffff" stroke-opacity=".75" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id:'06-B',
+    name:'双曜交食',
+    en:'Solaris Dual-Eclipse',
+    desc:'冷暖强撞色日食美学：左上为深邃冷调（主色→电光青）主球穹顶，地平线燃起暖金日冕线，右下百叶透射出暖珀至绯红的内日核光芒。',
+    motion:'<b>Hover 日食视差：</b>冷调穹顶微升、金色地平线日冕增亮，下方 4 道暖阳百叶产生向右上的横向视差光流滑移。',
+    svg:(uid)=>`<svg class="as-logo logo-06b" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="c6bC_${uid}"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6bCool_${uid}" x1="12" y1="10" x2="48" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc3"/>
+          <stop offset=".55" class="sc1"/>
+          <stop offset="1" class="sc1"/>
+        </linearGradient>
+        <linearGradient id="c6bHot_${uid}" x1="8" y1="32" x2="54" y2="50" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc4"/>
+          <stop offset=".52" class="sc2"/>
+          <stop offset="1" class="sc1"/>
+        </linearGradient>
+        <linearGradient id="c6bRim_${uid}" x1="10" y1="29" x2="54" y2="29" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc3"/><stop offset=".45" class="sc4"/><stop offset="1" class="sc2"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6bC_${uid})">
+        <g transform="rotate(-45 32 32)">
+          <!-- 冷调上穹顶 + 炽热地平线日冕切边 -->
+          <rect class="c6b-dome" x="2" y="6" width="60" height="22.4" fill="url(#c6bCool_${uid})"/>
+          <rect class="c6b-corona" x="2" y="28.2" width="60" height="2.4" fill="url(#c6bRim_${uid})"/>
+          <!-- 右下暖阳日核透射百叶 -->
+          <rect class="c6b-b c6b-b1" x="-4" y="33.5" width="68" height="4.8" fill="url(#c6bHot_${uid})"/>
+          <rect class="c6b-b c6b-b2" x="-4" y="41.1" width="68" height="3.6" fill="url(#c6bHot_${uid})"/>
+          <rect class="c6b-b c6b-b3" x="-4" y="47.5" width="68" height="2.5" fill="url(#c6bHot_${uid})"/>
+          <rect class="c6b-b c6b-b4" x="-4" y="52.1" width="68" height="1.6" fill="url(#c6bHot_${uid})"/>
+        </g>
+      </g>
+    </svg>`
+  },
+  {
+    id:'06-C',
+    name:'棱镜分光',
+    en:'Prism Stepped 06',
+    desc:'在 06 圆球轮廓内，将右下百叶进化为长短错位的圆角多色分光胶囊（品红、电光青、琥珀金、主色）与一枚独立高光信号珠。',
+    motion:'<b>Hover 分光均衡：</b>4 条不同色相的胶囊光栅与信号珠沿 -45° 弦向轨道左右往复交错滑移，兼具光学美感与数据灵动感。',
+    svg:(uid)=>`<svg class="as-logo logo-06c" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="c6cC_${uid}"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6cD_${uid}" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc1"/><stop offset="1" class="sc2"/>
+        </linearGradient>
+        <linearGradient id="c6cS1_${uid}" x1="12" y1="35" x2="56" y2="35" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc2"/><stop offset="1" class="sc4"/>
+        </linearGradient>
+        <linearGradient id="c6cS2_${uid}" x1="18" y1="42" x2="56" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc3"/><stop offset="1" class="sc1"/>
+        </linearGradient>
+        <linearGradient id="c6cS3_${uid}" x1="11" y1="48" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc4"/><stop offset="1" class="sc2"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6cC_${uid})">
+        <g transform="rotate(-45 32 32)">
+          <rect x="4" y="6" width="56" height="24.2" fill="url(#c6cD_${uid})"/>
+          <!-- 错位圆角多色分光胶囊 + 信号圆珠 -->
+          <rect class="c6c-s1" x="12" y="33.3" width="46" height="4.8" rx="2.4" fill="url(#c6cS1_${uid})"/>
+          <circle class="c6c-dot" cx="13.2" cy="42.8" r="2.0" fill="var(--c4)"/>
+          <rect class="c6c-s2" x="18.2" y="40.9" width="38" height="3.8" rx="1.9" fill="url(#c6cS2_${uid})"/>
+          <rect class="c6c-s3" x="11" y="47.3" width="37" height="2.8" rx="1.4" fill="url(#c6cS3_${uid})"/>
+          <rect class="c6c-s4" x="21" y="51.9" width="24" height="1.8" rx=".9" fill="var(--c3)"/>
+        </g>
+      </g>
+    </svg>`
+  },
+  {
+    id:'06-D',
+    name:'极光琉璃',
+    en:'Aurora Dichroic 06',
+    desc:'Apple / Arc 级二向色炫彩琉璃质感：三颗径向融合极光色球（青/粉/琥珀金）充盈球体，经真实透明负空间百叶遮罩与高光玻璃倒角精密切割。',
+    motion:'<b>Hover 琉璃流转：</b>球体内部三颗多色极光球自由流动交融（产生真实的炫彩折射变幻），同时透明百叶切槽细腻收放。',
+    svg:(uid)=>`<svg class="as-logo logo-06d" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="c6dC_${uid}"><circle cx="32" cy="32" r="22"/></clipPath>
+        <mask id="c6dM_${uid}">
+          <rect width="64" height="64" fill="white"/>
+          <g transform="rotate(-45 32 32)">
+            <rect class="c6d-slot" x="2" y="30.4" width="60" height="2.9" fill="black"/>
+            <rect class="c6d-slot c6d-sl2" x="2" y="38.2" width="60" height="3.0" fill="black"/>
+            <rect class="c6d-slot c6d-sl3" x="2" y="44.8" width="60" height="3.1" fill="black"/>
+            <rect class="c6d-slot c6d-sl3" x="2" y="50.3" width="60" height="2.2" fill="black"/>
+          </g>
+        </mask>
+        <radialGradient id="c6dO1_${uid}" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(19 19) scale(28)">
+          <stop offset="0" class="sc3"/><stop offset="1" class="sc3" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="c6dO2_${uid}" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(46 28) scale(27)">
+          <stop offset="0" class="sc2"/><stop offset="1" class="sc2" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="c6dO3_${uid}" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(34 49) scale(24)">
+          <stop offset="0" class="sc4"/><stop offset="1" class="sc4" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g clip-path="url(#c6dC_${uid})" mask="url(#c6dM_${uid})">
+        <!-- 底层多色二向色极光流体场（百叶刻槽处为 100% 真实透明负空间） -->
+        <circle cx="32" cy="32" r="23" fill="var(--c1)"/>
+        <circle class="c6d-orb1" cx="20" cy="20" r="26" fill="url(#c6dO1_${uid})"/>
+        <circle class="c6d-orb2" cx="45" cy="28" r="26" fill="url(#c6dO2_${uid})"/>
+        <circle class="c6d-orb3" cx="33" cy="48" r="23" fill="url(#c6dO3_${uid})"/>
+        <g transform="rotate(-45 32 32)">
+          <line x1="6" y1="33.7" x2="58" y2="33.7" stroke="#ffffff" stroke-opacity=".6" stroke-width=".9"/>
+          <line x1="6" y1="41.6" x2="58" y2="41.6" stroke="#ffffff" stroke-opacity=".55" stroke-width=".9"/>
+          <line x1="8" y1="48.3" x2="56" y2="48.3" stroke="#ffffff" stroke-opacity=".48" stroke-width=".8"/>
+        </g>
+        <circle cx="32" cy="32" r="21.3" stroke="#ffffff" stroke-opacity=".3" stroke-width="1.2"/>
+      </g>
+    </svg>`
+  },
+  {
+    id:'06-E',
+    name:'星瞳日冕',
+    en:'Focal Jewel 06',
+    desc:'冷调光谱（青→主色→品红）06 百叶球的地平线切口处，通过真实透明遮罩铣出半圆凹槽，内嵌一颗高对比暖金绯红 AI 焦点宝石核。',
+    motion:'<b>Hover 轨道寻焦：</b>暖色宝石核连同透明负空间凹槽沿 -45° 地平线切槽同步滑移对中并聚能放大，16px 下辨识度极强。',
+    svg:(uid)=>`<svg class="as-logo logo-06e" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="c6eC_${uid}"><circle cx="32" cy="32" r="22"/></clipPath>
+        <mask id="c6eM_${uid}">
+          <rect width="64" height="64" fill="white"/>
+          <g transform="rotate(-45 32 32)">
+            <g class="c6e-jewel-group"><circle cx="37.5" cy="30.5" r="7.2" fill="black"/></g>
+          </g>
+        </mask>
+        <linearGradient id="c6eBody_${uid}" x1="10" y1="12" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc3"/>
+          <stop offset=".55" class="sc1"/>
+          <stop offset="1" class="sc2"/>
+        </linearGradient>
+        <linearGradient id="c6eGem_${uid}" x1="32" y1="25" x2="42" y2="35" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc4"/>
+          <stop offset="1" class="sc2"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6eC_${uid})">
+        <g mask="url(#c6eM_${uid})">
+          <g transform="rotate(-45 32 32)">
+            <rect x="4" y="6" width="56" height="24.2" fill="url(#c6eBody_${uid})"/>
+            <rect class="c6e-b c6e-b1" x="4" y="33.3" width="56" height="4.8" fill="url(#c6eBody_${uid})"/>
+            <rect class="c6e-b c6e-b2" x="4" y="41.0" width="56" height="3.6" fill="url(#c6eBody_${uid})" opacity=".88"/>
+            <rect class="c6e-b c6e-b3" x="4" y="47.5" width="56" height="2.4" fill="url(#c6eBody_${uid})" opacity=".74"/>
+            <rect class="c6e-b c6e-b3" x="4" y="52.1" width="56" height="1.5" fill="url(#c6eBody_${uid})" opacity=".6"/>
+          </g>
+        </g>
+        <!-- 真实透明凹槽内悬浮的异色暖阳焦点宝石核 -->
+        <g transform="rotate(-45 32 32)">
+          <g class="c6e-jewel-group">
+            <circle class="c6e-jewel" cx="37.5" cy="30.5" r="4.7" fill="url(#c6eGem_${uid})"/>
+          </g>
+        </g>
+      </g>
+    </svg>`
+  },
+  {
+    id:'06-F',
+    name:'交织光栅',
+    en:'Bento Weave 06',
+    desc:'把看板核心的「多色 Bento 栅格」织入 06 百叶球：左上为渐变穹顶，右下每道百叶切分为冷暖撞色的双段模块化色块，极具设计Studio辨识度。',
+    motion:'<b>Hover 模块编织：</b>每一层冷暖撞色 Bento 百叶沿 -45° 导轨按奇偶行反向交错滑移锁位，完美呼应 AI 看板自动排布。',
+    svg:(uid)=>`<svg class="as-logo logo-06f" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="c6fC_${uid}"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6fD_${uid}" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="sc1"/><stop offset="1" class="sc2"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6fC_${uid})">
+        <g transform="rotate(-45 32 32)">
+          <!-- 主穹顶 -->
+          <rect x="4" y="6" width="56" height="24.2" fill="url(#c6fD_${uid})"/>
+          <!-- 第 1 层百叶：品红 + 电光青 -->
+          <g class="c6f-r1">
+            <rect x="2" y="33.3" width="30.5" height="4.8" rx="1.6" fill="var(--c2)"/>
+            <rect x="35.3" y="33.3" width="26" height="4.8" rx="1.6" fill="var(--c3)"/>
+          </g>
+          <!-- 第 2 层百叶：琥珀金 + 核心紫/主色 -->
+          <g class="c6f-r2">
+            <rect x="2" y="40.9" width="23" height="3.7" rx="1.5" fill="var(--c4)"/>
+            <rect x="27.8" y="40.9" width="34" height="3.7" rx="1.5" fill="var(--c1)"/>
+          </g>
+          <!-- 第 3 层百叶：电光青 + 琥珀金 -->
+          <g class="c6f-r3">
+            <rect x="2" y="47.3" width="33.5" height="2.6" rx="1.2" fill="var(--c3)"/>
+            <rect x="38.2" y="47.3" width="22" height="2.6" rx="1.2" fill="var(--c4)"/>
+          </g>
+          <!-- 第 4 层收边：品红高光底刃 -->
+          <g class="c6f-r4">
+            <rect x="8" y="52.0" width="48" height="1.6" rx=".8" fill="var(--c2)"/>
+          </g>
+        </g>
+      </g>
+    </svg>`
+  }
+];
+
+/* 第二辑单色归档（06~10，保留备查） */
+const LOGOS_V2_ARCHIVE=[
+  {
+    id:'06',name:'日冕光栅 (单色原稿)',en:'Eclipse Louver Mono',
+    desc:'单色版 06 原稿对照：左上实心穹顶 + 右下 4 道 -45° 对数递减透明百叶。',
+    motion:'<b>Hover 百叶快门：</b>4 道斜向百叶按 35ms 相位差波纹滑移开合。',
+    svg:(uid)=>`<svg class="as-logo" viewBox="0 0 64 64" fill="none"><defs><clipPath id="ecM_${uid}"><circle cx="32" cy="32" r="22"/></clipPath></defs><g clip-path="url(#ecM_${uid})"><g transform="rotate(-45 32 32)"><rect x="6" y="7" width="52" height="23.5" fill="var(--a)"/><rect class="v21-blade" x="6" y="33.4" width="52" height="4.7" fill="var(--a)" opacity=".92"/><rect class="v21-blade" x="6" y="41.0" width="52" height="3.5" fill="var(--a)" opacity=".78"/><rect class="v21-blade" x="6" y="47.5" width="52" height="2.4" fill="var(--a)" opacity=".62"/><rect class="v21-blade" x="6" y="52.1" width="52" height="1.5" fill="var(--a)" opacity=".46"/></g></g></svg>`
+  },
+  {
+    id:'07',name:'莫比乌斯环',en:'Möbius S-Loop',
+    desc:'28° 倾角 C2 连续立体 S / ∞ 闭环丝带，中心 2.4px 负空间立交桥跨。',
+    motion:'<b>Hover 无缝流束：</b>高亮能量流沿三维闭环穿底跨顶奔涌。',
+    svg:()=>{const loop='M32 32 C38 26 43 19 48.5 19 C54.5 19 57 25 57 32 C57 39 54.5 45 48.5 45 C43 45 38 38 32 32 C26 26 21 19 15.5 19 C9.5 19 7 25 7 32 C7 39 9.5 45 15.5 45 C21 45 26 38 32 32 Z',br='M24.2 39.8 C27 37 29.5 34.5 32 32 C34.5 29.5 37 27 39.8 24.2';return `<svg class="as-logo" viewBox="0 0 64 64" fill="none"><g class="v22-wrap"><path d="${loop}" stroke="var(--a)" stroke-width="7.6" stroke-opacity=".75"/><path class="v22-stream" pathLength="100" d="${loop}" stroke="var(--p)" stroke-width="2.6" stroke-linecap="round"/><path d="${br}" stroke="var(--p)" stroke-width="12.4"/><path d="${br}" stroke="var(--a)" stroke-width="7.6" stroke-linecap="round"/></g></svg>`}
+  },
+  {
+    id:'08',name:'棱方核芯',en:'HyperCube Core',
+    desc:'三道 120° 等距人字空间拱梁合围三维三切面魔方内核。',
+    motion:'<b>Hover 磁吸对位：</b>外骨骼三向微张 2.8px，中央内核旋转 60° 锁死。',
+    svg:()=>{const arch='M32 10 L49.32 20 L42.83 23.75 L32 17.5 L21.17 23.75 L14.68 20 Z';return `<svg class="as-logo" viewBox="0 0 64 64" fill="none"><g class="v23-a1"><path d="${arch}" fill="var(--a)"/></g><g class="v23-a2"><path d="${arch}" transform="rotate(120 32 32)" fill="var(--a)" opacity=".72"/></g><g class="v23-a3"><path d="${arch}" transform="rotate(240 32 32)" fill="var(--a)" opacity=".46"/></g><g class="v23-core"><path d="M32 22.4 L40.31 27.2 L32 32 L23.69 27.2 Z" fill="var(--a)"/><path d="M32 32 L40.31 27.2 L40.31 36.8 L32 41.6 Z" fill="var(--a)" opacity=".74"/><path d="M32 32 L32 41.6 L23.69 36.8 L23.69 27.2 Z" fill="var(--a)" opacity=".48"/></g></svg>`}
+  },
+  {
+    id:'09',name:'双曲星瞳',en:'Caustic Iris',
+    desc:'双对称锋利弯月光刃环抱针孔双曲四芒透镜。',
+    motion:'<b>Hover 光圈收束：</b>双弯月推进 28°，中心透镜逆向 45° 绽放。',
+    svg:()=>{const blade='M12.5 41.5 C10.2 23.5 23.5 10.2 44.5 13.2 C30.2 16.4 20.4 26.2 19.2 41.5 Z',star='M32 20.5 C32.9 28.2 35.8 31.1 43.5 32 C35.8 32.9 32.9 35.8 32 43.5 C31.1 35.8 28.2 32.9 20.5 32 C28.2 31.1 31.1 28.2 32 20.5 Z';return `<svg class="as-logo" viewBox="0 0 64 64" fill="none"><path class="v24-blade-a" d="${blade}" fill="var(--a)"/><path class="v24-blade-b" d="${blade}" fill="var(--a)" opacity=".72"/><g class="v24-star"><path d="${star}" fill="var(--a)"/><circle cx="32" cy="32" r="2.4" fill="var(--p)"/></g></svg>`}
+  },
+  {
+    id:'10',name:'瑞士点阵核',en:'Chrono Matrix',
+    desc:'4×4 瑞士坐标矩阵上三条 45° 胶囊连桥与 6 枚基准圆桩。',
+    motion:'<b>Hover 矩阵重路由：</b>对角连桥错位重路由，基准桩波次点亮。',
+    svg:()=>`<svg class="as-logo" viewBox="0 0 64 64" fill="none"><circle class="v25-pin" cx="14" cy="14" r="3.1" fill="var(--a)" opacity=".32"/><circle class="v25-pin" cx="38" cy="14" r="3.1" fill="var(--a)" opacity=".38"/><circle class="v25-pin" cx="14" cy="38" r="3.1" fill="var(--a)" opacity=".38"/><circle class="v25-pin" cx="50" cy="38" r="3.1" fill="var(--a)" opacity=".45"/><circle class="v25-pin" cx="38" cy="50" r="3.1" fill="var(--a)" opacity=".45"/><circle class="v25-pin" cx="50" cy="50" r="3.1" fill="var(--a)" opacity=".88"/><line class="v25-track v25-t1" x1="14" y1="26" x2="26" y2="14" stroke="var(--a)" stroke-opacity=".62" stroke-width="6.6" stroke-linecap="round"/><line class="v25-track" x1="14" y1="50" x2="50" y2="14" stroke="var(--a)" stroke-width="6.8" stroke-linecap="round"/><line class="v25-track v25-t3" x1="26" y1="50" x2="50" y2="26" stroke="var(--a)" stroke-opacity=".8" stroke-width="6.6" stroke-linecap="round"/></svg>`
+  }
+];
+
+let state={
+  batch:'06multi', // 默认直接展示 LOGO 06 的 6 套多色深化方案
+  picked:0,        // 默认挂载 06-A 光谱日冕
+  accent:'violet',
+  mode:'light',
+  motion:'hover',  // 'hover' | 'think'
+  forceHover:false,
+  showGrid:false,
+  slowMo:false
+};
+
+function currentList(){return state.batch==='06multi'?LOGOS_06_MULTI:LOGOS_V2_ARCHIVE}
+
+let toastTimer;
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2300);
+}
+
+function syncBodyClasses(){
+  const b=document.body;
+  b.dataset.accent=state.accent;
+  b.dataset.mode=state.mode;
+  b.classList.toggle('mode-think',state.motion==='think');
+  b.classList.toggle('force-hover',state.forceHover);
+  b.classList.toggle('show-grid',state.showGrid);
+  b.classList.toggle('slow-mo',state.slowMo);
+}
+
+function setBatch(b){state.batch=b;state.picked=0;render();replayEntrance()}
+function setAccent(k){state.accent=k;render()}
+function setMode(m){state.mode=m;render()}
+function setMotion(m){state.motion=m;state.forceHover=false;render()}
+function toggleForceHover(){state.forceHover=!state.forceHover;render()}
+function toggleGrid(){state.showGrid=!state.showGrid;render()}
+function toggleSlow(){state.slowMo=!state.slowMo;render()}
+function pickLogo(i){state.picked=i;render()}
+
+function replayEntrance(){
+  document.body.classList.remove('replaying');
+  void document.body.offsetWidth;
+  document.body.classList.add('replaying');
+  setTimeout(()=>document.body.classList.remove('replaying'),state.slowMo?1500:600);
+}
+
+async function copySvg(i,e){
+  if(e)e.stopPropagation();
+  const item=currentList()[i];
+  const raw=item.svg('export').replace(/\s+/g,' ').trim();
+  try{
+    await navigator.clipboard.writeText(raw);
+    showToast('已复制方案 '+item.id+'「'+item.name+'」多色 SVG 源码');
+  }catch{
+    showToast('方案 '+item.id+'「'+item.name+'」已就绪');
+  }
+}
+
+function render(){
+  syncBodyClasses();
+  const list=currentList();
+  const cur=list[state.picked]||list[0];
+  const isMulti=state.batch==='06multi';
+  const app=document.getElementById('app');
+
+  app.innerHTML=`
+    <header class="topbar">
+      <div class="lab-title">
+        <span>Agent Studio · LOGO 06 多色演化实验室</span>
+        <span class="lab-badge">${isMulti?'06 多色专场 · 6 款':'单色归档对照'}</span>
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="方案切换">
+        <button type="button" class="${isMulti?'on':''}" onclick="setBatch('06multi')">06 多色深化 (06-A ~ 06-F)</button>
+        <button type="button" class="${!isMulti?'on':''}" onclick="setBatch('v2mono')">单色原稿对照 (06-10)</button>
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="动效状态切换">
+        <button type="button" class="${state.motion==='hover'&&!state.forceHover?'on':''}" onclick="setMotion('hover')">悬停触发 (Hover)</button>
+        <button type="button" class="${state.forceHover?'on':''}" onclick="toggleForceHover()">全员展开 Hover</button>
+        <button type="button" class="${state.motion==='think'?'on':''}" onclick="setMotion('think')">AI 推演循环</button>
+        <button type="button" class="${state.showGrid?'on':''}" onclick="toggleGrid()">制图线</button>
+        <button type="button" class="${state.slowMo?'on':''}" onclick="toggleSlow()">0.35× 慢放</button>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="ctrl-group" role="group" aria-label="多色主题和弦切换">
+        ${Object.entries(ACCENTS).map(([k,v])=>`
+          <button type="button" class="${state.accent===k?'on':''}" onclick="setAccent('${k}')" title="切换 ${v.name}（四色和弦整体联动换色）">
+            <span class="multi-swatch">${v.dots.map(d=>`<i style="background:${d}"></i>`).join('')}</span>
+            <span>${v.name.replace('四色组','')}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="ctrl-group" role="group" aria-label="深浅外观">
+        <button type="button" class="${state.mode==='light'?'on':''}" onclick="setMode('light')">浅色</button>
+        <button type="button" class="${state.mode==='dark'?'on':''}" onclick="setMode('dark')">深色</button>
+      </div>
+    </header>
+
+    <main class="matrix-wrap">
+      ${isMulti?`
+        <div class="matrix-6">
+          ${list.map((item,i)=>`
+            <article class="spec-card wide ${state.picked===i?'picked':''}" onclick="pickLogo(${i})">
+              <div class="left-viz">
+                <div class="stage-box">
+                  ${CONSTRUCT_SVG}
+                  <div class="hero-logo">${item.svg('hero_'+i)}</div>
+                </div>
+                <div class="scale-bar" title="真实小尺寸多色还原度：30px 顶栏 / 20px 侧栏 / 16px Favicon">
+                  <span class="scale-item"><span style="width:28px;height:28px;display:inline-block">${item.svg('s28_'+i)}</span>28</span>
+                  <span class="scale-item"><span style="width:20px;height:20px;display:inline-block">${item.svg('s20_'+i)}</span>20</span>
+                  <span class="scale-item"><span style="width:16px;height:16px;display:inline-block">${item.svg('s16_'+i)}</span>16</span>
+                </div>
+              </div>
+
+              <div class="right-info">
+                <div class="card-head">
+                  <span class="num-tag">LOGO ${item.id}</span>
+                  <span class="palette-pills" title="当前激活的四色联动光谱">
+                    <span style="background:var(--c1)"></span>
+                    <span style="background:var(--c2)"></span>
+                    <span style="background:var(--c3)"></span>
+                    <span style="background:var(--c4)"></span>
+                  </span>
+                </div>
+                <h3><span>${item.name}</span><span class="en">${item.en}</span></h3>
+                <p>${item.desc}</p>
+                <div class="motion-spec">${item.motion}</div>
+                <div class="card-actions">
+                  <button type="button" class="${state.picked===i?'action-pill':''}" style="flex:1;justify-content:center" onclick="pickLogo(${i})">
+                    ${state.picked===i?'✓ 已挂载至下方顶栏预览':'挂载至下方预览台'}
+                  </button>
+                  <button type="button" onclick="copySvg(${i},event)">复制 SVG</button>
+                </div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `:`
+        <div class="matrix-5">
+          ${list.map((item,i)=>`
+            <article class="spec-card tall ${state.picked===i?'picked':''}" onclick="pickLogo(${i})">
+              <div class="card-head"><span class="num-tag">LOGO ${item.id}</span></div>
+              <div class="stage-box">${CONSTRUCT_SVG}<div class="hero-logo">${item.svg('m_'+i)}</div></div>
+              <div class="right-info">
+                <h3><span>${item.name}</span></h3>
+                <p>${item.desc}</p>
+                <div class="motion-spec">${item.motion}</div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `}
+    </main>
+
+    <section class="sim-dock" aria-label="真实界面装配预览台">
+      <div class="sim-panel">
+        <div class="sim-caption">
+          <span>01 · 真实工作台顶栏装配（移入左上角品牌区体验多色百叶动效）</span>
+          <span>当前挂载：<b>LOGO ${cur.id} · ${cur.name}</b></span>
+        </div>
+        <div class="mock-header">
+          <div class="brand-lockup" title="移入体验顶栏级精细多色百叶微动效">
+            ${cur.svg('header')}
+            <span class="brand-word">Agent Studio</span>
+            <span class="brand-sub">ANALYTICS</span>
+          </div>
+          <div class="mock-nav-pills">
+            <span class="mock-pill active">经营总览</span>
+            <span class="mock-pill">订单分析</span>
+            <span class="mock-pill">V2 已发布</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-panel">
+        <div class="sim-caption">
+          <span>02 · 对话流 AI 智能体推演头像（持续多色 Thinking 态）</span>
+          <span>22×22px 动态反馈</span>
+        </div>
+        <div class="mock-chat-stream">
+          <div class="think-avatar">
+            ${cur.svg('chat')}
+          </div>
+          <div style="min-width:0;flex:1">
+            <div style="font-size:12.5px;font-weight:650" class="trim">正在对「零售订单.xlsx」执行月度趋势与大区归因建模…</div>
+            <div style="font-size:11.2px;color:var(--m)">当前光谱：${ACCENTS[state.accent].name} · ${state.mode==='dark'?'深色霓虹模式':'浅色通透模式'}（切换右上角主题四色同步换弦）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-panel">
+        <div class="sim-caption">
+          <span>03 · 浏览器标签页 Favicon (16px) 与桌面图标</span>
+          <span>多色极小尺寸辨识度</span>
+        </div>
+        <div class="mock-tabs-row">
+          <div class="browser-tab">
+            ${cur.svg('fav')}
+            <span>销售经营总览 · Agent Studio</span>
+          </div>
+          <div class="app-tile">
+            ${cur.svg('dock')}
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>

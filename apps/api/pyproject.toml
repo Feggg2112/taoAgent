@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-studio-api"
+version = "0.1.0"
+description = "Agent Studio FastAPI backend service"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.116.1",
+    "pydantic==2.11.7",
+    "uvicorn==0.35.0",
+    "httpx==0.28.1",
+    "sqlalchemy>=2.0.30",
+    "alembic>=1.14.0",
+    "psycopg[binary]>=3.2.0",
+    "pymysql>=1.1.0",
+    "duckdb>=1.1.0",
+    "pyarrow>=17.0.0",
+    "openpyxl>=3.1.5",
+    "python-multipart>=0.0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.9.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]

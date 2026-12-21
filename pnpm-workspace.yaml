@@ -1,0 +1,8 @@
+packages:
+  - "apps/web"
+  - "packages/*"
+  - "e2e"
+
+allowBuilds:
+  esbuild: true
+  "@tailwindcss/oxide": true

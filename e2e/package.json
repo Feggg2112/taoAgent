@@ -1,0 +1,12 @@
+{
+  "name": "@agent-studio/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test:browser": "node browser.cjs",
+    "test:csv": "node csv.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

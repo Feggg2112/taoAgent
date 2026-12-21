@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 工作台方案 1 · 造物工坊 (Generative Artifact Studio)</title>
+  <style>
+    /* =====================================================================
+       AI 工作台方案 1：造物工坊 (v0.dev / Claude Artifacts 范式)
+       核心 AI 体验：左侧 AI 协同编排流（含实时推理轨迹 + 版本卡片）
+       + 右侧带微光扫描动效的「AI 生成产物画布 (Live Artifact Stage)」
+       ===================================================================== */
+    :root,
+    [data-theme="dark"] {
+      --bg: #07080d;
+      --bg-mesh-1: rgba(114, 92, 255, 0.16);
+      --bg-mesh-2: rgba(56, 189, 248, 0.10);
+      --panel: rgba(16, 18, 28, 0.78);
+      --panel-solid: #11131e;
+      --surface: #171a29;
+      --surface-2: #1f2336;
+      --ink: #f4f6fc;
+      --ink-2: #9ba3bc;
+      --ink-3: #636b84;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(255, 255, 255, 0.16);
+      --ai-1: #8b7bff;
+      --ai-2: #38bdf8;
+      --ai-3: #c084fc;
+      --ai-grad: linear-gradient(135deg, #8b7bff 0%, #60a5fa 55%, #c084fc 100%);
+      --ai-soft: rgba(139, 123, 255, 0.14);
+      --ok: #34d399; --ok-bg: rgba(52, 211, 153, 0.13);
+      --warn: #fbbf24; --warn-bg: rgba(251, 191, 36, 0.13);
+      --shadow-artifact: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f6fa;
+      --bg-mesh-1: rgba(108, 86, 245, 0.09);
+      --bg-mesh-2: rgba(56, 189, 248, 0.08);
+      --panel: rgba(255, 255, 255, 0.84);
+      --panel-solid: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f2f4f9;
+      --ink: #0f121e;
+      --ink-2: #586075;
+      --ink-3: #8c94aa;
+      --border: rgba(15, 18, 30, 0.08);
+      --border-hi: rgba(15, 18, 30, 0.15);
+      --ai-1: #6348f5;
+      --ai-2: #2563eb;
+      --ai-3: #9333ea;
+      --ai-grad: linear-gradient(135deg, #6348f5 0%, #3b82f6 55%, #9333ea 100%);
+      --ai-soft: rgba(99, 72, 245, 0.09);
+      --ok: #088259; --ok-bg: rgba(8, 130, 89, 0.1);
+      --warn: #c46808; --warn-bg: rgba(196, 104, 8, 0.11);
+      --shadow-artifact: 0 16px 44px rgba(20, 26, 56, 0.07), 0 1px 3px rgba(20, 26, 56, 0.04);
+      color-scheme: light;
+    }
+
+    [data-theme="business-blue"] {
+      --bg: #edf2f9;
+      --bg-mesh-1: rgba(29, 98, 216, 0.11);
+      --bg-mesh-2: rgba(14, 165, 233, 0.08);
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-solid: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #eef4fc;
+      --ink: #0c1b33;
+      --ink-2: #4b6182;
+      --ink-3: #8094b2;
+      --border: rgba(12, 34, 72, 0.1);
+      --border-hi: rgba(12, 34, 72, 0.18);
+      --ai-1: #1d62d8;
+      --ai-2: #0ea5e9;
+      --ai-3: #4f46e5;
+      --ai-grad: linear-gradient(135deg, #1d62d8 0%, #0ea5e9 100%);
+      --ai-soft: rgba(29, 98, 216, 0.1);
+      --ok: #087f5b; --ok-bg: rgba(8, 127, 91, 0.1);
+      --warn: #b86209; --warn-bg: rgba(184, 98, 9, 0.11);
+      --shadow-artifact: 0 18px 46px rgba(15, 42, 92, 0.09), 0 1px 3px rgba(15, 42, 92, 0.04);
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(640px 420px at 14% 0%, var(--bg-mesh-1), transparent 70%),
+        radial-gradient(560px 380px at 88% 12%, var(--bg-mesh-2), transparent 72%);
+      color: var(--ink);
+      font: 13.5px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    svg.ico { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    /* ===== 极简微光顶栏 ===== */
+    .studio-top {
+      height: 54px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    body.presentation-mode .studio-top,
+    body.presentation-mode .co-creator { display: none !important; }
+    body.presentation-mode .studio-body { grid-template-columns: 1fr !important; padding: 14px; }
+    .exit-pres { display: none; }
+    body.presentation-mode .exit-pres { display: inline-flex; }
+
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .ai-orb {
+      width: 28px; height: 28px; border-radius: 9px;
+      background: var(--ai-grad);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 13px;
+      box-shadow: 0 0 18px rgba(139, 123, 255, 0.35);
+    }
+    .model-live {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 12px; color: var(--ink-2);
+    }
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    .seg {
+      display: inline-flex; padding: 3px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); gap: 2px;
+    }
+    .seg button {
+      height: 24px; padding: 0 11px; border-radius: 999px; border: none;
+      background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 0.16s;
+    }
+    .seg button.active { background: var(--panel-solid); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.14); font-weight: 600; }
+
+    .btn {
+      height: 30px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--border-hi); background: var(--surface);
+      color: var(--ink); font-size: 12.5px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--ai-1); color: var(--ai-1); }
+    .btn-ai {
+      background: var(--ai-grad); color: #fff; border: none; font-weight: 600;
+      box-shadow: 0 4px 16px rgba(108, 92, 255, 0.28);
+    }
+    .btn-ai:hover { opacity: 0.92; color: #fff; }
+
+    /* ===== 主体双域：左 AI 协同编排 + 右 Live Artifact 产物舞台 ===== */
+    .studio-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 400px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px 20px 18px;
+      min-height: 0;
+    }
+
+    /* 左侧 AI 协同区 */
+    .co-creator {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-radius: 18px;
+      background: var(--panel);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .dataset-bar {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ds-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12.5px; font-weight: 600;
+    }
+    .ds-tag {
+      font-size: 11px; padding: 2px 7px; border-radius: 6px;
+      background: var(--ai-soft); color: var(--ai-1); font-weight: 600;
+    }
+
+    .stream-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .user-turn {
+      align-self: flex-end;
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 16px 16px 4px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-hi);
+      font-size: 13.5px;
+    }
+    .ai-turn {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ai-head {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12px; font-weight: 600; color: var(--ink-2);
+    }
+    .ai-head .spark { color: var(--ai-1); }
+
+    /* AI 推理与执行轨迹卡片（极具 AI 工作台质感） */
+    .trace-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .trace-step { display: flex; align-items: center; gap: 7px; }
+    .trace-step .ok { color: var(--ok); font-weight: 700; }
+    .trace-step .spin {
+      width: 11px; height: 11px; border-radius: 50%;
+      border: 2px solid var(--ai-soft); border-top-color: var(--ai-1);
+      animation: rot 0.7s linear infinite;
+    }
+    @keyframes rot { to { transform: rotate(360deg); } }
+
+    .version-chip {
+      align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 11px; border-radius: 10px;
+      background: var(--ai-soft); border: 1px solid rgba(139, 123, 255, 0.28);
+      color: var(--ink); font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: transform 0.14s, border-color 0.14s;
+    }
+    .version-chip:hover { transform: translateY(-1px); border-color: var(--ai-1); }
+    .ver-num {
+      padding: 1px 6px; border-radius: 5px; background: var(--ai-grad); color: #fff; font-size: 11px; font-weight: 700;
+    }
+
+    /* 底部流光 AI 输入框 */
+    .composer-wrap {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .magic-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .magic-chip {
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border-hi); background: var(--surface);
+      color: var(--ink-2); font-size: 12px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .magic-chip:hover { border-color: var(--ai-1); color: var(--ai-1); background: var(--ai-soft); }
+
+    .glow-box {
+      position: relative;
+      border-radius: 14px;
+      padding: 1.5px;
+      background: var(--border-hi);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glow-box:focus-within {
+      background: var(--ai-grad);
+      box-shadow: 0 0 24px rgba(139, 123, 255, 0.25);
+    }
+    .glow-inner {
+      background: var(--panel-solid);
+      border-radius: 12.5px;
+      padding: 10px 12px;
+    }
+    .glow-inner textarea {
+      width: 100%; border: none; outline: none; background: transparent;
+      resize: none; height: 46px; font-size: 13.5px;
+    }
+    .glow-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+
+    /* 右侧：AI Live Artifact 产物舞台 */
+    .artifact-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 18px;
+      background: var(--panel-solid);
+      border: 1px solid var(--border-hi);
+      box-shadow: var(--shadow-artifact);
+      overflow: hidden;
+    }
+    /* AI 正在重构画布时的流光扫描效果 */
+    .artifact-stage.generating::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(139, 123, 255, 0.14) 50%, transparent 70%);
+      background-size: 200% 100%;
+      animation: sweep 0.85s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 15;
+    }
+    @keyframes sweep {
+      from { background-position: 180% 0; }
+      to { background-position: -80% 0; }
+    }
+
+    .artifact-chrome {
+      height: 46px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .chrome-left { display: flex; align-items: center; gap: 10px; }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--border-hi); display: block; }
+    .artifact-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--surface-2); font-size: 12px; color: var(--ink-2);
+    }
+
+    .artifact-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .art-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .art-header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; }
+    .art-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; }
+
+    /* AI 自动摘要洞察条 */
+    .ai-insight-banner {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--ai-soft);
+      border: 1px solid rgba(139, 123, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+
+    .filter-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .input {
+      height: 34px; padding: 0 12px; border-radius: 9px;
+      border: 1px solid var(--border-hi); background: var(--surface); color: var(--ink);
+    }
+    .input:focus { outline: none; border-color: var(--ai-1); }
+
+    .table-box { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th {
+      text-align: left; padding: 11px 16px; font-size: 12px; font-weight: 600;
+      color: var(--ink-2); background: var(--surface-2); border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--ai-soft); }
+    .num { text-align: right; font-weight: 600; }
+    .st { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+    .st::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .st-ok { color: var(--ok); background: var(--ok-bg); }
+    .st-warn { color: var(--warn); background: var(--warn-bg); }
+
+    /* 报表视图 */
+    .report-grid { display: none; flex-direction: column; gap: 16px; }
+    .report-grid.active { display: flex; }
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi { padding: 14px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+    .kpi small { font-size: 11.5px; color: var(--ink-2); }
+    .kpi strong { display: block; font-size: 22px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .chart-card { padding: 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+    .bars { display: flex; align-items: flex-end; gap: 20px; height: 180px; padding-top: 20px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; height: 100%; justify-content: flex-end; }
+    .bar-fill { width: 100%; max-width: 58px; border-radius: 10px 10px 4px 4px; background: var(--ai-grad); transition: height 0.4s cubic-bezier(.2,.8,.2,1); }
+
+    @media (max-width: 960px) {
+      body { overflow: auto; height: auto; }
+      .studio-body { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-top">
+    <div class="brand-wrap">
+      <span class="ai-orb">✦</span>
+      <strong style="font-size:15px; letter-spacing:-0.3px;">Agent Studio</strong>
+      <span class="model-live"><span class="pulse-dot"></span>GPT-4o-mini · 本机运行中</span>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="seg" aria-label="全局主题">
+        <button data-theme-set="light">极净白</button>
+        <button data-theme-set="business-blue">蓝白商务</button>
+        <button class="active" data-theme-set="dark">微光暗夜</button>
+      </div>
+      <button class="btn" id="presentBtn">全屏演示</button>
+    </div>
+  </header>
+
+  <div class="studio-body">
+    <!-- 左：AI 协同编排与推理轨迹 -->
+    <aside class="co-creator">
+      <div class="dataset-bar">
+        <span class="ds-pill">销售订单示例.xlsx <span class="ds-tag">126 行 · 6 列</span></span>
+        <span style="font-size:11.5px; color:var(--ink-3);">🔒 本地解析</span>
+      </div>
+
+      <div class="stream-scroll" id="chatStream">
+        <div class="user-turn">帮我把这份销售订单做成查询工作台，支持客户搜索、状态筛选，并给出核心业务洞察</div>
+        <div class="ai-turn">
+          <div class="ai-head"><span class="spark">✦</span> Agent Studio AI</div>
+          <div class="trace-card">
+            <div class="trace-step"><span class="ok">✓</span> 解析 6 个字段 Schema（文本 3 / 金额 1 / 日期 1）</div>
+            <div class="trace-step"><span class="ok">✓</span> 绑定实时模糊检索与状态胶囊筛选器</div>
+            <div class="trace-step"><span class="ok">✓</span> 发现异常洞察：华东区占比最高（47.2%）</div>
+          </div>
+          <button class="version-chip" onclick="restorePreset('base')">
+            <span class="ver-num">v1</span> 已生成交互式查询画布 · 点击可随时回溯
+          </button>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="magic-chips">
+          <button class="magic-chip" data-p="生成区域销售统计报表">✦ 生成统计报表</button>
+          <button class="magic-chip" data-p="聚焦待付款订单">✦ 聚焦待付款</button>
+          <button class="magic-chip" data-p="切换蓝白商务风">✦ 蓝白商务风</button>
+          <button class="magic-chip" data-p="恢复明细全量视图">✦ 恢复明细</button>
+        </div>
+        <div class="glow-box">
+          <div class="glow-inner">
+            <textarea id="promptInput" placeholder="告诉 AI 你想重构什么视图、筛选逻辑或主题风格…"></textarea>
+            <div class="glow-foot">
+              <span style="font-size:11.5px; color:var(--ink-3);">Enter 生成 · AI 实时重构右侧产物</span>
+              <button class="btn btn-ai" id="sendBtn">✦ 生成</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右：AI 生成的实时产物舞台 -->
+    <main class="artifact-stage" id="artifactStage">
+      <div class="artifact-chrome">
+        <div class="chrome-left">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span class="artifact-badge"><span style="color:var(--ai-1);">✦</span> Live Artifact · <span id="verLabel">v1 明细查询页</span></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="seg">
+            <button class="active" id="tabTable">明细表</button>
+            <button id="tabReport">统计图表</button>
+          </div>
+          <button class="btn exit-pres" id="exitPresBtn">← 返回 AI 工坊</button>
+        </div>
+      </div>
+
+      <div class="artifact-content">
+        <div class="art-header">
+          <div>
+            <h1>2026 销售订单智能查询页</h1>
+            <div class="art-sub" id="artMeta">共 8 条匹配记录 · 实时前端计算 · 支持点击表头排序</div>
+          </div>
+        </div>
+
+        <div class="ai-insight-banner">
+          <span><strong style="color:var(--ai-1);">✦ AI 实时洞察：</strong><span id="insightText">华东区销售额领跑全场，当前有 3 笔待付款订单建议优先跟进。</span></span>
+          <button class="btn" style="height:26px; font-size:11.5px;" onclick="triggerAI('生成区域销售统计报表')">查看图表</button>
+        </div>
+
+        <div class="filter-bar">
+          <input class="input" id="searchInput" style="width:220px;" placeholder="实时模糊搜索客户或区域…" />
+          <div class="seg" id="statusSeg">
+            <button class="active" data-st="ALL">全部</button>
+            <button data-st="已完成">已完成</button>
+            <button data-st="待付款">待付款</button>
+          </div>
+        </div>
+
+        <div class="table-box" id="tableBox">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="customer">客户名称 ↕</th>
+                <th data-sort="region">区域 ↕</th>
+                <th data-sort="amount" class="num">销售金额 ↓</th>
+                <th data-sort="status">订单状态 ↕</th>
+                <th data-sort="date">创建日期 ↕</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="report-grid" id="reportBox">
+          <div class="kpi-row" id="kpiRow"></div>
+          <div class="chart-card">
+            <div style="font-weight:600; margin-bottom:4px;">区域销售额分布（AI 自动聚合）</div>
+            <div class="bars" id="bars"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const DATA = [
+      { customer: '云帆科技', region: '华东', amount: 42800, status: '已完成', date: '2026-11-02' },
+      { customer: '远山设计', region: '华南', amount: 28500, status: '待付款', date: '2026-11-05' },
+      { customer: '星海商贸', region: '华北', amount: 51200, status: '已完成', date: '2026-11-08' },
+      { customer: '晨光电子', region: '华东', amount: 36400, status: '已完成', date: '2026-11-12' },
+      { customer: '明达供应链', region: '华南', amount: 19800, status: '待付款', date: '2026-11-15' },
+      { customer: '极光数科', region: '华东', amount: 61500, status: '已完成', date: '2026-11-20' },
+      { customer: '松溪制造', region: '西南', amount: 17300, status: '待付款', date: '2026-11-22' },
+      { customer: '北辰生物', region: '华北', amount: 29400, status: '已完成', date: '2026-11-27' }
+    ];
+
+    let st = { theme: 'dark', view: 'table', status: 'ALL', query: '', sortKey: 'amount', sortDir: -1, ver: 1, verName: 'v1 明细查询页' };
+
+    function render() {
+      document.documentElement.setAttribute('data-theme', st.theme);
+      document.querySelectorAll('[data-theme-set]').forEach(b => b.classList.toggle('active', b.dataset.themeSet === st.theme));
+      document.getElementById('tabTable').classList.toggle('active', st.view === 'table');
+      document.getElementById('tabReport').classList.toggle('active', st.view === 'report');
+      document.getElementById('tableBox').style.display = st.view === 'table' ? 'block' : 'none';
+      document.getElementById('reportBox').classList.toggle('active', st.view === 'report');
+      document.getElementById('verLabel').textContent = st.verName;
+      document.querySelectorAll('#statusSeg button').forEach(b => b.classList.toggle('active', b.dataset.st === st.status));
+
+      const rows = DATA.filter(r => {
+        if (st.status !== 'ALL' && r.status !== st.status) return false;
+        if (st.query && !r.customer.includes(st.query) && !r.region.includes(st.query)) return false;
+        return true;
+      }).sort((a, b) => (a[st.sortKey] > b[st.sortKey] ? 1 : -1) * st.sortDir);
+
+      const sum = rows.reduce((s, r) => s + r.amount, 0);
+      const pending = rows.filter(r => r.status === '待付款').length;
+      document.getElementById('artMeta').textContent = `共 ${rows.length} 条匹配 · 总额 ¥ ${sum.toLocaleString()} · 点击表头排序`;
+      document.getElementById('insightText').textContent = pending
+        ? `当前视图总计 ¥ ${sum.toLocaleString()}，检测到 ${pending} 笔待付款订单待跟进。`
+        : `当前视图全部为已完成订单，总计 ¥ ${sum.toLocaleString()}。`;
+
+      document.getElementById('tbody').innerHTML = rows.map(r => `
+        <tr>
+          <td style="font-weight:500;">${r.customer}</td>
+          <td>${r.region}</td>
+          <td class="num">¥ ${r.amount.toLocaleString()}.00</td>
+          <td><span class="st ${r.status==='已完成'?'st-ok':'st-warn'}">${r.status}</span></td>
+          <td style="color:var(--ink-2);">${r.date}</td>
+        </tr>
+      `).join('');
+
+      const avg = rows.length ? Math.round(sum / rows.length) : 0;
+      const done = rows.filter(r => r.status === '已完成').length;
+      document.getElementById('kpiRow').innerHTML = `
+        <div class="kpi"><small>订单笔数</small><strong>${rows.length}</strong></div>
+        <div class="kpi"><small>销售总额</small><strong>¥ ${sum.toLocaleString()}</strong></div>
+        <div class="kpi"><small>客单均价</small><strong>¥ ${avg.toLocaleString()}</strong></div>
+        <div class="kpi"><small>完成率</small><strong>${rows.length ? Math.round(done/rows.length*100) : 0}%</strong></div>
+      `;
+      const regMap = {};
+      rows.forEach(r => regMap[r.region] = (regMap[r.region] || 0) + r.amount);
+      const list = Object.entries(regMap);
+      const mx = Math.max(1, ...list.map(x => x[1]));
+      document.getElementById('bars').innerHTML = list.map(([k, v]) => `
+        <div class="bar-col">
+          <span style="font-size:11.5px;color:var(--ink-2);">¥${(v/1000).toFixed(1)}k</span>
+          <div class="bar-fill" style="height:${Math.round(v/mx*130)}px;"></div>
+          <span style="font-size:12px;">${k}</span>
+        </div>
+      `).join('');
+    }
+
+    window.restorePreset = () => {
+      st.view = 'table'; st.status = 'ALL'; st.query = ''; st.verName = 'v1 明细查询页';
+      document.getElementById('searchInput').value = '';
+      render();
+    };
+
+    window.triggerAI = function(text) {
+      if (!text) return;
+      const stream = document.getElementById('chatStream');
+      const stage = document.getElementById('artifactStage');
+      const u = document.createElement('div'); u.className = 'user-turn'; u.textContent = text;
+      const a = document.createElement('div'); a.className = 'ai-turn';
+      a.innerHTML = `<div class="ai-head"><span class="spark">✦</span> Agent Studio AI</div>
+        <div class="trace-card"><div class="trace-step"><span class="spin"></span> 正在解析意图并实时重构产物画布…</div></div>`;
+      stream.append(u, a);
+      stream.scrollTop = stream.scrollHeight;
+      stage.classList.add('generating');
+
+      setTimeout(() => {
+        st.ver++;
+        const steps = [];
+        if (text.includes('报表') || text.includes('图表')) { st.view = 'report'; st.verName = `v${st.ver} 区域统计报表`; steps.push('已聚合区域销售额并渲染指标卡与柱状图'); }
+        if (text.includes('待付款')) { st.status = '待付款'; st.view = 'table'; st.verName = `v${st.ver} 待付款跟进视图`; steps.push('已应用筛选条件：订单状态 = 待付款'); }
+        if (text.includes('蓝')) { st.theme = 'business-blue'; steps.push('已切换全站至「蓝白商务」全局主题'); }
+        if (text.includes('恢复')) { st.view = 'table'; st.status = 'ALL'; st.verName = `v${st.ver} 全量明细视图`; steps.push('已恢复全量订单明细视图'); }
+        if (!steps.length) { st.verName = `v${st.ver} AI 定制视图`; steps.push('已按指令实时更新右侧产物画布'); }
+
+        a.innerHTML = `
+          <div class="ai-head"><span class="spark">✦</span> Agent Studio AI</div>
+          <div class="trace-card">${steps.map(s => `<div class="trace-step"><span class="ok">✓</span> ${s}</div>`).join('')}</div>
+          <button class="version-chip"><span class="ver-num">v${st.ver}</span> ${st.verName}</button>
+        `;
+        stage.classList.remove('generating');
+        stream.scrollTop = stream.scrollHeight;
+        render();
+      }, 620);
+    };
+
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      const inp = document.getElementById('promptInput');
+      triggerAI(inp.value.trim());
+      inp.value = '';
+    });
+    document.getElementById('promptInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('sendBtn').click(); }
+    });
+    document.querySelectorAll('.magic-chip').forEach(c => c.addEventListener('click', () => triggerAI(c.dataset.p)));
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => { st.theme = b.dataset.themeSet; render(); }));
+    document.getElementById('tabTable').addEventListener('click', () => { st.view = 'table'; render(); });
+    document.getElementById('tabReport').addEventListener('click', () => { st.view = 'report'; render(); });
+    document.querySelectorAll('#statusSeg button').forEach(b => b.addEventListener('click', () => { st.status = b.dataset.st; render(); }));
+    document.getElementById('searchInput').addEventListener('input', e => { st.query = e.target.value.trim(); render(); });
+    document.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {
+      const k = th.dataset.sort; st.sortDir = st.sortKey === k ? -st.sortDir : -1; st.sortKey = k; render();
+    }));
+    document.getElementById('presentBtn').addEventListener('click', () => document.body.classList.add('presentation-mode'));
+    document.getElementById('exitPresBtn').addEventListener('click', () => document.body.classList.remove('presentation-mode'));
+
+    render();
+  </script>
+</body>
+</html>

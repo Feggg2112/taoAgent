@@ -1,10 +1,10 @@
 # Agent Studio
 
-- 位置：`docs/`（项目级文档根；代码、脚本与运行说明位于项目根目录）
+- 位置：`docs/`（项目级文档根；Monorepo 源码位于 `apps/api`、`apps/web`、`packages/ui` 与 `e2e`）
 - 类型：有界面
 - 状态：稳定
-- 当前里程碑：无
-- 更新时间：2026-12-18
+- 当前里程碑：[03-ai-dashboards](milestones/03-ai-dashboards/README.md)
+- 更新时间：2026-12-19
 
 ## 定位
 
@@ -12,12 +12,14 @@
 
 ## 当前形态
 
-- **后端**：Python 3.11 + FastAPI，单进程监听 `127.0.0.1:8765`；提供智能体 / 模型配置 CRUD、模型连接测试与页面规划接口，托管 `static/` 静态资源。配置以 JSON 原子写入 `config/`，模型密钥对外脱敏。
-- **前端**：原生 JavaScript / HTML / CSS，无构建步骤。`index.html` 为左右分栏工作台（左侧数据源、对话、智能体选择；右侧实时预览），`agents.html` 与 `models.html` 为配置管理页。SheetJS 与查询引擎运行在 Web Worker 中，浏览器内完成解析、过滤、分组聚合、排序与分页。
-- **页面能力**：支持 `.xlsx` / `.csv` 与内置 126 条示例数据；单表明细查询与统计报表（指标卡、柱状图 / 折线图）；主题、列格式、条件标签、固定过滤、分页、撤销、恢复默认样式与正式展示模式。
+- **工程架构**：`pnpm workspace` + `Makefile` 管理的 Monorepo（`apps/api`、`apps/web`、`packages/ui`、`e2e`），配合双容器 Docker（`web` Nginx + `api` FastAPI，对外 `127.0.0.1:8765`）与 GitHub Actions CI 门禁。
+- **后端（`apps/api`）**：Python 3.11 + FastAPI 独立 API 服务（`pyproject.toml` + `ruff`）；提供 `/api/health`、智能体/模型 CRUD、模型连接测试与页面规划接口。配置通过 `AGENT_STUDIO_CONFIG_DIR`（默认 `config/`）以 JSON 原子写入，模型密钥对外脱敏，Host 白名单支持 `ALLOWED_HOSTS` 配置。
+- **共享 UI 包（`packages/ui`）**：基于 `shadcn-vue`（Reka UI + Tailwind CSS v4 + `cva`）与 `--as-*` Design Tokens 的基础组件源码包，支持 `light` / `business-blue` / `dark` 局部三套主题。
+- **前端（`apps/web`）**：Vue 3 + TypeScript + Vite + Vue Router（`/`、`/agents`、`/models`）+ Pinia + `@lucide/vue` 1.x + 独立品牌 `logo.svg`；SheetJS 0.20.3 与查询引擎运行在 Vite ESM Web Worker 中，浏览器内完成解析、过滤、分组聚合、排序与分页。
+- **页面能力**：支持 `.xlsx` / `.csv` 与内置 126 条示例数据；单表明细查询与统计报表（指标卡、SVG 柱状图/折线图）；主题、列格式、条件标签、固定过滤、分页、撤销、恢复默认样式与正式展示模式。
 - **智能体与模型**：智能体支持绑定指定模型、跟随默认模型或始终离线；未配置模型时使用确定性离线规则，模型请求失败不自动回退。模型支持直接保存 API Key、环境变量与无需认证，支持连接测试。
 - **范围边界**：仅单表、仅本机、无导出、无设计历史持久化。
-- **启动与测试**：依赖与启动命令、浏览器测试准备见项目根目录 `README.md`。
+- **启动与测试**：Docker 与本地开发启动、检查及测试命令见项目根目录 [README.md](../README.md)。
 
 ## 文档索引
 
@@ -28,3 +30,4 @@
 | [接口契约.md](接口契约.md) | 开发 |
 | [架构设计.md](架构设计.md) | 开发 |
 | [测试用例.md](测试用例.md) | 测试 |
+| [milestones/README.md](milestones/README.md)（里程碑索引） | 开发 |

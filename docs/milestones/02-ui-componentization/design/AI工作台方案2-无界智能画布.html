@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 工作台方案 2 · 无界智能画布 (Ambient AI Canvas)</title>
+  <style>
+    /* =====================================================================
+       AI 工作台方案 2：无界智能画布 (Apple Intelligence / Arc Max 范式)
+       核心 AI 体验：极光微光中枢 + 居中流光 Omni-Prompt 指令条
+       + AI 主动数据洞察卡片（点击洞察直接变形下方画布）+ 纯净无框数据舞台
+       ===================================================================== */
+    :root,
+    [data-theme="light"] {
+      --bg: #fafafa;
+      --aurora-1: rgba(124, 92, 255, 0.16);
+      --aurora-2: rgba(56, 189, 248, 0.14);
+      --aurora-3: rgba(244, 114, 182, 0.11);
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-solid: #ffffff;
+      --surface-2: #f3f4f8;
+      --ink: #0e1018;
+      --ink-2: #5b6275;
+      --ink-3: #9097ab;
+      --border: rgba(14, 16, 24, 0.075);
+      --border-hi: rgba(14, 16, 24, 0.14);
+      --ai-grad: linear-gradient(95deg, #6d55ff 0%, #3b82f6 50%, #ec4899 100%);
+      --ai-accent: #6d55ff;
+      --ai-soft: rgba(109, 85, 255, 0.08);
+      --ok: #0a825a; --ok-bg: rgba(10, 130, 90, 0.1);
+      --warn: #c76b08; --warn-bg: rgba(199, 107, 8, 0.11);
+      --shadow-omni: 0 18px 46px rgba(86, 72, 210, 0.12), 0 2px 8px rgba(14, 16, 24, 0.04);
+      --shadow-card: 0 8px 30px rgba(14, 16, 24, 0.045);
+      color-scheme: light;
+    }
+
+    [data-theme="business-blue"] {
+      --bg: #f3f7fc;
+      --aurora-1: rgba(29, 98, 216, 0.16);
+      --aurora-2: rgba(14, 165, 233, 0.14);
+      --aurora-3: rgba(99, 102, 241, 0.10);
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-solid: #ffffff;
+      --surface-2: #eaf1fb;
+      --ink: #0c1d36;
+      --ink-2: #4b6182;
+      --ink-3: #8095b3;
+      --border: rgba(12, 34, 72, 0.09);
+      --border-hi: rgba(12, 34, 72, 0.17);
+      --ai-grad: linear-gradient(95deg, #1d62d8 0%, #0ea5e9 55%, #4f46e5 100%);
+      --ai-accent: #1d62d8;
+      --ai-soft: rgba(29, 98, 216, 0.09);
+      --ok: #087f5b; --ok-bg: rgba(8, 127, 91, 0.1);
+      --warn: #b86209; --warn-bg: rgba(184, 98, 9, 0.11);
+      --shadow-omni: 0 18px 46px rgba(20, 62, 140, 0.14), 0 2px 8px rgba(12, 34, 72, 0.05);
+      --shadow-card: 0 8px 30px rgba(12, 34, 72, 0.055);
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --bg: #08090e;
+      --aurora-1: rgba(124, 92, 255, 0.22);
+      --aurora-2: rgba(56, 189, 248, 0.16);
+      --aurora-3: rgba(236, 72, 153, 0.12);
+      --surface: rgba(20, 22, 34, 0.78);
+      --surface-solid: #131521;
+      --surface-2: #1c1f30;
+      --ink: #f3f5fc;
+      --ink-2: #9ba3bc;
+      --ink-3: #646c85;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(255, 255, 255, 0.16);
+      --ai-grad: linear-gradient(95deg, #8b7bff 0%, #38bdf8 50%, #f472b6 100%);
+      --ai-accent: #8b7bff;
+      --ai-soft: rgba(139, 123, 255, 0.16);
+      --ok: #34d399; --ok-bg: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24; --warn-bg: rgba(251, 191, 36, 0.14);
+      --shadow-omni: 0 22px 54px rgba(0, 0, 0, 0.6), 0 0 36px rgba(124, 92, 255, 0.18);
+      --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.42);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(620px 320px at 26% -4%, var(--aurora-1), transparent 72%),
+        radial-gradient(560px 300px at 74% 2%, var(--aurora-2), transparent 72%),
+        radial-gradient(420px 260px at 50% 10%, var(--aurora-3), transparent 75%);
+      color: var(--ink);
+      font: 14px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s, color 0.25s;
+    }
+    button, input { font: inherit; color: inherit; }
+
+    /* ===== 极简悬浮页头 ===== */
+    .ambient-top {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    body.presentation-mode .ambient-top,
+    body.presentation-mode .ai-hero-zone { display: none !important; }
+    .exit-pres { display: none; }
+    body.presentation-mode .exit-pres { display: inline-flex; }
+
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; letter-spacing: -0.3px; }
+    .brand-gem {
+      width: 26px; height: 26px; border-radius: 9px; background: var(--ai-grad);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
+    }
+    .seg {
+      display: inline-flex; padding: 3px; border-radius: 999px;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); gap: 2px;
+    }
+    .seg button {
+      height: 26px; padding: 0 12px; border-radius: 999px; border: none;
+      background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg button.active { background: var(--surface-solid); color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .btn {
+      height: 32px; padding: 0 14px; border-radius: 999px;
+      border: 1px solid var(--border-hi); background: var(--surface);
+      backdrop-filter: blur(12px); color: var(--ink); font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--ai-accent); color: var(--ai-accent); }
+
+    /* ===== 核心 AI 指挥中枢 (Omni-Prompt + 主动洞察卡片) ===== */
+    .ai-hero-zone {
+      max-width: 860px;
+      margin: 26px auto 24px;
+      padding: 0 24px;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--ink-2); margin-bottom: 14px;
+    }
+    .hero-eyebrow b { background: var(--ai-grad); -webkit-background-clip: text; color: transparent; }
+
+    /* Apple Intelligence 风格流光指令胶囊 */
+    .omni-shell {
+      position: relative;
+      padding: 2px;
+      border-radius: 22px;
+      background: var(--ai-grad);
+      box-shadow: var(--shadow-omni);
+      text-align: left;
+    }
+    .omni-inner {
+      background: var(--surface-solid);
+      border-radius: 20px;
+      padding: 12px 14px 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .omni-spark {
+      font-size: 18px;
+      background: var(--ai-grad); -webkit-background-clip: text; color: transparent;
+      flex-shrink: 0;
+    }
+    .omni-input {
+      flex: 1; border: none; outline: none; background: transparent;
+      font-size: 15px; color: var(--ink);
+    }
+    .omni-input::placeholder { color: var(--ink-3); }
+    .omni-go {
+      height: 36px; padding: 0 18px; border-radius: 13px; border: none;
+      background: var(--ai-grad); color: #fff; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: transform 0.14s, opacity 0.14s;
+    }
+    .omni-go:hover { transform: scale(1.02); opacity: 0.94; }
+
+    /* AI 状态实时反馈条 */
+    .ai-live-toast {
+      margin-top: 10px;
+      min-height: 22px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* 3 张 AI 主动发现洞察卡片 */
+    .insights-row {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      text-align: left;
+    }
+    .insight-card {
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .insight-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ai-accent);
+      box-shadow: var(--shadow-card);
+    }
+    .ins-tag { font-size: 11px; font-weight: 650; color: var(--ai-accent); margin-bottom: 4px; display: block; }
+    .ins-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .ins-desc { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
+
+    /* ===== 无框纯净数据舞台 ===== */
+    .canvas-wrap {
+      max-width: 1180px;
+      margin: 0 auto 64px;
+      padding: 0 28px;
+    }
+    .stage-card {
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .stage-card.morphing { opacity: 0.65; transform: scale(0.992); }
+    .stage-head {
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .stage-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .stage-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th {
+      text-align: left; padding: 12px 24px; font-size: 12px; font-weight: 600;
+      color: var(--ink-2); background: var(--surface-2); border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    td { padding: 14px 24px; border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--ai-soft); }
+    .num { text-align: right; font-weight: 600; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+    .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .p-ok { color: var(--ok); background: var(--ok-bg); }
+    .p-warn { color: var(--warn); background: var(--warn-bg); }
+
+    .report-panel { display: none; padding: 24px 26px; flex-direction: column; gap: 18px; }
+    .report-panel.active { display: flex; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi-tile { padding: 16px 18px; border-radius: 16px; background: var(--surface-2); }
+    .kpi-tile small { font-size: 12px; color: var(--ink-2); }
+    .kpi-tile strong { display: block; font-size: 24px; margin-top: 5px; font-variant-numeric: tabular-nums; }
+    .bars { display: flex; align-items: flex-end; gap: 24px; height: 190px; padding: 20px 10px 0; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+    .bar-fill { width: 100%; max-width: 64px; border-radius: 12px 12px 5px 5px; background: var(--ai-grad); transition: height 0.4s cubic-bezier(.2,.8,.2,1); }
+
+    @media (max-width: 820px) {
+      .insights-row, .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ambient-top">
+    <div class="brand"><span class="brand-gem">✦</span> Agent Studio</div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="seg" aria-label="全局主题">
+        <button class="active" data-theme-set="light">极光浅色</button>
+        <button data-theme-set="business-blue">蓝白商务</button>
+        <button data-theme-set="dark">星夜深色</button>
+      </div>
+      <button class="btn" id="presentBtn">全屏演示</button>
+    </div>
+  </header>
+
+  <!-- 核心 AI 中枢 -->
+  <section class="ai-hero-zone">
+    <div class="hero-eyebrow">
+      <b>✦ AI 已完成本地扫描</b> · 销售订单示例.xlsx（126 行 · 6 列）
+    </div>
+
+    <div class="omni-shell">
+      <div class="omni-inner">
+        <span class="omni-spark">✦</span>
+        <input class="omni-input" id="omniInput" placeholder="直接描述你想要的分析视图，例如「生成区域对比图表」「只看华东区」「切换星夜深色」…" />
+        <button class="omni-go" id="omniBtn">AI 生成</button>
+      </div>
+    </div>
+
+    <div class="ai-live-toast" id="aiToast">点击下方任意一条 AI 主动洞察，下方数据画布将即时变形</div>
+
+    <!-- AI 主动洞察卡片 -->
+    <div class="insights-row">
+      <div class="insight-card" onclick="runAI('生成区域销售对比图表')">
+        <span class="ins-tag">✦ AI 洞察 · 区域集中度</span>
+        <div class="ins-title">华东区贡献 49.1% 营收</div>
+        <div class="ins-desc">点击一键生成指标卡与区域柱状图</div>
+      </div>
+      <div class="insight-card" onclick="runAI('聚焦待付款订单')">
+        <span class="ins-tag">✦ AI 提醒 · 异常跟进</span>
+        <div class="ins-title">发现 3 笔待付款大额订单</div>
+        <div class="ins-desc">点击立即筛选待付款客户清单</div>
+      </div>
+      <div class="insight-card" onclick="runAI('切换蓝白商务汇报风格')">
+        <span class="ins-tag">✦ AI 建议 · 汇报美化</span>
+        <div class="ins-title">一键切换商务演示主题</div>
+        <div class="ins-desc">同步应用全局蓝白商务色板</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 纯净无框数据舞台 -->
+  <main class="canvas-wrap">
+    <section class="stage-card" id="stageCard">
+      <div class="stage-head">
+        <div>
+          <h2 id="stageTitle">销售订单实时画布</h2>
+          <div class="stage-sub" id="stageSub">共 8 条记录 · 总额 ¥ 286,900 · 支持点击表头排序</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="seg">
+            <button class="active" id="btnTable">明细视图</button>
+            <button id="btnReport">统计图表</button>
+          </div>
+          <button class="btn" id="resetBtn">重置</button>
+          <button class="btn exit-pres" id="exitPresBtn">← 返回 AI 画布</button>
+        </div>
+      </div>
+
+      <div id="tableWrap" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="customer">客户名称 ↕</th>
+              <th data-sort="region">所属区域 ↕</th>
+              <th data-sort="amount" class="num">销售金额 ↓</th>
+              <th data-sort="status">订单状态 ↕</th>
+              <th data-sort="date">创建日期 ↕</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="report-panel" id="reportWrap">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="bars" id="bars"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DATA = [
+      { customer: '云帆科技', region: '华东', amount: 42800, status: '已完成', date: '2026-11-02' },
+      { customer: '远山设计', region: '华南', amount: 28500, status: '待付款', date: '2026-11-05' },
+      { customer: '星海商贸', region: '华北', amount: 51200, status: '已完成', date: '2026-11-08' },
+      { customer: '晨光电子', region: '华东', amount: 36400, status: '已完成', date: '2026-11-12' },
+      { customer: '明达供应链', region: '华南', amount: 19800, status: '待付款', date: '2026-11-15' },
+      { customer: '极光数科', region: '华东', amount: 61500, status: '已完成', date: '2026-11-20' },
+      { customer: '松溪制造', region: '西南', amount: 17300, status: '待付款', date: '2026-11-22' },
+      { customer: '北辰生物', region: '华北', amount: 29400, status: '已完成', date: '2026-11-27' }
+    ];
+
+    let st = { theme: 'light', view: 'table', status: 'ALL', region: 'ALL', sortKey: 'amount', sortDir: -1, title: '销售订单实时画布' };
+
+    function render() {
+      document.documentElement.setAttribute('data-theme', st.theme);
+      document.querySelectorAll('[data-theme-set]').forEach(b => b.classList.toggle('active', b.dataset.themeSet === st.theme));
+      document.getElementById('btnTable').classList.toggle('active', st.view === 'table');
+      document.getElementById('btnReport').classList.toggle('active', st.view === 'report');
+      document.getElementById('tableWrap').style.display = st.view === 'table' ? 'block' : 'none';
+      document.getElementById('reportWrap').classList.toggle('active', st.view === 'report');
+      document.getElementById('stageTitle').textContent = st.title;
+
+      const rows = DATA.filter(r => (st.status === 'ALL' || r.status === st.status) && (st.region === 'ALL' || r.region === st.region))
+        .sort((a, b) => (a[st.sortKey] > b[st.sortKey] ? 1 : -1) * st.sortDir);
+
+      const sum = rows.reduce((s, r) => s + r.amount, 0);
+      document.getElementById('stageSub').textContent = `共 ${rows.length} 条记录 · 总额 ¥ ${sum.toLocaleString()} · 本地实时计算`;
+
+      document.getElementById('tbody').innerHTML = rows.map(r => `
+        <tr>
+          <td style="font-weight:500;">${r.customer}</td>
+          <td>${r.region}</td>
+          <td class="num">¥ ${r.amount.toLocaleString()}.00</td>
+          <td><span class="pill ${r.status==='已完成'?'p-ok':'p-warn'}">${r.status}</span></td>
+          <td style="color:var(--ink-2);">${r.date}</td>
+        </tr>
+      `).join('');
+
+      const avg = rows.length ? Math.round(sum / rows.length) : 0;
+      const done = rows.filter(r => r.status === '已完成').length;
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-tile"><small>匹配订单</small><strong>${rows.length} 笔</strong></div>
+        <div class="kpi-tile"><small>总销售额</small><strong>¥ ${sum.toLocaleString()}</strong></div>
+        <div class="kpi-tile"><small>平均客单</small><strong>¥ ${avg.toLocaleString()}</strong></div>
+        <div class="kpi-tile"><small>已完成率</small><strong>${rows.length ? Math.round(done/rows.length*100) : 0}%</strong></div>
+      `;
+      const regMap = {};
+      rows.forEach(r => regMap[r.region] = (regMap[r.region] || 0) + r.amount);
+      const list = Object.entries(regMap);
+      const mx = Math.max(1, ...list.map(x => x[1]));
+      document.getElementById('bars').innerHTML = list.map(([k, v]) => `
+        <div class="bar-col">
+          <span style="font-size:12px;color:var(--ink-2);font-weight:600;">¥${(v/1000).toFixed(1)}k</span>
+          <div class="bar-fill" style="height:${Math.round(v/mx*135)}px;"></div>
+          <span style="font-size:12.5px;">${k}</span>
+        </div>
+      `).join('');
+    }
+
+    window.runAI = function(text) {
+      if (!text) return;
+      const card = document.getElementById('stageCard');
+      const toast = document.getElementById('aiToast');
+      card.classList.add('morphing');
+      toast.innerHTML = `<strong style="color:var(--ai-accent);">✦ AI 正在理解「${text}」并实时重构画布…</strong>`;
+      setTimeout(() => {
+        if (text.includes('图表') || text.includes('报表')) { st.view = 'report'; st.title = '区域销售对比洞察报表'; }
+        if (text.includes('待付款')) { st.status = '待付款'; st.view = 'table'; st.title = '待付款订单专项跟进表'; }
+        if (text.includes('已完成')) { st.status = '已完成'; st.view = 'table'; st.title = '已完成订单明细'; }
+        if (text.includes('华东')) { st.region = '华东'; st.title = '华东区销售订单洞察'; }
+        if (text.includes('蓝')) st.theme = 'business-blue';
+        if (text.includes('深色') || text.includes('星夜')) st.theme = 'dark';
+        card.classList.remove('morphing');
+        toast.textContent = `✦ 已按「${text}」完成画布重构，可继续输入自然语言微调`;
+        document.getElementById('omniInput').value = '';
+        render();
+      }, 420);
+    };
+
+    document.getElementById('omniBtn').addEventListener('click', () => runAI(document.getElementById('omniInput').value.trim()));
+    document.getElementById('omniInput').addEventListener('keydown', e => { if (e.key === 'Enter') runAI(e.target.value.trim()); });
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => { st.theme = b.dataset.themeSet; render(); }));
+    document.getElementById('btnTable').addEventListener('click', () => { st.view = 'table'; render(); });
+    document.getElementById('btnReport').addEventListener('click', () => { st.view = 'report'; render(); });
+    document.getElementById('resetBtn').addEventListener('click', () => { st = { theme: st.theme, view: 'table', status: 'ALL', region: 'ALL', sortKey: 'amount', sortDir: -1, title: '销售订单实时画布' }; render(); });
+    document.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {
+      const k = th.dataset.sort; st.sortDir = st.sortKey === k ? -st.sortDir : -1; st.sortKey = k; render();
+    }));
+    document.getElementById('presentBtn').addEventListener('click', () => document.body.classList.add('presentation-mode'));
+    document.getElementById('exitPresBtn').addEventListener('click', () => document.body.classList.remove('presentation-mode'));
+
+    render();
+  </script>
+</body>
+</html>

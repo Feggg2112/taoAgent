@@ -1,9 +1,13 @@
-<!-- collab:generated 3.0.1 sha=83bcaa70ba6b BEGIN：本块由 collab 生成。要改规则，请改下方「协作配置」后让 AI 用 collab 重新生成，不要手改本块。collab：.agents/skills/collab/ · https://github.com/jove-rina/rinova-skills -->
+<!-- collab:generated 3.4.0 sha=fa5b4d2af7bf BEGIN：本块由 collab 生成。要改规则，请让 AI 用 collab 重新生成，不要手改本块。collab：.agents/skills/collab/ · https://github.com/rinova-studio/rinova-skills -->
 # AGENTS.md
 
-Agent Studio：本机单用户 Excel 查询页设计器，支持 Excel 和 CSV 数据。技术栈：Python 3.11、FastAPI、原生 JavaScript、HTML、CSS、SheetJS。
+Agent Studio：本机单用户 Excel 查询页设计器，支持 Excel 和 CSV 数据（Monorepo + Docker）。技术栈：Python 3.11、FastAPI、Vue 3、TypeScript、Vite、Vue Router、Pinia、Axios、Tailwind CSS v4、shadcn-vue（Reka UI）、@lucide/vue、SheetJS、Docker。
 
 与用户沟通使用简体中文；文档和日志使用简体中文，代码标识保留原文。
+
+## 需要用户决策时
+
+仅在已有规则要求用户决策时提问，不额外要求确认。有选项时优先提供原生可点选项。若不可用，列出相同的编号选项，用户可只回复数字。仅在有合理依据时标明推荐项并简述理由。允许自由补充，开放问题可直接用文字回答。推荐和默认值均不代表授权。未获明确答复时停在决策点，不自行切换角色或继续推进。
 
 ## 开工前
 
@@ -13,8 +17,9 @@ Agent Studio：本机单用户 Excel 查询页设计器，支持 Excel 和 CSV �
 
 完整流程如下。
 
-1. **确认角色**：本项目的角色是产品、设计、开发、测试，链路为 产品 → 设计 → 开发 → 测试。用户没指明角色时按任务推断：写需求 → 产品；出视觉稿 → 设计；改代码、写单测 → 开发；执行测试、写 E2E、出报告 → 测试；推断不了就问。
-2. **确认位置**：全局或跨模块的内容写 `docs/`；只关乎单个模块的写 `<模块>/__docs__/`，模块按「协作配置」的 `doc.module_map` 确定。
+1. **确认角色**：本项目的角色是产品、设计、开发、测试，链路为 产品 → 设计 → 开发 → 测试。用户没指明角色时按任务推断：写需求 → 产品；界面或交互设计 → 设计；改代码、写单测 → 开发；执行测试、写 E2E、出报告 → 测试；推断不了就问。
+   本次任务可临时启用、跳过或增加角色，先确认职责、权限、交付物与交接顺序。见[工作流程](docs/agents/工作流程.md)。仅本次生效，不改项目默认规则。
+2. **确认位置**：全局或跨模块的内容写 `docs/`；只关乎单个模块的写 `<模块>/__docs__/`，模块按文档结构中的模块清单 确定。
 3. **读现状**：读对应层级的 `README.md`、`milestones/README.md` 和当前里程碑的 `README.md`；不存在就跳过。
 4. **取身份和时间**：执行 `git config user.name`、`git branch --show-current` 和 `TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'`，用于日志和报告；时间不要估计。
 5. 测试角色先按工作流程从需求推导用例，再核对差异。改动前查看 `git status --short` 和相关差异，核对同主题最新日志的状态、待办和负责人。无 Git 时注明不可用，跳过 Git 操作。
@@ -45,77 +50,19 @@ Agent Studio：本机单用户 Excel 查询页设计器，支持 Excel 和 CSV �
 | 开里程碑、收尾、归档 | [里程碑](docs/agents/里程碑.md) |
 | 写测试、执行测试、出测试报告 | [测试](docs/agents/测试.md) |
 | 写日志 | [日志与提交](docs/agents/日志与提交.md) |
+| 写代码注释 | `docs/agents/代码注释规范.md` |
 
 ## 收尾自检
 
 - [ ] 已核对角色范围、必要同步和任务状态。
-- [ ] 开发已核对自检范围及结果。
+- [ ] 开发已核对自检范围及结果；已记录开发检查结果。
 - [ ] 对外契约有变化时，`接口契约.md` 已随代码同步更新。
 - [ ] 日志已写（追加到本人同主题日志），时间取自 `date`。
 - [ ] 没有 commit，也没有 push。
 <!-- collab:generated END -->
 
-<!-- collab:config BEGIN config_sha=08707fee500c source_sha=379fbe5f1b67：协作配置，collab 据此生成上方规则。 -->
-## 协作配置
-
-改下面的值后，让 AI 用 collab 重新生成。留空表示「无」。重新生成时本块按模板重写，自己的说明请写进「项目补充」。
-
-```yaml
-version: 3.0.1
-
-# coding_rules 填路径
-project.name: Agent Studio
-project.summary: 本机单用户 Excel 查询页设计器，支持 Excel 和 CSV 数据
-project.stack: Python 3.11、FastAPI、原生 JavaScript、HTML、CSS、SheetJS
-project.coding_rules:
-
-# lang.filename 仅限 zh-CN：zh / en
-lang.comm: 简体中文
-lang.doc: zh-CN
-lang.filename: zh
-
-# roles: product / design / develop / test；relay: ask 暂停 / auto 接力
-roles: [product, design, develop, test]
-relay: ask
-
-# scope: project / module / both；module_map: 目录 | 类型 | UI yes/no
-doc.scope: both
-doc.root: docs/
-doc.module_dir: __docs__
-doc.module_map:
-  - app | FastAPI 后端 | no
-  - static | Web 前端 | yes
-milestones: true
-
-# kind: none / unit / e2e / unit+e2e；dev_self_check 允许开发自检单测
-test.kind: unit+e2e
-test.dev_self_check: true
-test.unit_location: tests/test_*.py
-test.unit_cmd: python -m unittest discover -s tests -p "<受影响的测试文件名>"
-test.unit_full_cmd: python -m unittest discover -s tests
-test.e2e_location: tests/browser.cjs、tests/csv.cjs
-test.e2e_tool: Node.js + Playwright Core + Chrome，先启动 8765 端口的离线服务。通用测试用 browser.cjs，CSV 专项执行 node tests/csv.cjs，按影响范围选跑
-test.e2e_cmd: node tests/browser.cjs
-test.exclude:
-
-check.lint:
-check.type:
-check.build:
-
-# granularity: step / merge；commit: auto / manual
-log.granularity: merge
-log.timezone: Asia/Shanghai
-git.commit: manual
-git.ai_attribution: false
-git.convention: Conventional Commits
-
-# comments: none / jsdoc / 路径；shims: CLAUDE.md / GEMINI.md；vendor 填目录
-comments: none
-agents_dir: docs/agents/
-shims:
-vendor: .agents/skills/
-```
-<!-- collab:config END -->
+<!-- collab:state BEGIN config_sha=5b3cd85479d3 source_sha=e929fd3a1d5d -->
+<!-- collab:state END -->
 
 ## 项目补充
 

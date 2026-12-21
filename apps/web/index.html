@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN" data-accent="violet" data-mode="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>Agent Studio</title>
+    <script>
+      // 首屏渲染前同步恢复双维全局主题，避免深色或自定义色系刷新闪烁
+      ;(function () {
+        try {
+          var accents = ['violet', 'blue', 'emerald', 'amber']
+          var modes = ['light', 'dark', 'system']
+          var acc = localStorage.getItem('agent-studio:accent')
+          var mode = localStorage.getItem('agent-studio:appearance')
+          if (accents.indexOf(acc) === -1) acc = 'violet'
+          if (modes.indexOf(mode) === -1) mode = 'light'
+          var resolved =
+            mode === 'system' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : mode === 'dark'
+                ? 'dark'
+                : 'light'
+          var el = document.documentElement
+          el.setAttribute('data-accent', acc)
+          el.setAttribute('data-mode', resolved)
+          el.classList.toggle('dark', resolved === 'dark')
+        } catch (e) {
+          // 忽略隐私模式或禁用 localStorage 时的异常
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

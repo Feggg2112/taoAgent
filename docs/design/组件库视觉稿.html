@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Studio 设计系统 · 组件库视觉稿</title>
+  <style>
+    /* ========== Design Tokens ========== */
+    :root {
+      --as-color-accent: #6549e8;
+      --as-color-accent-ink: #ffffff;
+      --as-color-accent-soft: #f1edff;
+      --as-color-accent-subtle: #f9f8ff;
+      --as-color-accent-border: #ded9fc;
+      --as-color-accent-dashed: #c4b9f5;
+      --as-color-bg: #f4f5fa;
+      --as-color-surface: #ffffff;
+      --as-color-surface-soft: #f6f7fc;
+      --as-color-ink: #212339;
+      --as-color-ink-secondary: #626980;
+      --as-color-muted: #737991;
+      --as-color-line: #e5e6ef;
+      --as-color-line-strong: #d9d7e8;
+      --as-color-table-head: var(--as-color-surface-soft);
+      --as-color-table-hover: #8875f414;
+
+      --as-brand-gradient: linear-gradient(135deg, #9378ff, #563ad7);
+      --as-color-user-bubble-bg: #eeeaff;
+      --as-color-user-bubble-ink: #4931b3;
+      --as-color-danger-bg: #fff4ea;
+      --as-color-danger-ink: #b64825;
+      --as-color-focus-ring: #8473ef77;
+      --as-color-backdrop: #13143355;
+      --as-color-scrollbar: #c9c5df;
+      --as-color-head-contrast-dark: #13243b;
+      --as-color-head-contrast-light: #ffffff;
+
+      --as-font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      --as-font-size-xs: 12px;
+      --as-font-size-sm: 13px;
+      --as-font-size-base: 14px;
+      --as-font-size-md: 15px;
+      --as-font-size-lg: 18px;
+      --as-font-size-brand: 20px;
+      --as-font-size-metric: 21px;
+      --as-font-size-xl: 23px;
+      --as-line-height-base: 1.55;
+      --as-line-height-chat: 1.8;
+
+      --as-space-1: 4px;
+      --as-space-2: 8px;
+      --as-space-3: 12px;
+      --as-space-4: 16px;
+      --as-space-5: 18px;
+      --as-space-6: 20px;
+      --as-space-7: 22px;
+      --as-space-8: 26px;
+
+      --as-radius-xs: 4px;
+      --as-radius-sm: 6px;
+      --as-radius-md: 8px;
+      --as-radius-table: 9px;
+      --as-radius-lg: 10px;
+      --as-radius-xl: 12px;
+      --as-radius-bubble: 13px;
+      --as-radius-view: 14px;
+      --as-radius-panel: 16px;
+
+      --as-shadow-panel: 0 3px 12px #30326205;
+      --as-shadow-composer: 0 -5px 16px #3a35600a;
+      --as-focus-outline: 2px solid var(--as-color-focus-ring);
+      --as-opacity-disabled: 0.48;
+      --as-brightness-hover: 0.94;
+
+      --as-control-height-search: 36px;
+      --as-row-height: 42px;
+    }
+
+    .theme-business-blue {
+      --as-color-accent: #2467d7;
+      --as-color-accent-soft: #eaf2ff;
+      --as-color-accent-subtle: #f4f8fe;
+      --as-color-accent-border: #c5d9fb;
+      --as-color-accent-dashed: #9bbcf6;
+      --as-color-surface-soft: #f4f8fe;
+      --as-color-line-strong: #c8d2e6;
+      --as-color-table-head: #e6efff;
+      --as-color-table-hover: #2467d714;
+    }
+
+    .theme-dark {
+      --as-color-accent: #8374ef;
+      --as-color-accent-soft: #2c2748;
+      --as-color-accent-subtle: #20243a;
+      --as-color-accent-border: #474073;
+      --as-color-accent-dashed: #5b5291;
+      --as-color-surface: #191f30;
+      --as-color-surface-soft: #232b3f;
+      --as-color-ink: #f2f4ff;
+      --as-color-ink-secondary: #c2cbe0;
+      --as-color-muted: #b4bdd5;
+      --as-color-line: #344057;
+      --as-color-line-strong: #45516d;
+      --as-color-table-head: var(--as-color-surface-soft);
+      --as-color-table-hover: #8374ef1f;
+      color-scheme: dark;
+    }
+
+    /* ========== Reset & Doc Shell ========== */
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--as-color-bg);
+      color: var(--as-color-ink);
+      font: var(--as-font-size-base) / var(--as-line-height-base) var(--as-font-family);
+    }
+
+    .doc-layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: 100dvh;
+    }
+    .doc-nav {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow-y: auto;
+      background: #fff;
+      border-right: 1px solid #e5e6ef;
+      padding: 18px 14px;
+      font-size: 13px;
+    }
+    .doc-nav h1 {
+      font-size: 16px;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .doc-nav .sub { font-size: 12px; color: #737991; margin: 0 0 14px; }
+    .doc-nav .group {
+      font-size: 11px;
+      font-weight: 700;
+      color: #737991;
+      text-transform: uppercase;
+      margin: 14px 0 6px;
+      padding-left: 8px;
+    }
+    .doc-nav a {
+      display: block;
+      padding: 5px 8px;
+      border-radius: 6px;
+      color: #212339;
+      text-decoration: none;
+    }
+    .doc-nav a:hover { background: #f1edff; color: #6549e8; }
+
+    .doc-main {
+      padding: 24px 32px 64px;
+      max-width: 1180px;
+      width: 100%;
+    }
+    .doc-topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fffffff2;
+      backdrop-filter: blur(8px);
+      border: 1px solid #e5e6ef;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 20px #3032620d;
+      flex-wrap: wrap;
+    }
+    .doc-topbar span { font-size: 13px; color: #737991; }
+    .theme-pills { display: flex; gap: 6px; }
+    .theme-pills button {
+      border: 1px solid #e5e6ef;
+      background: #fff;
+      color: #212339;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .theme-pills button.active {
+      background: #6549e8;
+      border-color: #6549e8;
+      color: #fff;
+    }
+
+    .sec {
+      scroll-margin-top: 76px;
+      margin-bottom: 32px;
+      background: #fff;
+      border: 1px solid #e5e6ef;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--as-shadow-panel);
+    }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e5e6ef;
+      padding-bottom: 10px;
+    }
+    .sec-head h2 { margin: 0; font-size: 17px; }
+    .sec-head code {
+      font-size: 12px;
+      background: #f6f7fc;
+      color: #6549e8;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .stage {
+      background: var(--as-color-surface);
+      color: var(--as-color-ink);
+      border: 1px solid var(--as-color-line);
+      border-radius: var(--as-radius-view);
+      padding: 18px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .row + .row { margin-top: 12px; }
+    .label-cap { font-size: 12px; color: #737991; margin: 12px 0 6px; }
+    .label-cap:first-child { margin-top: 0; }
+
+    /* ========== Components ========== */
+    .as-icon {
+      width: 18px; height: 18px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .as-icon.sm { width: 15px; height: 15px; }
+    .as-icon.brand {
+      width: 34px; height: 34px; padding: 6px;
+      border-radius: var(--as-radius-lg);
+      background: var(--as-brand-gradient);
+      color: var(--as-color-accent-ink);
+    }
+
+    .as-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--as-space-2);
+      font: inherit; font-size: var(--as-font-size-sm);
+      color: var(--as-color-ink); background: var(--as-color-surface);
+      border: 1px solid var(--as-color-line); border-radius: var(--as-radius-md);
+      padding: 8px 12px; cursor: pointer; white-space: nowrap; min-width: 0;
+    }
+    .as-btn:hover:not(:disabled) { border-color: var(--as-color-accent); color: var(--as-color-accent); }
+    .as-btn.primary, .as-btn.selected {
+      background: var(--as-color-accent); border-color: var(--as-color-accent); color: var(--as-color-accent-ink);
+    }
+    .as-btn.primary:hover:not(:disabled) {
+      color: var(--as-color-accent-ink);
+      filter: brightness(var(--as-brightness-hover));
+    }
+    .as-btn.ghost { border-color: transparent; background: transparent; padding-inline: 7px; }
+    .as-btn.ghost:hover:not(:disabled) { border-color: transparent; color: var(--as-color-accent); }
+    .as-btn.text { border: 0; background: transparent; padding: 0; color: var(--as-color-muted); }
+    .as-btn.icon { padding: 6px; }
+    .as-btn.chip {
+      font-size: var(--as-font-size-xs); padding: 4px 7px;
+      color: var(--as-color-accent); border-color: var(--as-color-accent-border);
+      white-space: normal;
+    }
+    .as-btn.sm { padding: 4px 10px; }
+    .as-btn.lg { padding: 10px 17px; font-size: var(--as-font-size-base); }
+    .as-btn:disabled:not(.selected) { opacity: var(--as-opacity-disabled); cursor: default; }
+    .as-btn:focus-visible, .as-input:focus-visible, .as-select:focus-visible, .as-textarea:focus-visible,
+    .as-composer:focus-within, .as-header a:focus-visible {
+      outline: var(--as-focus-outline); outline-offset: 1px;
+    }
+
+    .as-badge {
+      display: inline-block; font-size: var(--as-font-size-xs);
+      border-radius: var(--as-radius-sm); padding: 3px 8px;
+      background: var(--as-color-accent-soft); color: var(--as-color-accent);
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .as-type-mark { color: var(--as-color-accent); font-size: 12px; font-weight: 600; }
+
+    .as-panel {
+      background: var(--as-color-surface); color: var(--as-color-ink);
+      border: 1px solid var(--as-color-line); border-radius: var(--as-radius-panel);
+      box-shadow: var(--as-shadow-panel);
+    }
+    .as-card {
+      padding: var(--as-space-7);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .as-card p { margin: 4px 0 0; color: var(--as-color-muted); font-size: 13px; }
+
+    .as-input, .as-select, .as-textarea {
+      width: 100%; min-width: 0; font: inherit; color: var(--as-color-ink);
+      background: var(--as-color-surface); border: 1px solid var(--as-color-line);
+      border-radius: var(--as-radius-md); padding: 8px 12px;
+    }
+    .as-input.search, .as-select.search { height: var(--as-control-height-search); padding: 7px 6px; }
+    .as-select { cursor: pointer; }
+    .as-select.inline { width: auto; padding: 4px 8px; font-size: 13px; }
+    .as-textarea { resize: vertical; display: block; min-height: 76px; }
+    .as-textarea.bare {
+      border: 0; padding: 0; outline: none; min-height: 44px; height: 52px; max-height: 32dvh;
+      font-size: var(--as-font-size-base);
+    }
+    .as-field { display: block; font-size: var(--as-font-size-sm); }
+    .as-field .ctrl { margin-top: 4px; }
+    .as-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+    .as-check input { width: auto; accent-color: var(--as-color-accent); }
+    .as-range { display: flex; align-items: center; gap: 8px; }
+    .as-range input { flex: 1; }
+    .as-range span { font-size: 12px; color: var(--as-color-muted); }
+
+    .as-header {
+      height: 68px; background: #fff; border: 1px solid #e5e6ef; border-radius: 12px;
+      padding: 0 24px; display: flex; align-items: center; gap: 24px;
+    }
+    .as-header .brand {
+      display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; letter-spacing: -0.7px; margin-right: 12px;
+    }
+    .as-header nav { display: flex; height: 100%; gap: 18px; }
+    .as-header a {
+      display: flex; align-items: center; gap: 8px; height: 100%;
+      color: #626980; text-decoration: none; border-bottom: 3px solid transparent; padding: 3px 6px 0; font-size: 14px;
+    }
+    .as-header a.active, .as-header a:hover { color: #6549e8; border-color: #6549e8; font-weight: 600; }
+    .as-header .privacy { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #737991; }
+
+    .as-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 15px 22px; border: 1px solid #e5e6ef; border-radius: 12px; background: #fff;
+    }
+    .as-toolbar .title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+    .as-toolbar .title .as-icon { color: #6549e8; }
+
+    .as-dropzone {
+      width: 100%; display: grid; place-items: center; gap: 3px;
+      background: #f9f8ff; border: 1px dashed #c4b9f5; color: #6549e8;
+      border-radius: 8px; padding: 15px 12px; cursor: pointer; font: inherit;
+    }
+    .as-dropzone:hover, .as-dropzone.dragover { border-style: solid; border-color: #6549e8; background: #f1edff; }
+    .as-dropzone .main { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .as-dropzone small { font-size: 12px; color: #737991; }
+
+    .as-fields { display: flex; flex-wrap: wrap; gap: 7px; max-width: 420px; }
+    .as-field-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      font: inherit; font-size: 13px; padding: 6px 9px;
+      background: #fff; border: 1px solid #e5e6ef; border-radius: 8px; cursor: pointer;
+    }
+    .as-field-chip:hover { border-color: #6549e8; color: #6549e8; }
+
+    .as-chat { max-width: 420px; font-size: 14px; line-height: 1.8; }
+    .as-bubble {
+      padding: 10px 14px; border-radius: 4px 13px 13px 13px;
+      background: #f6f7fc; margin-bottom: 9px; max-width: 94%;
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .as-bubble.user { margin-left: auto; background: #eeeaff; color: #4931b3; border-radius: 13px 4px 13px 13px; }
+    .as-bubble.error { background: #fff4ea; color: #b64825; }
+
+    .as-composer-wrap { max-width: 420px; }
+    .as-suggest { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .as-composer {
+      background: #fff; border: 1px solid #d9d7e8; border-radius: 12px;
+      padding: 12px; box-shadow: var(--as-shadow-composer);
+    }
+    .as-composer .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+    .as-composer small { font-size: 12px; color: #737991; }
+
+    .as-empty { text-align: center; padding: 28px 16px; }
+    .as-empty h3 { font-size: 23px; margin: 14px 0 6px; }
+    .as-empty p { color: var(--as-color-muted); margin: 5px 0 22px; }
+
+    .as-summary { font-size: 13px; color: var(--as-color-muted); margin-bottom: 10px; }
+    .as-search { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; padding: 4px; }
+
+    .as-table-wrap { overflow: auto; border: 1px solid var(--as-color-line); border-radius: 9px; }
+    .as-table {
+      border-spacing: 0; width: 100%; font-size: 13px; white-space: nowrap;
+      text-align: left; font-variant-numeric: tabular-nums;
+    }
+    .as-table th, .as-table td { padding: 0 14px; border-bottom: 1px solid var(--as-color-line); height: var(--as-row-height); }
+    .as-table th { background: var(--as-table-head-bg, var(--as-color-table-head)); color: var(--as-table-head-ink, inherit); height: 42px; position: sticky; top: 0; }
+    .as-table th button {
+      border: 0; background: none; font: inherit; font-weight: 600; color: inherit; cursor: pointer; padding: 0;
+    }
+    .as-table th button:hover { color: var(--as-color-accent); }
+    .as-table.bordered :is(th, td) { border-right: 1px solid var(--as-color-line); }
+    .as-table.striped tbody tr:nth-child(even) { background: var(--as-color-surface-soft); }
+    .as-table tbody tr:hover { background: var(--as-color-table-hover) !important; }
+    .as-table .num { text-align: right; }
+    .as-table .null { color: var(--as-color-muted); }
+
+    .as-pagination { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--as-color-muted); gap: 12px; flex-wrap: wrap; }
+
+    .as-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .as-metric { background: var(--as-color-surface-soft); border-radius: 10px; padding: 10px 16px; }
+    .as-metric small { display: block; font-size: 12px; color: var(--as-color-muted); }
+    .as-metric b { font-size: 21px; font-variant-numeric: tabular-nums; }
+
+    .as-chart-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .as-chart-head small { font-size: 12px; color: var(--as-color-muted); }
+    .as-plot { overflow: auto; }
+    .as-plot svg { display: block; width: 100%; min-width: 460px; height: 155px; font-size: 12px; text-anchor: middle; }
+
+    dialog.as-dialog {
+      width: min(94vw, 510px); padding: 26px;
+      background: #fff; color: #212339;
+      border: 1px solid #e5e6ef; border-radius: 16px; box-shadow: var(--as-shadow-panel);
+    }
+    dialog.as-dialog::backdrop { background: var(--as-color-backdrop); }
+    dialog.as-dialog h2 { margin: 0 0 12px; font-size: 18px; }
+    dialog.as-dialog .feedback { color: #6549e8; font-size: 13px; margin: 12px 0; }
+    dialog.as-dialog .actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
+
+    /* Swatches */
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .swatch { border: 1px solid var(--as-color-line); border-radius: 10px; overflow: hidden; background: var(--as-color-surface); }
+    .swatch .chip { height: 46px; }
+    .swatch .meta { padding: 7px 10px; font-size: 11px; }
+    .swatch .meta b { display: block; font-size: 12px; }
+    .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+    .icon-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border: 1px solid var(--as-color-line); border-radius: 10px; font-size: 12px; color: var(--as-color-muted); }
+
+    @media (max-width: 900px) {
+      .doc-layout { grid-template-columns: 1fr; }
+      .doc-nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid #e5e6ef; }
+      .as-search { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-layout">
+    <aside class="doc-nav">
+      <h1>Agent Studio</h1>
+      <p class="sub">设计系统 · 组件库视觉稿（21 组件）</p>
+      <div class="group">基础规范</div>
+      <a href="#sec-tokens">Design Tokens</a>
+      <a href="#sec-logo">品牌 Logo SVG</a>
+      <div class="group">基础组件</div>
+      <a href="#sec-icon">图标 Lucide</a>
+      <a href="#sec-button">按钮 AsButton</a>
+      <a href="#sec-badge">标签与徽章 AsBadge</a>
+      <a href="#sec-panel">面板与卡片 AsPanel</a>
+      <div class="group">表单控件</div>
+      <a href="#sec-input">输入框 AsInput</a>
+      <a href="#sec-select">下拉选择 AsSelect</a>
+      <a href="#sec-textarea">文本域 AsTextarea</a>
+      <a href="#sec-checkbox">复选框与表单项</a>
+      <div class="group">布局与导航</div>
+      <a href="#sec-header">顶部导航 AppHeader</a>
+      <a href="#sec-toolbar">工具栏 PreviewToolbar</a>
+      <div class="group">工作台与对话</div>
+      <a href="#sec-dropzone">文件上传区 FileDropzone</a>
+      <a href="#sec-fields">字段面板 FieldPanel</a>
+      <a href="#sec-chat-bubble">对话气泡 ChatBubble</a>
+      <a href="#sec-composer">对话输入框 ChatComposer</a>
+      <div class="group">数据展示与报表</div>
+      <a href="#sec-empty">空状态 EmptyState</a>
+      <a href="#sec-search">搜索表单 SearchForm</a>
+      <a href="#sec-table">数据表格 DataTable</a>
+      <a href="#sec-pagination">分页器 AsPagination</a>
+      <a href="#sec-metric">指标卡 MetricCard</a>
+      <a href="#sec-chart">统计图表 ReportChart</a>
+      <div class="group">反馈与浮层</div>
+      <a href="#sec-dialog">模态对话框 AsDialog</a>
+    </aside>
+
+    <main class="doc-main">
+      <div class="doc-topbar">
+        <span>切换预览区主题（作用于所有带 <code>.theme-target</code> 的组件容器）</span>
+        <div class="theme-pills" id="themeSwitch">
+          <button type="button" data-theme="" class="active">浅色 light</button>
+          <button type="button" data-theme="theme-business-blue">蓝白商务 business-blue</button>
+          <button type="button" data-theme="theme-dark">深色 dark</button>
+        </div>
+      </div>
+
+      <!-- Tokens -->
+      <section class="sec" id="sec-tokens">
+        <div class="sec-head"><h2>Design Tokens（主题色板）</h2><code>--as-color-*</code></div>
+        <div class="stage theme-target">
+          <div class="swatches">
+            <div class="swatch"><div class="chip" style="background:var(--as-color-accent)"></div><div class="meta"><b>accent</b>--as-color-accent</div></div>
+            <div class="swatch"><div class="chip" style="background:var(--as-color-accent-soft)"></div><div class="meta"><b>accent-soft</b>--as-color-accent-soft</div></div>
+            <div class="swatch"><div class="chip" style="background:var(--as-color-surface)"></div><div class="meta"><b>surface</b>--as-color-surface</div></div>
+            <div class="swatch"><div class="chip" style="background:var(--as-color-surface-soft)"></div><div class="meta"><b>surface-soft</b>--as-color-surface-soft</div></div>
+            <div class="swatch"><div class="chip" style="background:var(--as-color-ink)"></div><div class="meta"><b>ink</b>--as-color-ink</div></div>
+            <div class="swatch"><div class="chip" style="background:var(--as-color-muted)"></div><div class="meta"><b>muted</b>--as-color-muted</div></div>
+            <div class="swatch"><div class="chip" style="background:var(--as-color-line)"></div><div class="meta"><b>line</b>--as-color-line</div></div>
+            <div class="swatch"><div class="chip" style="background:var(--as-color-table-head)"></div><div class="meta"><b>table-head</b>--as-color-table-head</div></div>
+            <div class="swatch"><div class="chip" style="background:var(--as-brand-gradient)"></div><div class="meta"><b>brand</b>--as-brand-gradient</div></div>
+            <div class="swatch"><div class="chip" style="background:var(--as-color-danger-bg);border-bottom:3px solid var(--as-color-danger-ink)"></div><div class="meta"><b>danger</b>#b64825 / #fff4ea</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Brand Logo -->
+      <section class="sec" id="sec-logo">
+        <div class="sec-head"><h2>品牌 Logo（SVG）</h2><code>design/logo.svg</code></div>
+        <div class="label-cap">多尺寸与浅 / 深底预览（表格网格 + AI 四芒星火）</div>
+        <div class="row" style="gap:16px">
+          <div class="stage" style="display:flex;align-items:end;gap:18px;padding:18px 22px">
+            <div style="text-align:center"><img src="./logo.svg" width="64" height="64" alt="Agent Studio Logo 64px"><div style="font-size:11px;color:#737991;margin-top:4px">64px</div></div>
+            <div style="text-align:center"><img src="./logo.svg" width="48" height="48" alt="Agent Studio Logo 48px"><div style="font-size:11px;color:#737991;margin-top:4px">48px</div></div>
+            <div style="text-align:center"><img src="./logo.svg" width="34" height="34" alt="Agent Studio Logo 34px"><div style="font-size:11px;color:#737991;margin-top:4px">34px（页头）</div></div>
+            <div style="text-align:center"><img src="./logo.svg" width="24" height="24" alt="Agent Studio Logo 24px"><div style="font-size:11px;color:#737991;margin-top:4px">24px</div></div>
+            <div style="text-align:center"><img src="./logo.svg" width="16" height="16" alt="Agent Studio Logo 16px"><div style="font-size:11px;color:#737991;margin-top:4px">16px（favicon）</div></div>
+          </div>
+          <div class="stage theme-dark" style="display:flex;align-items:center;gap:10px;padding:18px 22px">
+            <img src="./logo.svg" width="34" height="34" alt="Agent Studio Logo">
+            <span style="font-size:20px;font-weight:700;letter-spacing:-0.7px">Agent Studio</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. Icon -->
+      <section class="sec" id="sec-icon">
+        <div class="sec-head"><h2>1. 图标（Lucide 1.x）</h2><code>@lucide/vue ^1.94.0</code></div>
+        <div class="stage theme-target">
+          <div class="label-cap">统一使用 <code>@lucide/vue</code>（替代已废弃的 <code>lucide-vue-next</code>），通过 <code>LucideProvider</code> 统一默认 size=18、stroke-width=1.8；离线视觉稿中内联等价 SVG 路径预览。</div>
+          <div class="icon-grid" id="iconGrid"></div>
+        </div>
+      </section>
+
+      <!-- 2. Button -->
+      <section class="sec" id="sec-button">
+        <div class="sec-head"><h2>2. 按钮</h2><code>AsButton</code></div>
+        <div class="stage theme-target">
+          <div class="label-cap">变体</div>
+          <div class="row">
+            <button type="button" class="as-btn primary">主按钮 primary</button>
+            <button type="button" class="as-btn">次按钮 secondary</button>
+            <button type="button" class="as-btn ghost">幽灵 ghost</button>
+            <button type="button" class="as-btn text">清空 text</button>
+            <button type="button" class="as-btn primary icon" aria-label="发送" data-ic="send"></button>
+            <button type="button" class="as-btn chip">选择字段与搜索项</button>
+          </div>
+          <div class="label-cap">尺寸与状态</div>
+          <div class="row">
+            <button type="button" class="as-btn sm">小号 sm</button>
+            <button type="button" class="as-btn">默认 md</button>
+            <button type="button" class="as-btn lg primary">大号 lg</button>
+            <button type="button" class="as-btn primary" disabled>禁用 primary</button>
+            <button type="button" class="as-btn" disabled>禁用 secondary</button>
+            <button type="button" class="as-btn sm selected" disabled>当前页 selected</button>
+            <button type="button" class="as-btn" disabled>正在测试…</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Badge -->
+      <section class="sec" id="sec-badge">
+        <div class="sec-head"><h2>3. 标签与徽章</h2><code>AsBadge</code></div>
+        <div class="stage theme-target">
+          <div class="row">
+            <span class="as-badge">离线演示</span>
+            <span class="as-badge">默认</span>
+            <span class="as-badge">加载中…</span>
+            <span class="as-badge" style="color:#1b8a5a;background:#1b8a5a1a">已完成</span>
+            <span class="as-badge" style="color:#d97706;background:#d977061a">待付款</span>
+            <span class="as-badge" style="color:#dc2626;background:#dc26261a">已取消</span>
+            <span class="as-type-mark">T</span>
+            <span class="as-type-mark">#</span>
+            <span class="as-type-mark">日</span>
+            <span class="as-type-mark">✓</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Panel -->
+      <section class="sec" id="sec-panel">
+        <div class="sec-head"><h2>4. 面板与卡片</h2><code>AsPanel</code></div>
+        <div class="as-panel as-card">
+          <div>
+            <div class="row" style="gap:8px">
+              <b>默认助手</b>
+              <span class="as-badge">默认</span>
+            </div>
+            <p>通用 Excel / CSV 查询页设计助手 · 跟随默认模型 · 每页 20 条</p>
+          </div>
+          <div class="row">
+            <button type="button" class="as-btn">编辑</button>
+            <button type="button" class="as-btn">删除</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Input -->
+      <section class="sec" id="sec-input">
+        <div class="sec-head"><h2>5. 输入框</h2><code>AsInput</code></div>
+        <div class="stage theme-target">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+            <input class="as-input" type="text" placeholder="默认文本输入 md">
+            <input class="as-input" type="password" placeholder="已保存，留空沿用原密钥">
+            <input class="as-input search" type="text" placeholder="搜索尺寸 36px">
+            <div class="as-range">
+              <input class="as-input search" type="number" placeholder="最小" aria-label="最小金额">
+              <span>至</span>
+              <input class="as-input search" type="number" placeholder="最大" aria-label="最大金额">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Select -->
+      <section class="sec" id="sec-select">
+        <div class="sec-head"><h2>6. 下拉选择</h2><code>AsSelect</code></div>
+        <div class="stage theme-target">
+          <div class="row" style="align-items:stretch">
+            <div style="width:220px">
+              <select class="as-select" aria-label="默认下拉"><option>默认助手</option><option>销售报表助手</option></select>
+            </div>
+            <div style="width:200px">
+              <select class="as-select search" aria-label="搜索下拉"><option>全部状态</option><option>已完成</option><option>待付款</option></select>
+            </div>
+            <div>
+              <select class="as-select inline" aria-label="指标下拉"><option>销售金额（求和）</option><option>记录数</option></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Textarea -->
+      <section class="sec" id="sec-textarea">
+        <div class="sec-head"><h2>7. 文本域</h2><code>AsTextarea</code></div>
+        <div class="stage theme-target" style="max-width:460px">
+          <textarea class="as-textarea" placeholder="请输入系统提示词或业务知识（支持纵向拉伸）…"></textarea>
+        </div>
+      </section>
+
+      <!-- 8. Checkbox & FormField -->
+      <section class="sec" id="sec-checkbox">
+        <div class="sec-head"><h2>8. 复选框与表单项</h2><code>AsCheckbox / AsFormField</code></div>
+        <div class="stage theme-target" style="max-width:420px">
+          <label class="as-field">
+            模型名称
+            <div class="ctrl"><input class="as-input" type="text" value="DeepSeek Chat"></div>
+          </label>
+          <div style="margin-top:12px">
+            <label class="as-check"><input type="checkbox" checked> 设为默认模型</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Header -->
+      <section class="sec" id="sec-header">
+        <div class="sec-head"><h2>9. 顶部导航</h2><code>AppHeader</code></div>
+        <header class="as-header">
+          <div class="brand"><img src="./logo.svg" width="34" height="34" alt="">Agent Studio</div>
+          <nav aria-label="主导航">
+            <a href="#sec-header" class="active"><span data-ic="grid"></span>智能体工作台</a>
+            <a href="#sec-header"><span data-ic="bot"></span>智能体管理</a>
+            <a href="#sec-header"><span data-ic="box"></span>模型管理</a>
+          </nav>
+          <div class="privacy"><span data-ic="lock" data-cls="as-icon sm"></span>数据在本地处理</div>
+        </header>
+      </section>
+
+      <!-- 10. Toolbar -->
+      <section class="sec" id="sec-toolbar">
+        <div class="sec-head"><h2>10. 工具栏</h2><code>PreviewToolbar</code></div>
+        <div class="as-toolbar" role="toolbar" aria-label="预览操作">
+          <div class="title"><span data-ic="grid"></span>页面预览</div>
+          <div class="row">
+            <button type="button" class="as-btn ghost" disabled><span data-ic="undo"></span>撤销</button>
+            <button type="button" class="as-btn ghost"><span data-ic="reset"></span>恢复默认样式</button>
+            <button type="button" class="as-btn primary"><span data-ic="check"></span>确认</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. Dropzone -->
+      <section class="sec" id="sec-dropzone">
+        <div class="sec-head"><h2>11. 文件上传区</h2><code>FileDropzone</code></div>
+        <div class="row" style="margin-bottom:10px" id="dropStates">
+          <button type="button" class="as-btn sm selected" data-state="idle">空闲</button>
+          <button type="button" class="as-btn sm" data-state="drag">拖拽悬停</button>
+          <button type="button" class="as-btn sm" data-state="loading">解析中</button>
+          <button type="button" class="as-btn sm" data-state="loaded">已加载</button>
+          <button type="button" class="as-btn sm" data-state="error">解析失败</button>
+        </div>
+        <div style="max-width:360px">
+          <button type="button" class="as-dropzone" id="dropDemo">
+            <span class="main"><span data-ic="upload"></span><span id="dropTitle">点击上传或拖入表格</span></span>
+            <small id="dropHint">支持 .xlsx 和 .csv</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- 12. FieldPanel -->
+      <section class="sec" id="sec-fields">
+        <div class="sec-head"><h2>12. 字段面板</h2><code>FieldPanel</code></div>
+        <div class="as-fields">
+          <button type="button" class="as-field-chip"><span class="as-type-mark">T</span>客户名称</button>
+          <button type="button" class="as-field-chip"><span class="as-type-mark">T</span>所属区域</button>
+          <button type="button" class="as-field-chip"><span class="as-type-mark">#</span>销售金额</button>
+          <button type="button" class="as-field-chip"><span class="as-type-mark">T</span>订单状态</button>
+          <button type="button" class="as-field-chip"><span class="as-type-mark">日</span>创建日期</button>
+          <button type="button" class="as-field-chip"><span class="as-type-mark">✓</span>是否加急</button>
+        </div>
+      </section>
+
+      <!-- 13. ChatBubble -->
+      <section class="sec" id="sec-chat-bubble">
+        <div class="sec-head"><h2>13. 对话气泡</h2><code>ChatBubble</code></div>
+        <div class="as-chat" aria-live="polite">
+          <div class="as-bubble">已读取 A 表。点击字段可插入名称，也可以试试下方的示例指令。</div>
+          <div class="as-bubble user">查询客户名称、销售金额、订单状态，蓝白商务风格</div>
+          <div class="as-bubble">已设置 3 个展示字段、2 个搜索项，每页 20 条。</div>
+          <div class="as-bubble error">模型请求失败：请检查 Base URL 或 API Key 配置。</div>
+        </div>
+      </section>
+
+      <!-- 14. ChatComposer -->
+      <section class="sec" id="sec-composer">
+        <div class="sec-head"><h2>14. 对话输入框</h2><code>ChatComposer</code></div>
+        <div class="as-composer-wrap">
+          <div class="as-suggest">
+            <button type="button" class="as-btn chip">选择字段与搜索项</button>
+            <button type="button" class="as-btn chip">蓝白商务风格</button>
+          </div>
+          <div class="as-composer">
+            <textarea class="as-textarea bare" placeholder="描述你想要的字段、查询条件或样式…" aria-label="输入页面设计指令"></textarea>
+            <div class="foot">
+              <small>Enter 发送 · Shift + Enter 换行</small>
+              <button type="button" class="as-btn primary icon" aria-label="发送" data-ic="send"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15. EmptyState -->
+      <section class="sec" id="sec-empty">
+        <div class="sec-head"><h2>15. 空状态</h2><code>EmptyState</code></div>
+        <div class="stage theme-target">
+          <div class="as-empty">
+            <svg width="160" height="104" viewBox="0 0 160 104" fill="none" aria-hidden="true">
+              <rect x="16" y="10" width="128" height="84" rx="12" fill="var(--as-color-accent-soft)" stroke="var(--as-color-accent-border)" stroke-width="2"/>
+              <rect x="30" y="26" width="100" height="14" rx="4" fill="var(--as-color-accent)" opacity="0.25"/>
+              <rect x="30" y="48" width="44" height="10" rx="3" fill="var(--as-color-accent)" opacity="0.16"/>
+              <rect x="82" y="48" width="48" height="10" rx="3" fill="var(--as-color-accent)" opacity="0.16"/>
+              <rect x="30" y="66" width="44" height="10" rx="3" fill="var(--as-color-accent)" opacity="0.16"/>
+              <rect x="82" y="66" width="48" height="10" rx="3" fill="var(--as-color-accent)" opacity="0.16"/>
+            </svg>
+            <h3>从 Excel 或 CSV 开始</h3>
+            <p>上传表格，用自然语言设计你的查询页面</p>
+            <div class="row" style="justify-content:center;gap:12px">
+              <button type="button" class="as-btn primary lg"><span data-ic="upload"></span>上传表格</button>
+              <button type="button" class="as-btn lg"><span data-ic="table"></span>体验示例数据</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16. SearchForm -->
+      <section class="sec" id="sec-search">
+        <div class="sec-head"><h2>16. 搜索表单</h2><code>SearchForm</code></div>
+        <div class="stage theme-target">
+          <div class="as-summary">当前展示 5 个字段 · 固定条件 销售金额 &gt; 1000</div>
+          <form class="as-search" autocomplete="off" onsubmit="return false">
+            <label class="as-field">客户名称<div class="ctrl"><input class="as-input search" placeholder="模糊搜索"></div></label>
+            <label class="as-field">订单状态<div class="ctrl"><select class="as-select search"><option>全部</option><option>已完成</option><option>待付款</option></select></div></label>
+            <label class="as-field">创建日期<div class="ctrl as-range"><input class="as-input search" type="date" aria-label="起始日期"><span>至</span><input class="as-input search" type="date" aria-label="结束日期"></div></label>
+            <div class="row">
+              <button type="submit" class="as-btn primary">查询</button>
+              <button type="reset" class="as-btn">重置</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 17. DataTable -->
+      <section class="sec" id="sec-table">
+        <div class="sec-head"><h2>17. 数据表格</h2><code>DataTable</code></div>
+        <div class="row" style="margin-bottom:10px" id="densitySwitch">
+          <button type="button" class="as-btn sm" data-h="32px">紧凑 32px</button>
+          <button type="button" class="as-btn sm selected" data-h="42px">标准 42px</button>
+          <button type="button" class="as-btn sm" data-h="54px">宽松 54px</button>
+        </div>
+        <div class="stage theme-target" id="tableStage">
+          <div class="as-table-wrap">
+            <table class="as-table striped bordered">
+              <thead>
+                <tr>
+                  <th scope="col" aria-sort="none"><button type="button">客户名称 ↕</button></th>
+                  <th scope="col" aria-sort="descending" class="num"><button type="button">销售金额 ↓</button></th>
+                  <th scope="col" aria-sort="none"><button type="button">订单状态 ↕</button></th>
+                  <th scope="col" aria-sort="none"><button type="button">创建日期 ↕</button></th>
+                  <th scope="col" aria-sort="none"><button type="button">加急 ↕</button></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>星辰科技有限公司</td><td class="num">¥128,400.00</td><td><span class="as-badge" style="color:#1b8a5a;background:#1b8a5a1a">已完成</span></td><td>2026/12/15</td><td>是</td></tr>
+                <tr><td>云帆数据服务部</td><td class="num">¥56,200.00</td><td><span class="as-badge" style="color:#d97706;background:#d977061a">待付款</span></td><td>2026/12/14</td><td>否</td></tr>
+                <tr><td>北极光商贸</td><td class="num null">—</td><td><span class="as-badge" style="color:#dc2626;background:#dc26261a">已取消</span></td><td>2026/12/12</td><td>否</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 18. Pagination -->
+      <section class="sec" id="sec-pagination">
+        <div class="sec-head"><h2>18. 分页器</h2><code>AsPagination</code></div>
+        <div class="stage theme-target">
+          <div class="as-pagination">
+            <span>126 条 · 第 1 / 7 页</span>
+            <nav class="row" aria-label="分页导航">
+              <button type="button" class="as-btn sm" disabled>上一页</button>
+              <button type="button" class="as-btn sm selected" disabled aria-current="page">1</button>
+              <button type="button" class="as-btn sm">2</button>
+              <button type="button" class="as-btn sm">3</button>
+              <span>…</span>
+              <button type="button" class="as-btn sm">7</button>
+              <button type="button" class="as-btn sm">下一页</button>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <!-- 19. MetricCard -->
+      <section class="sec" id="sec-metric">
+        <div class="sec-head"><h2>19. 指标卡</h2><code>MetricCard</code></div>
+        <div class="stage theme-target">
+          <div class="as-metrics">
+            <div class="as-metric"><small>销售金额（求和）</small><b>¥1,482,600</b></div>
+            <div class="as-metric"><small>记录数</small><b>126</b></div>
+            <div class="as-metric"><small>平均客单价</small><b>¥11,766.67</b></div>
+            <div class="as-metric"><small>最高单笔</small><b>¥128,400</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 20. ReportChart -->
+      <section class="sec" id="sec-chart">
+        <div class="sec-head"><h2>20. 统计图表</h2><code>ReportChart</code></div>
+        <div class="stage theme-target">
+          <div class="as-chart-head">
+            <small>按 所属区域 分组 · 当前排序前 12 组</small>
+            <div class="row">
+              <button type="button" class="as-btn sm selected" id="chartBarBtn">柱状图</button>
+              <button type="button" class="as-btn sm" id="chartLineBtn">折线图</button>
+              <select class="as-select inline" aria-label="选择图表指标"><option>销售金额（求和）</option><option>记录数</option></select>
+            </div>
+          </div>
+          <div class="as-plot">
+            <svg id="chartSvg" viewBox="0 0 560 155" role="img" aria-label="按所属区域分组的销售金额图表"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 21. Dialog -->
+      <section class="sec" id="sec-dialog">
+        <div class="sec-head"><h2>21. 模态对话框</h2><code>AsDialog</code></div>
+        <button type="button" class="as-btn primary" id="openDialogBtn">打开模型编辑对话框示例</button>
+        <dialog class="as-dialog" id="demoDialog" aria-labelledby="dlgTitle">
+          <form method="dialog" autocomplete="off">
+            <h2 id="dlgTitle">编辑模型</h2>
+            <label class="as-field" style="margin-top:10px">模型名称<div class="ctrl"><input class="as-input" value="DeepSeek Chat"></div></label>
+            <label class="as-field" style="margin-top:10px">Base URL<div class="ctrl"><input class="as-input" value="https://api.deepseek.com/v1"></div></label>
+            <label class="as-field" style="margin-top:10px">认证方式<div class="ctrl"><select class="as-select"><option>直接保存 API Key</option><option>自定义环境变量</option><option>无需认证</option></select></div></label>
+            <label class="as-field" style="margin-top:10px">API Key<div class="ctrl"><input class="as-input" type="password" placeholder="已保存，留空沿用原密钥"></div></label>
+            <div style="margin-top:12px"><label class="as-check"><input type="checkbox" checked> 设为默认模型</label></div>
+            <p class="feedback">连接成功（耗时 342 ms）</p>
+            <div class="actions">
+              <button type="button" class="as-btn" id="closeDialogBtn">取消</button>
+              <div class="row">
+                <button type="button" class="as-btn">测试连接</button>
+                <button type="submit" class="as-btn primary">保存</button>
+              </div>
+            </div>
+          </form>
+        </dialog>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const LUCIDE_ICONS = [
+      ['LayoutGrid', 'grid', '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>'],
+      ['Bot', 'bot', '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>'],
+      ['Box', 'box', '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'],
+      ['Upload', 'upload', '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>'],
+      ['Table', 'table', '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>'],
+      ['Undo2', 'undo', '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>'],
+      ['RotateCcw', 'reset', '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'],
+      ['Sparkles', 'spark', '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>'],
+      ['ArrowUp', 'send', '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>'],
+      ['Lock', 'lock', '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'],
+      ['Check', 'check', '<path d="M20 6 9 17l-5-5"/>']
+    ];
+    const ICON_MAP = Object.fromEntries(LUCIDE_ICONS.map(([name, key, body]) => [key, body]));
+
+    function makeIcon(name, cls = 'as-icon') {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('class', cls);
+      svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = ICON_MAP[name] || '';
+      return svg;
+    }
+
+    // Hydrate [data-ic]
+    document.querySelectorAll('[data-ic]').forEach(el => {
+      const svg = makeIcon(el.dataset.ic, el.dataset.cls || 'as-icon');
+      if (el.tagName === 'BUTTON') el.appendChild(svg);
+      else el.replaceWith(svg);
+    });
+
+    // Icon gallery
+    const grid = document.getElementById('iconGrid');
+    LUCIDE_ICONS.forEach(([lucideName, key]) => {
+      const cell = document.createElement('div');
+      cell.className = 'icon-cell';
+      cell.appendChild(makeIcon(key));
+      const s = document.createElement('span');
+      s.textContent = lucideName;
+      cell.appendChild(s);
+      grid.appendChild(cell);
+    });
+
+    // Theme switcher
+    document.getElementById('themeSwitch').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#themeSwitch button').forEach(b => b.classList.toggle('active', b === btn));
+      const cls = btn.dataset.theme;
+      document.querySelectorAll('.theme-target').forEach(el => {
+        el.classList.remove('theme-business-blue', 'theme-dark');
+        if (cls) el.classList.add(cls);
+      });
+    });
+
+    // Dropzone state switcher
+    const DROP_MAP = {
+      idle: ['upload', '点击上传或拖入表格', '支持 .xlsx 和 .csv', false],
+      drag: ['upload', '点击上传或拖入表格', '松开即可上传', true],
+      loading: ['table', '2026_销售明细.xlsx', '正在解析…', false],
+      loaded: ['table', '2026_销售明细.xlsx', '126 行 · 6 列 · 点击更换', false],
+      error: ['table', 'bad_file.csv', '读取失败，请重选文件或工作表', false],
+    };
+    document.getElementById('dropStates').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#dropStates button').forEach(b => b.classList.toggle('selected', b === btn));
+      const [ic, title, hint, drag] = DROP_MAP[btn.dataset.state];
+      const demo = document.getElementById('dropDemo');
+      demo.classList.toggle('dragover', drag);
+      demo.querySelector('.main svg').replaceWith(makeIcon(ic));
+      document.getElementById('dropTitle').textContent = title;
+      document.getElementById('dropHint').textContent = hint;
+    });
+
+    // Table density switcher
+    document.getElementById('densitySwitch').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#densitySwitch button').forEach(b => b.classList.toggle('selected', b === btn));
+      document.getElementById('tableStage').style.setProperty('--as-row-height', btn.dataset.h);
+    });
+
+    // Chart renderer
+    const DATA = [['华东', 520], ['华北', 390], ['华南', 340], ['西南', 210], ['华中', 180], ['西北', 95]];
+    function renderChart(type) {
+      const svg = document.getElementById('chartSvg');
+      svg.innerHTML = '';
+      const ns = 'http://www.w3.org/2000/svg';
+      const max = 520, baseY = 128, topY = 26, step = 90, startX = 55;
+      const pts = [];
+      DATA.forEach(([label, val], i) => {
+        const x = startX + i * step;
+        const h = (val / max) * (baseY - topY);
+        const y = baseY - h;
+        pts.push(`${x},${y}`);
+        if (type === 'bar') {
+          const r = document.createElementNS(ns, 'rect');
+          r.setAttribute('x', x - 18); r.setAttribute('y', y);
+          r.setAttribute('width', 36); r.setAttribute('height', h); r.setAttribute('rx', 5);
+          r.setAttribute('fill', 'var(--as-color-accent)');
+          svg.appendChild(r);
+        }
+        const tv = document.createElementNS(ns, 'text');
+        tv.setAttribute('x', x); tv.setAttribute('y', y - 6);
+        tv.setAttribute('fill', 'var(--as-color-ink)'); tv.textContent = `${val}k`;
+        svg.appendChild(tv);
+
+        const tl = document.createElementNS(ns, 'text');
+        tl.setAttribute('x', x); tl.setAttribute('y', 146);
+        tl.setAttribute('fill', 'var(--as-color-muted)'); tl.textContent = label;
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = `${label}：${val}k`;
+        tl.appendChild(title);
+        svg.appendChild(tl);
+      });
+      if (type === 'line') {
+        const pl = document.createElementNS(ns, 'polyline');
+        pl.setAttribute('points', pts.join(' '));
+        pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', 'var(--as-color-accent)');
+        pl.setAttribute('stroke-width', '2.5');
+        svg.insertBefore(pl, svg.firstChild);
+        pts.forEach(pt => {
+          const [cx, cy] = pt.split(',');
+          const c = document.createElementNS(ns, 'circle');
+          c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', 4.5);
+          c.setAttribute('fill', 'var(--as-color-accent)');
+          svg.appendChild(c);
+        });
+      }
+    }
+    renderChart('bar');
+    document.getElementById('chartBarBtn').onclick = () => {
+      chartBarBtn.classList.add('selected'); chartLineBtn.classList.remove('selected'); renderChart('bar');
+    };
+    document.getElementById('chartLineBtn').onclick = () => {
+      chartLineBtn.classList.add('selected'); chartBarBtn.classList.remove('selected'); renderChart('line');
+    };
+
+    // Dialog demo
+    const dlg = document.getElementById('demoDialog');
+    document.getElementById('openDialogBtn').onclick = () => dlg.showModal();
+    document.getElementById('closeDialogBtn').onclick = () => dlg.close();
+  </script>
+</body>
+</html>

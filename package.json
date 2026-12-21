@@ -1,0 +1,29 @@
+{
+  "name": "agent-studio-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.3.4",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @agent-studio/web dev",
+    "build": "pnpm --filter @agent-studio/web build",
+    "typecheck": "pnpm --filter @agent-studio/web typecheck",
+    "lint": "eslint apps/web packages/ui",
+    "format": "prettier --write \"apps/web/src/**/*.{ts,vue,css,html}\" \"packages/ui/src/**/*.{ts,vue,css}\" \"e2e/**/*.cjs\"",
+    "format:check": "prettier --check \"apps/web/src/**/*.{ts,vue,css,html}\" \"packages/ui/src/**/*.{ts,vue,css}\" \"e2e/**/*.cjs\"",
+    "e2e": "pnpm --filter @agent-studio/e2e test:browser",
+    "e2e:csv": "pnpm --filter @agent-studio/e2e test:csv"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.20.0",
+    "eslint": "^9.20.0",
+    "eslint-plugin-vue": "^10.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.5.0",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.25.0",
+    "vue-tsc": "^2.2.0"
+  }
+}

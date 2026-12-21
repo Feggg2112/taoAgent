@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方案 B · 温润悬浮工作室 · Agent Studio</title>
+  <style>
+    /* ============================================================
+       方案 B：温润悬浮工作室（Soft Studio 精修版）
+       核心特征：磨砂顶栏 + 双卡片柔和悬浮画布 + 折叠式上下文条 + 下拉主题菜单
+       ============================================================ */
+    :root,
+    [data-theme="light"] {
+      --background: #f4f5fa;
+      --foreground: #1f2236;
+      --card: #ffffff;
+      --card-foreground: #1f2236;
+      --popover: #ffffff;
+      --popover-foreground: #1f2236;
+      --primary: #6549e8;
+      --primary-foreground: #ffffff;
+      --secondary: #f6f7fc;
+      --secondary-foreground: #262942;
+      --muted: #eff0f7;
+      --muted-foreground: #6b728a;
+      --accent: #f1edff;
+      --accent-foreground: #4c33bd;
+      --destructive: #ce3546;
+      --destructive-foreground: #ffffff;
+      --border: #e7e8f1;
+      --input: #dcdbe9;
+      --ring: #8473ef;
+      --radius: 10px;
+
+      --as-header-bg: rgba(255, 255, 255, 0.86);
+      --as-table-head-bg: #f7f8fd;
+      --as-table-hover: rgba(101, 73, 232, 0.05);
+      --as-user-bubble-bg: #efeaff;
+      --as-user-bubble-ink: #472fb5;
+      --as-danger-soft-bg: #fff3f0;
+      --as-danger-soft-ink: #b9382c;
+      --as-backdrop: rgba(19, 20, 51, 0.34);
+      --as-shadow-card: 0 4px 20px rgba(34, 38, 78, 0.045), 0 1px 2px rgba(34, 38, 78, 0.03);
+      --as-shadow-popover: 0 12px 32px rgba(24, 27, 64, 0.12);
+      color-scheme: light;
+    }
+
+    [data-theme="business-blue"] {
+      --background: #f1f5fb;
+      --foreground: #182538;
+      --card: #ffffff;
+      --card-foreground: #182538;
+      --popover: #ffffff;
+      --popover-foreground: #182538;
+      --primary: #2467d7;
+      --primary-foreground: #ffffff;
+      --secondary: #f3f7fe;
+      --secondary-foreground: #1c2c45;
+      --muted: #eaf1fb;
+      --muted-foreground: #5c6e8a;
+      --accent: #e8f1ff;
+      --accent-foreground: #1a4ea8;
+      --destructive: #ce3546;
+      --destructive-foreground: #ffffff;
+      --border: #d9e4f4;
+      --input: #cad8ed;
+      --ring: #3b82f6;
+
+      --as-header-bg: rgba(255, 255, 255, 0.88);
+      --as-table-head-bg: #ebf2ff;
+      --as-table-hover: rgba(36, 103, 215, 0.06);
+      --as-user-bubble-bg: #e7f0ff;
+      --as-user-bubble-ink: #1a4ca3;
+      --as-danger-soft-bg: #fff3f0;
+      --as-danger-soft-ink: #b9382c;
+      --as-backdrop: rgba(15, 31, 61, 0.36);
+      --as-shadow-card: 0 4px 20px rgba(24, 54, 104, 0.055), 0 1px 2px rgba(24, 54, 104, 0.03);
+      --as-shadow-popover: 0 12px 32px rgba(18, 42, 86, 0.14);
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --background: #0f1422;
+      --foreground: #eef1ff;
+      --card: #171e30;
+      --card-foreground: #eef1ff;
+      --popover: #1d263d;
+      --popover-foreground: #eef1ff;
+      --primary: #8374ef;
+      --primary-foreground: #ffffff;
+      --secondary: #202940;
+      --secondary-foreground: #e3e8fa;
+      --muted: #1b2338;
+      --muted-foreground: #9ba7c4;
+      --accent: #2b264e;
+      --accent-foreground: #dad4ff;
+      --destructive: #e55360;
+      --destructive-foreground: #ffffff;
+      --border: #2a3550;
+      --input: #364466;
+      --ring: #9789f5;
+
+      --as-header-bg: rgba(23, 30, 48, 0.84);
+      --as-table-head-bg: #202940;
+      --as-table-hover: rgba(131, 116, 239, 0.12);
+      --as-user-bubble-bg: #2e2757;
+      --as-user-bubble-ink: #e4ddff;
+      --as-danger-soft-bg: #361e24;
+      --as-danger-soft-ink: #fca5a5;
+      --as-backdrop: rgba(4, 7, 18, 0.62);
+      --as-shadow-card: 0 8px 26px rgba(0, 0, 0, 0.32);
+      --as-shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.52);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font: 14px/1.55 "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    svg.ico { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    /* ===== 磨砂悬浮顶栏 (60px) ===== */
+    .studio-header {
+      height: 60px;
+      background: var(--as-header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--foreground);
+      text-decoration: none;
+    }
+    .scheme-chip {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-foreground);
+    }
+    .nav-tabs { display: flex; align-items: stretch; height: 100%; gap: 20px; }
+    .nav-tab {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 0 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab:hover, .nav-tab.active { color: var(--primary); font-weight: 600; }
+    .nav-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--primary);
+    }
+    .header-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+    .privacy-note { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted-foreground); }
+
+    /* ===== 基础组件 (柔和圆润风格) ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { height: 30px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; border-radius: 8px; }
+    .btn-default { background: var(--primary); color: var(--primary-foreground); }
+    .btn-default:hover:not(:disabled) { filter: brightness(0.93); }
+    .btn-secondary { background: var(--secondary); color: var(--secondary-foreground); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
+    .btn-outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--accent); }
+    .btn-ghost { background: transparent; color: var(--muted-foreground); }
+    .btn-ghost:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
+    .btn-destructive { background: var(--destructive); color: var(--destructive-foreground); }
+    .btn-destructive:hover:not(:disabled) { filter: brightness(0.92); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .badge-default { background: var(--primary); color: var(--primary-foreground); }
+    .badge-secondary { background: var(--accent); color: var(--accent-foreground); }
+    .badge-outline { background: transparent; color: var(--muted-foreground); border-color: var(--border); }
+    .badge-destructive { background: var(--as-danger-soft-bg); color: var(--as-danger-soft-ink); }
+
+    .card {
+      background: var(--card);
+      color: var(--card-foreground);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--as-shadow-card);
+    }
+
+    .field-label { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted-foreground); margin-bottom: 6px; }
+    .input, .textarea, .select-trigger {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--input);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 13.5px;
+    }
+    .textarea { height: 74px; padding: 9px 12px; resize: vertical; }
+    .select-trigger { display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; }
+    .select-trigger:hover { border-color: var(--primary); }
+
+    /* Dropdown / Select */
+    .pop-wrap { position: relative; }
+    .pop-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 168px;
+      background: var(--popover);
+      color: var(--popover-foreground);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      box-shadow: var(--as-shadow-popover);
+      z-index: 50;
+      display: none;
+    }
+    .pop-menu.left { left: 0; right: auto; width: 100%; }
+    .pop-menu.open { display: block; }
+    .pop-label { font-size: 11.5px; color: var(--muted-foreground); padding: 4px 10px 6px; font-weight: 600; }
+    .pop-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--popover-foreground);
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .pop-item:hover, .pop-item.selected { background: var(--accent); color: var(--accent-foreground); }
+    .pop-item.selected { font-weight: 600; }
+    .pop-item .ck { margin-left: auto; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(128,128,128,0.25); }
+
+    .cb-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; user-select: none; }
+    .cb-box {
+      width: 16px; height: 16px; border-radius: 5px;
+      border: 1px solid var(--input); background: var(--card);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 11px;
+    }
+    .cb-box.checked { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+
+    /* Table */
+    .table-wrap { border: 1px solid var(--border); border-radius: 12px; overflow: auto; }
+    table.ui-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.ui-table th {
+      background: var(--as-table-head-bg);
+      color: var(--foreground);
+      font-weight: 600;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.ui-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    table.ui-table tbody tr:last-child td { border-bottom: none; }
+    table.ui-table tbody tr:hover { background: var(--as-table-hover); }
+    .num { text-align: right; }
+
+    /* ===== 视图切换 ===== */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* ===== 双卡片悬浮工作台 ===== */
+    .studio-workspace {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 18px;
+      padding: 18px 24px;
+      height: calc(100dvh - 60px);
+    }
+    body.presentation-mode .studio-header,
+    body.presentation-mode .studio-sidebar,
+    body.presentation-mode .preview-toolbar { display: none !important; }
+    body.presentation-mode .studio-workspace { grid-template-columns: 1fr; height: 100dvh; padding: 14px; }
+    .exit-pres-btn { display: none; }
+    body.presentation-mode .exit-pres-btn { display: inline-flex; }
+
+    .studio-sidebar {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    /* 紧凑可折叠上下文头部：把更多空间留给对话 */
+    .context-strip {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--secondary);
+      border-radius: 16px 16px 0 0;
+    }
+    .context-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .context-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted-foreground);
+    }
+    .field-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .field-drawer.collapsed { display: none; }
+    .field-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .field-pill:hover { border-color: var(--primary); color: var(--primary); }
+
+    .chat-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bubble { padding: 11px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.65; max-width: 90%; }
+    .bubble-user { background: var(--as-user-bubble-bg); color: var(--as-user-bubble-ink); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .bubble-ai { background: var(--secondary); color: var(--secondary-foreground); align-self: flex-start; border-bottom-left-radius: 4px; }
+
+    /* 底部悬浮输入胶囊 */
+    .composer-float {
+      padding: 10px 14px 14px;
+    }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .quick-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .quick-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--accent); }
+    .capsule {
+      border: 1px solid var(--input);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: var(--card);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+    .capsule textarea {
+      width: 100%; border: none; outline: none; background: transparent;
+      resize: none; height: 46px; font-size: 13.5px;
+    }
+    .capsule-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+
+    /* 右侧预览卡片 */
+    .preview-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .preview-toolbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .preview-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .search-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    .pagination-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .pagination-summary { font-size: 13px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+    .pagination-nav { display: flex; align-items: center; gap: 6px; }
+
+    /* 管理页 & 组件总览 */
+    .page-wrap { max-width: 960px; margin: 0 auto; padding: 26px 24px 56px; }
+    .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .page-head h1 { margin: 0; font-size: 21px; }
+    .page-head p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted-foreground); }
+    .manage-list { display: grid; gap: 14px; }
+    .manage-card { padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .comp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .comp-card { padding: 20px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: var(--as-backdrop); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(94vw, 460px);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: var(--as-shadow-popover);
+    }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .modal-title { margin: 0; font-size: 17px; font-weight: 700; }
+    .modal-desc { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+    @media (max-width: 960px) {
+      .privacy-note { display: none; }
+      .studio-workspace { grid-template-columns: 1fr; height: auto; }
+      .search-grid { grid-template-columns: 1fr; }
+      .comp-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-header">
+    <a class="brand" href="#" onclick="return false;">
+      <svg width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="bLogo" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#9378ff"/><stop offset="100%" stop-color="#563ad7"/>
+          </linearGradient>
+        </defs>
+        <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#bLogo)"/>
+        <rect x="14" y="16" width="26" height="8" rx="3" fill="#fff" fill-opacity="0.95"/>
+        <rect x="14" y="28" width="16" height="6" rx="2.5" fill="#fff" fill-opacity="0.65"/>
+        <rect x="14" y="38" width="20" height="6" rx="2.5" fill="#fff" fill-opacity="0.45"/>
+        <path d="M46 31L48.4 37.6L55 40L48.4 42.4L46 49L43.6 42.4L37 40L43.6 37.6L46 31Z" fill="#fff"/>
+      </svg>
+      <span>Agent Studio</span>
+      <span class="scheme-chip">方案 B · 温润悬浮</span>
+    </a>
+
+    <nav class="nav-tabs" aria-label="主导航">
+      <button class="nav-tab active" data-view="workspace">智能体工作台</button>
+      <button class="nav-tab" data-view="manage">智能体管理</button>
+      <button class="nav-tab" data-view="components">基础组件</button>
+    </nav>
+
+    <div class="header-right">
+      <span class="privacy-note">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        数据在本地处理
+      </span>
+      <div class="pop-wrap">
+        <button class="btn btn-outline btn-sm" id="themeBtn" type="button" data-pop="themeMenu">
+          <span class="dot" id="themeDot" style="background:#6549e8"></span>
+          <span id="themeText">浅色</span>
+          <svg class="ico" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="pop-menu" id="themeMenu">
+          <div class="pop-label">全局主题</div>
+          <button class="pop-item selected" data-theme-set="light"><span class="dot" style="background:#6549e8"></span>浅色（默认）<span class="ck">✓</span></button>
+          <button class="pop-item" data-theme-set="business-blue"><span class="dot" style="background:#2467d7"></span>蓝白商务<span class="ck"></span></button>
+          <button class="pop-item" data-theme-set="dark"><span class="dot" style="background:#171e30;border-color:#8374ef"></span>深色<span class="ck"></span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 视图 1：工作台 -->
+  <section class="view-panel active" id="view-workspace">
+    <div class="studio-workspace">
+      <aside class="card studio-sidebar">
+        <div class="context-strip">
+          <div class="context-top">
+            <strong style="font-size:14px;">Excel 智能查询助手</strong>
+            <button class="btn btn-ghost btn-sm" id="toggleFieldsBtn">展开字段 (5)</button>
+          </div>
+          <div class="context-meta">
+            <span class="badge badge-secondary">销售订单示例.xlsx</span>
+            <span>126 行 · 6 列</span>
+          </div>
+          <div class="field-drawer collapsed" id="fieldDrawer">
+            <button class="field-pill" data-insert="客户名称">客户名称</button>
+            <button class="field-pill" data-insert="销售金额">销售金额</button>
+            <button class="field-pill" data-insert="订单状态">订单状态</button>
+            <button class="field-pill" data-insert="创建日期">创建日期</button>
+            <button class="field-pill" data-insert="所属区域">所属区域</button>
+          </div>
+        </div>
+
+        <div class="chat-stream" id="chatList">
+          <div class="bubble bubble-ai">已加载「销售订单示例.xlsx」。上方上下文条可随时展开字段，对话区保留更大视野。</div>
+          <div class="bubble bubble-user">展示客户名称、销售金额、订单状态、创建日期，订单状态做下拉框</div>
+          <div class="bubble bubble-ai">已完成配置：4 个展示字段、2 个搜索项，金额列已开启等宽右对齐。</div>
+        </div>
+
+        <div class="composer-float">
+          <div class="quick-row">
+            <button class="quick-pill" data-cmd="business-blue">蓝白商务风格</button>
+            <button class="quick-pill" data-cmd="dark">切换深色主题</button>
+            <button class="quick-pill" data-cmd="light">恢复默认浅色</button>
+          </div>
+          <div class="capsule">
+            <textarea id="chatInput" placeholder="描述你想调整的字段、筛选或全局主题…"></textarea>
+            <div class="capsule-foot">
+              <span style="font-size:12px; color:var(--muted-foreground);">Enter 发送 · Shift+Enter 换行</span>
+              <button class="btn btn-default btn-sm" id="sendBtn">发送</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <article class="card preview-card">
+        <div class="preview-toolbar">
+          <div class="row-wrap">
+            <strong style="font-size:15px;">页面预览</strong>
+            <span class="badge badge-secondary" id="themeStatusBadge">全局主题：浅色</span>
+          </div>
+          <div class="row-wrap">
+            <button class="btn btn-ghost btn-sm" id="undoBtn">撤销</button>
+            <button class="btn btn-ghost btn-sm" id="resetBtn">恢复默认样式</button>
+            <button class="btn btn-default btn-sm" id="confirmBtn">确认展示</button>
+          </div>
+        </div>
+
+        <div class="preview-body">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <h2 style="margin:0; font-size:18px;">客户订单查询</h2>
+              <div style="font-size:13px; color:var(--muted-foreground); margin-top:3px;">4 个展示字段 · 2 个搜索项 · 每页 20 条</div>
+            </div>
+            <button class="btn btn-outline btn-sm exit-pres-btn" id="exitPresBtn">← 返回设计</button>
+          </div>
+
+          <div class="search-grid">
+            <div>
+              <label class="field-label">客户名称</label>
+              <input class="input" placeholder="输入关键词…" />
+            </div>
+            <div>
+              <label class="field-label">订单状态</label>
+              <div class="pop-wrap">
+                <button class="select-trigger" type="button" data-pop="statusMenu">
+                  <span id="statusVal">全部</span>
+                  <svg class="ico" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="pop-menu left" id="statusMenu">
+                  <button class="pop-item selected" data-pick="statusVal">全部 <span class="ck">✓</span></button>
+                  <button class="pop-item" data-pick="statusVal">已完成 <span class="ck"></span></button>
+                  <button class="pop-item" data-pick="statusVal">待付款 <span class="ck"></span></button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">创建日期</label>
+              <input class="input" type="date" value="2026-01-01" />
+            </div>
+            <div class="row-wrap">
+              <button class="btn btn-default">查询</button>
+              <button class="btn btn-outline">重置</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="ui-table">
+              <thead>
+                <tr><th>客户名称 ↕</th><th class="num">销售金额 ↓</th><th>订单状态 ↕</th><th>创建日期 ↕</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>云帆科技 001</td><td class="num">¥ 12,360.50</td><td><span class="badge" style="color:#078260;background:#0782601a">已完成</span></td><td>2026-01-02</td></tr>
+                <tr><td>远山设计 002</td><td class="num">¥ 21,700.20</td><td><span class="badge" style="color:#c46508;background:#c465081a">待付款</span></td><td>2026-02-03</td></tr>
+                <tr><td>星海商贸 003</td><td class="num">¥ 31,039.00</td><td><span class="badge" style="color:#078260;background:#0782601a">已完成</span></td><td>2026-03-04</td></tr>
+                <tr><td>青禾实业 004</td><td class="num">¥ 40,376.00</td><td><span class="badge badge-outline">已取消</span></td><td>2026-04-05</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <span class="pagination-summary">共 64 条 · 第 1 / 4 页</span>
+            <nav class="pagination-nav">
+              <button class="btn btn-outline btn-sm" disabled>上一页</button>
+              <button class="btn btn-default btn-sm">1</button>
+              <button class="btn btn-outline btn-sm">2</button>
+              <button class="btn btn-outline btn-sm">3</button>
+              <button class="btn btn-outline btn-sm">下一页</button>
+            </nav>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 视图 2：管理页 -->
+  <section class="view-panel" id="view-manage">
+    <div class="page-wrap">
+      <div class="page-head">
+        <div>
+          <h1>智能体管理</h1>
+          <p>柔和悬浮卡片与全局主题深度融合，表单与确认框采用标准组合式弹窗。</p>
+        </div>
+        <button class="btn btn-default" onclick="openModal('editDialog')">新建智能体</button>
+      </div>
+      <div class="manage-list">
+        <div class="card manage-card">
+          <div>
+            <div class="row-wrap" style="margin-bottom:4px;">
+              <strong>Excel 智能查询助手</strong>
+              <span class="badge badge-secondary">跟随默认模型</span>
+              <span class="badge badge-outline">20 条/页</span>
+            </div>
+            <div style="font-size:13px; color:var(--muted-foreground);">用于快速生成常见单表查询页与基础统计报表。</div>
+          </div>
+          <div class="row-wrap">
+            <button class="btn btn-outline btn-sm" onclick="openModal('editDialog')">编辑</button>
+            <button class="btn btn-ghost btn-sm" style="color:var(--destructive);" onclick="openModal('deleteAlert')">删除</button>
+          </div>
+        </div>
+        <div class="card manage-card">
+          <div>
+            <div class="row-wrap" style="margin-bottom:4px;">
+              <strong>财务对账专用助手</strong>
+              <span class="badge badge-default">GPT-4o-mini</span>
+              <span class="badge badge-outline">50 条/页</span>
+            </div>
+            <div style="font-size:13px; color:var(--muted-foreground);">内置财务科目别名与金额千分位格式化规则。</div>
+          </div>
+          <div class="row-wrap">
+            <button class="btn btn-outline btn-sm" onclick="openModal('editDialog')">编辑</button>
+            <button class="btn btn-ghost btn-sm" style="color:var(--destructive);" onclick="openModal('deleteAlert')">删除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图 3：基础组件 -->
+  <section class="view-panel" id="view-components">
+    <div class="page-wrap">
+      <div class="page-head">
+        <div>
+          <h1>基础组件基线（方案 B · Soft Studio）</h1>
+          <p>10px–16px 温润圆角、磨砂浮层与三套全局主题无缝协同。</p>
+        </div>
+      </div>
+      <div class="comp-grid">
+        <div class="card comp-card">
+          <h3 style="margin:0 0 6px; font-size:15px;">Button & Badge</h3>
+          <p style="margin:0 0 14px; font-size:13px; color:var(--muted-foreground);">标准 shadcn-vue 语义变体与胶囊标签。</p>
+          <div class="row-wrap" style="margin-bottom:12px;">
+            <button class="btn btn-default">主要</button>
+            <button class="btn btn-secondary">次级</button>
+            <button class="btn btn-outline">描边</button>
+            <button class="btn btn-ghost">幽灵</button>
+            <button class="btn btn-destructive">删除</button>
+          </div>
+          <div class="row-wrap">
+            <span class="badge badge-default">默认模型</span>
+            <span class="badge badge-secondary">客户名称</span>
+            <span class="badge badge-outline">订单状态</span>
+            <span class="badge badge-destructive">连接异常</span>
+          </div>
+        </div>
+        <div class="card comp-card">
+          <h3 style="margin:0 0 6px; font-size:15px;">表单与弹窗浮层</h3>
+          <p style="margin:0 0 14px; font-size:13px; color:var(--muted-foreground);">浮层自动跟随全局主题并带柔和磨砂遮罩。</p>
+          <div style="display:grid; gap:12px;">
+            <input class="input" value="销售数据分析助手" />
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <label class="cb-wrap" id="demoCb"><span class="cb-box checked">✓</span><span>设为默认模型</span></label>
+              <div class="row-wrap">
+                <button class="btn btn-outline btn-sm" onclick="openModal('editDialog')">预览 Dialog</button>
+                <button class="btn btn-destructive btn-sm" onclick="openModal('deleteAlert')">预览 AlertDialog</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dialog -->
+  <div class="modal-backdrop" id="editDialog" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">编辑智能体</h3>
+          <p class="modal-desc">组合式 Dialog，支持 Esc 关闭与全局主题。</p>
+        </div>
+        <button class="btn btn-ghost btn-icon" onclick="closeModals()" aria-label="关闭">✕</button>
+      </div>
+      <div style="display:grid; gap:12px;">
+        <div><label class="field-label">名称</label><input class="input" value="Excel 智能查询助手" /></div>
+        <div><label class="field-label">描述</label><textarea class="textarea">用于快速生成常见单表查询页与基础统计报表。</textarea></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModals()">取消</button>
+        <button class="btn btn-default" onclick="closeModals()">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AlertDialog -->
+  <div class="modal-backdrop" id="deleteAlert" role="alertdialog" aria-modal="true">
+    <div class="modal-box" style="width:min(92vw, 410px);">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">确认删除该智能体？</h3>
+          <p class="modal-desc">删除后将从本地配置移除，此操作不可撤销。</p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModals()">取消</button>
+        <button class="btn btn-destructive" onclick="closeModals()">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const themeMeta = {
+      light: { label: '浅色', dot: '#6549e8' },
+      'business-blue': { label: '蓝白商务', dot: '#2467d7' },
+      dark: { label: '深色', dot: '#8374ef' }
+    };
+    let themeHistory = ['light'];
+
+    function applyTheme(t, push = true) {
+      const cur = document.documentElement.getAttribute('data-theme');
+      if (push && cur !== t) themeHistory.push(t);
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('themeText').textContent = themeMeta[t].label;
+      document.getElementById('themeDot').style.background = themeMeta[t].dot;
+      document.getElementById('themeStatusBadge').textContent = '全局主题：' + themeMeta[t].label;
+      document.querySelectorAll('#themeMenu [data-theme-set]').forEach(el => {
+        const active = el.dataset.themeSet === t;
+        el.classList.toggle('selected', active);
+        el.querySelector('.ck').textContent = active ? '✓' : '';
+      });
+    }
+
+    document.querySelectorAll('#themeMenu [data-theme-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.themeSet);
+        document.getElementById('themeMenu').classList.remove('open');
+      });
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('view-' + tab.dataset.view).classList.add('active');
+      });
+    });
+
+    document.getElementById('toggleFieldsBtn').addEventListener('click', (e) => {
+      const drawer = document.getElementById('fieldDrawer');
+      const collapsed = drawer.classList.toggle('collapsed');
+      e.currentTarget.textContent = collapsed ? '展开字段 (5)' : '收起字段';
+    });
+
+    document.querySelectorAll('[data-pop]').forEach(trigger => {
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const menu = document.getElementById(trigger.dataset.pop);
+        document.querySelectorAll('.pop-menu').forEach(m => { if (m !== menu) m.classList.remove('open'); });
+        menu.classList.toggle('open');
+      });
+    });
+    document.querySelectorAll('[data-pick]').forEach(item => {
+      item.addEventListener('click', () => {
+        document.getElementById(item.dataset.pick).textContent = item.textContent.replace('✓', '').trim();
+        item.parentElement.querySelectorAll('.pop-item').forEach(el => {
+          const active = el === item;
+          el.classList.toggle('selected', active);
+          el.querySelector('.ck').textContent = active ? '✓' : '';
+        });
+        item.parentElement.classList.remove('open');
+      });
+    });
+
+    const chatInput = document.getElementById('chatInput');
+    const chatList = document.getElementById('chatList');
+    document.querySelectorAll('[data-insert]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chatInput.value += (chatInput.value ? '、' : '') + btn.dataset.insert;
+        chatInput.focus();
+      });
+    });
+    function appendChat(uTxt, aTxt) {
+      const u = document.createElement('div'); u.className = 'bubble bubble-user'; u.textContent = uTxt;
+      const a = document.createElement('div'); a.className = 'bubble bubble-ai'; a.textContent = aTxt;
+      chatList.append(u, a);
+      chatList.scrollTop = chatList.scrollHeight;
+    }
+    document.querySelectorAll('[data-cmd]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.cmd;
+        applyTheme(t);
+        appendChat(btn.textContent, '已同步将全站切换为「' + themeMeta[t].label + '」主题。');
+      });
+    });
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      const val = chatInput.value.trim();
+      if (!val) return;
+      if (val.includes('深色')) applyTheme('dark');
+      else if (val.includes('蓝')) applyTheme('business-blue');
+      else if (val.includes('浅色') || val.includes('默认')) applyTheme('light');
+      appendChat(val, '已更新查询页配置并联动全局主题。');
+      chatInput.value = '';
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (themeHistory.length > 1) { themeHistory.pop(); applyTheme(themeHistory[themeHistory.length - 1], false); }
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => applyTheme('light'));
+    document.getElementById('confirmBtn').addEventListener('click', () => document.body.classList.add('presentation-mode'));
+    document.getElementById('exitPresBtn').addEventListener('click', () => document.body.classList.remove('presentation-mode'));
+
+    document.getElementById('demoCb').addEventListener('click', (e) => {
+      const box = e.currentTarget.querySelector('.cb-box');
+      const on = box.classList.toggle('checked');
+      box.textContent = on ? '✓' : '';
+    });
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
+    document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) closeModals(); }));
+    document.addEventListener('click', () => document.querySelectorAll('.pop-menu').forEach(m => m.classList.remove('open')));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModals(); document.querySelectorAll('.pop-menu').forEach(m => m.classList.remove('open')); } });
+  </script>
+</body>
+</html>

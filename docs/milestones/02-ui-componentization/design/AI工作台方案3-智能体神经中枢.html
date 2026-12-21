@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 工作台方案 3 · 智能体神经中枢 (Agentic Command Studio)</title>
+  <style>
+    /* =====================================================================
+       AI 工作台方案 3：智能体神经中枢 (Cursor / Linear AI 范式)
+       核心 AI 体验：顶部「自然语言 → 结构化语义胶囊 (Live Semantic AST)」
+       点击胶囊即可直接编辑或删除 AI 生成的条件 + 右侧专业 Agent 执行舱
+       ===================================================================== */
+    :root,
+    [data-theme="dark"] {
+      --bg: #0a0b10;
+      --panel: #10121a;
+      --surface: #151823;
+      --surface-2: #1c2030;
+      --ink: #eef1f8;
+      --ink-2: #9099b2;
+      --ink-3: #5b637a;
+      --border: #202536;
+      --border-hi: #2f364e;
+      --accent: #7c6bff;
+      --accent-2: #22d3ee;
+      --accent-soft: rgba(124, 107, 255, 0.14);
+      --ok: #34d399; --ok-bg: rgba(52, 211, 153, 0.13);
+      --warn: #fbbf24; --warn-bg: rgba(251, 191, 36, 0.13);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f7fa;
+      --panel: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f1f3f8;
+      --ink: #10131d;
+      --ink-2: #5b6378;
+      --ink-3: #8e96ac;
+      --border: #e4e7f0;
+      --border-hi: #cfd5e4;
+      --accent: #5b45e8;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(91, 69, 232, 0.09);
+      --ok: #087f5b; --ok-bg: rgba(8, 127, 91, 0.1);
+      --warn: #c46808; --warn-bg: rgba(196, 104, 8, 0.11);
+      color-scheme: light;
+    }
+
+    [data-theme="business-blue"] {
+      --bg: #edf2f9;
+      --panel: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #eaf1fc;
+      --ink: #0d1d36;
+      --ink-2: #4c6284;
+      --ink-3: #8095b3;
+      --border: #d6e2f3;
+      --border-hi: #b9cde9;
+      --accent: #1c5fd4;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(28, 95, 212, 0.1);
+      --ok: #087f5b; --ok-bg: rgba(8, 127, 91, 0.1);
+      --warn: #b86209; --warn-bg: rgba(184, 98, 9, 0.11);
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font: 13px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    button, input { font: inherit; color: inherit; }
+
+    /* ===== 顶栏 ===== */
+    .cmd-top {
+      height: 48px;
+      padding: 0 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    body.presentation-mode .cmd-top,
+    body.presentation-mode .agent-dock { display: none !important; }
+    body.presentation-mode .cmd-body { grid-template-columns: 1fr !important; }
+    .exit-pres { display: none; }
+    body.presentation-mode .exit-pres { display: inline-flex; }
+
+    .seg { display: inline-flex; padding: 2px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border); gap: 2px; }
+    .seg button { height: 24px; padding: 0 10px; border-radius: 5px; border: none; background: transparent; color: var(--ink-2); font-size: 12px; cursor: pointer; }
+    .seg button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
+
+    .btn {
+      height: 28px; padding: 0 11px; border-radius: 7px;
+      border: 1px solid var(--border-hi); background: var(--surface);
+      color: var(--ink); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+    .btn-primary:hover { opacity: 0.9; color: #fff; }
+
+    /* ===== 主体：左 实时数据舞台（含 AI 语义 AST 条）+ 右 Agent 执行舱 ===== */
+    .cmd-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 368px;
+      min-height: 0;
+    }
+
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* 核心 AI 特色：自然语言编译后的结构化语义胶囊条 (Live Semantic AST) */
+    .ast-bar {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ast-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--accent-2); margin-right: 4px;
+    }
+    .ast-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 26px; padding: 0 10px; border-radius: 7px;
+      background: var(--accent-soft); border: 1px solid rgba(124, 107, 255, 0.28);
+      font-size: 12px; color: var(--ink);
+    }
+    .ast-pill code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px; color: var(--accent); }
+    .ast-pill button {
+      border: none; background: transparent; color: var(--ink-2); cursor: pointer;
+      padding: 0 2px; font-size: 13px; line-height: 1;
+    }
+    .ast-pill button:hover { color: var(--ink); }
+
+    .stage-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi {
+      padding: 14px 16px; border-radius: 10px;
+      background: var(--panel); border: 1px solid var(--border);
+    }
+    .kpi small { font-size: 11.5px; color: var(--ink-2); }
+    .kpi strong { display: block; font-size: 20px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .table-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th {
+      text-align: left; padding: 10px 16px; font-size: 11.5px; font-weight: 600;
+      color: var(--ink-2); background: var(--surface-2); border-bottom: 1px solid var(--border); cursor: pointer;
+    }
+    td { padding: 11px 16px; border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--accent-soft); }
+    .num { text-align: right; font-weight: 600; }
+    .st { display: inline-flex; padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 500; }
+    .st-ok { color: var(--ok); background: var(--ok-bg); }
+    .st-warn { color: var(--warn); background: var(--warn-bg); }
+
+    /* 右侧：Cursor 风格 Agent 执行舱 */
+    .agent-dock {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .dock-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .agent-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .log-u {
+      padding: 9px 12px; border-radius: 9px; background: var(--surface-2);
+      border: 1px solid var(--border-hi); font-size: 13px;
+    }
+    .log-a {
+      padding: 10px 12px; border-radius: 9px; background: var(--surface);
+      border-left: 2px solid var(--accent); font-size: 12.5px; color: var(--ink-2);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .log-a b { color: var(--ink); font-size: 12px; }
+    .log-code {
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px;
+      padding: 6px 8px; border-radius: 6px; background: var(--bg); color: var(--accent-2);
+    }
+
+    .dock-input-area {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-hi);
+      background: var(--surface); color: var(--ink-2); font-size: 11.5px; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .cmd-box {
+      display: flex; gap: 6px; padding: 6px; border-radius: 9px;
+      background: var(--bg); border: 1px solid var(--border-hi);
+    }
+    .cmd-box:focus-within { border-color: var(--accent); }
+    .cmd-box input { flex: 1; border: none; outline: none; background: transparent; padding: 0 6px; font-size: 13px; }
+
+    @media (max-width: 960px) {
+      body { overflow: auto; height: auto; }
+      .cmd-body { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="cmd-top">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <strong style="font-size:14px; letter-spacing:-0.2px;">✦ Agent Studio</strong>
+      <span style="font-size:11.5px; color:var(--ink-3);">销售订单示例.xlsx</span>
+      <span style="font-size:11.5px; color:var(--ok);">● Agent 就绪</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="seg" aria-label="全局主题">
+        <button data-theme-set="light">极净浅灰</button>
+        <button data-theme-set="business-blue">金融蓝白</button>
+        <button class="active" data-theme-set="dark">曜石暗夜</button>
+      </div>
+      <button class="btn" id="presentBtn">正式展示</button>
+    </div>
+  </header>
+
+  <div class="cmd-body">
+    <!-- 左：语义 AST 可视条 + 数据舞台 -->
+    <main class="main-stage">
+      <div class="ast-bar" id="astBar"></div>
+
+      <div class="stage-scroll">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <strong style="font-size:16px;">客户订单查询结果</strong>
+            <span style="font-size:12px; color:var(--ink-2); margin-left:10px;">上方 AI 语义胶囊可直接点「×」移除条件</span>
+          </div>
+          <button class="btn exit-pres" id="exitPresBtn">← 返回神经中枢</button>
+        </div>
+
+        <div class="kpi-strip" id="kpiStrip"></div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="customer">客户名称 ↕</th>
+                <th data-sort="region">区域 ↕</th>
+                <th data-sort="amount" class="num">销售金额 ↓</th>
+                <th data-sort="status">状态 ↕</th>
+                <th data-sort="date">日期 ↕</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- 右：Agent 执行舱 -->
+    <aside class="agent-dock">
+      <div class="dock-head">
+        <strong style="font-size:13px;">✦ AI Agent 执行舱</strong>
+        <span style="font-size:11.5px; color:var(--ink-3);">GPT-4o-mini</span>
+      </div>
+
+      <div class="agent-log" id="agentLog">
+        <div class="log-a">
+          <b>Agent 初始化完成</b>
+          <span>已载入「销售订单示例.xlsx」，你的每句自然语言都会被实时编译为左侧顶部的结构化语义胶囊。</span>
+          <div class="log-code">schema: [客户名称, 区域, 销售金额, 状态, 日期]</div>
+        </div>
+      </div>
+
+      <div class="dock-input-area">
+        <div class="chips">
+          <button class="chip" data-c="筛选华东区">筛选华东区</button>
+          <button class="chip" data-c="只看已完成">只看已完成</button>
+          <button class="chip" data-c="金额大于 30000">金额 &gt; 30000</button>
+          <button class="chip" data-c="切换金融蓝白">金融蓝白</button>
+          <button class="chip" data-c="清空全部条件">清空条件</button>
+        </div>
+        <div class="cmd-box">
+          <input id="cmdInput" placeholder="输入指令编译为语义胶囊…" />
+          <button class="btn btn-primary" id="cmdBtn">执行</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const DATA = [
+      { customer: '云帆科技', region: '华东', amount: 42800, status: '已完成', date: '2026-11-02' },
+      { customer: '远山设计', region: '华南', amount: 28500, status: '待付款', date: '2026-11-05' },
+      { customer: '星海商贸', region: '华北', amount: 51200, status: '已完成', date: '2026-11-08' },
+      { customer: '晨光电子', region: '华东', amount: 36400, status: '已完成', date: '2026-11-12' },
+      { customer: '明达供应链', region: '华南', amount: 19800, status: '待付款', date: '2026-11-15' },
+      { customer: '极光数科', region: '华东', amount: 61500, status: '已完成', date: '2026-11-20' },
+      { customer: '松溪制造', region: '西南', amount: 17300, status: '待付款', date: '2026-11-22' },
+      { customer: '北辰生物', region: '华北', amount: 29400, status: '已完成', date: '2026-11-27' }
+    ];
+
+    let st = { theme: 'dark', region: null, status: null, minAmount: null, sortKey: 'amount', sortDir: -1 };
+
+    function render() {
+      document.documentElement.setAttribute('data-theme', st.theme);
+      document.querySelectorAll('[data-theme-set]').forEach(b => b.classList.toggle('active', b.dataset.themeSet === st.theme));
+
+      // Render Live Semantic AST Pills
+      const pills = [`<span class="ast-label">AI 语义意图</span>`, `<span class="ast-pill"><code>SOURCE</code> 销售订单示例.xlsx</span>`];
+      if (st.region) pills.push(`<span class="ast-pill"><code>WHERE</code> 区域 = ${st.region} <button onclick="clearKey('region')" title="移除">×</button></span>`);
+      if (st.status) pills.push(`<span class="ast-pill"><code>WHERE</code> 状态 = ${st.status} <button onclick="clearKey('status')" title="移除">×</button></span>`);
+      if (st.minAmount) pills.push(`<span class="ast-pill"><code>WHERE</code> 金额 &gt; ${st.minAmount} <button onclick="clearKey('minAmount')" title="移除">×</button></span>`);
+      pills.push(`<span class="ast-pill"><code>ORDER</code> ${st.sortKey} ${st.sortDir === -1 ? 'DESC' : 'ASC'}</span>`);
+      document.getElementById('astBar').innerHTML = pills.join('');
+
+      const rows = DATA.filter(r => {
+        if (st.region && r.region !== st.region) return false;
+        if (st.status && r.status !== st.status) return false;
+        if (st.minAmount && r.amount <= st.minAmount) return false;
+        return true;
+      }).sort((a, b) => (a[st.sortKey] > b[st.sortKey] ? 1 : -1) * st.sortDir);
+
+      const sum = rows.reduce((s, r) => s + r.amount, 0);
+      const avg = rows.length ? Math.round(sum / rows.length) : 0;
+      const done = rows.filter(r => r.status === '已完成').length;
+      document.getElementById('kpiStrip').innerHTML = `
+        <div class="kpi"><small>命中记录</small><strong>${rows.length}</strong></div>
+        <div class="kpi"><small>汇总金额</small><strong>¥ ${sum.toLocaleString()}</strong></div>
+        <div class="kpi"><small>平均客单</small><strong>¥ ${avg.toLocaleString()}</strong></div>
+        <div class="kpi"><small>已完成占比</small><strong>${rows.length ? Math.round(done/rows.length*100) : 0}%</strong></div>
+      `;
+
+      document.getElementById('tbody').innerHTML = rows.map(r => `
+        <tr>
+          <td style="font-weight:500;">${r.customer}</td>
+          <td>${r.region}</td>
+          <td class="num">¥ ${r.amount.toLocaleString()}.00</td>
+          <td><span class="st ${r.status==='已完成'?'st-ok':'st-warn'}">${r.status}</span></td>
+          <td style="color:var(--ink-2);">${r.date}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--ink-3);padding:28px;">暂无命中数据，可点击上方语义胶囊的 × 放宽条件</td></tr>`;
+    }
+
+    window.clearKey = (k) => { st[k] = null; render(); };
+
+    function runCmd(text) {
+      if (!text) return;
+      const ops = [];
+      if (text.includes('华东')) { st.region = '华东'; ops.push("filter(region == '华东')"); }
+      if (text.includes('华南')) { st.region = '华南'; ops.push("filter(region == '华南')"); }
+      if (text.includes('已完成')) { st.status = '已完成'; ops.push("filter(status == '已完成')"); }
+      if (text.includes('待付款')) { st.status = '待付款'; ops.push("filter(status == '待付款')"); }
+      if (text.includes('30000')) { st.minAmount = 30000; ops.push("filter(amount > 30000)"); }
+      if (text.includes('蓝')) { st.theme = 'business-blue'; ops.push("theme('business-blue')"); }
+      if (text.includes('清空')) { st.region = null; st.status = null; st.minAmount = null; ops.push("resetFilters()"); }
+      if (!ops.length) ops.push("applyIntent('" + text + "')");
+
+      const log = document.getElementById('agentLog');
+      log.innerHTML += `<div class="log-u">${text}</div>
+        <div class="log-a"><b>✦ 已编译并更新语义胶囊</b><div class="log-code">${ops.join(' → ')}</div></div>`;
+      log.scrollTop = log.scrollHeight;
+      document.getElementById('cmdInput').value = '';
+      render();
+    }
+
+    document.getElementById('cmdBtn').addEventListener('click', () => runCmd(document.getElementById('cmdInput').value.trim()));
+    document.getElementById('cmdInput').addEventListener('keydown', e => { if (e.key === 'Enter') runCmd(e.target.value.trim()); });
+    document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => runCmd(c.dataset.c)));
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => { st.theme = b.dataset.themeSet; render(); }));
+    document.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {
+      const k = th.dataset.sort; st.sortDir = st.sortKey === k ? -st.sortDir : -1; st.sortKey = k; render();
+    }));
+    document.getElementById('presentBtn').addEventListener('click', () => document.body.classList.add('presentation-mode'));
+    document.getElementById('exitPresBtn').addEventListener('click', () => document.body.classList.remove('presentation-mode'));
+
+    render();
+  </script>
+</body>
+</html>

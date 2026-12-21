@@ -1,0 +1,390 @@
+/* 设计系统令牌与双维四色交响全局主题（星云紫/商务蓝/翡翠青/琥珀橙 × 浅色/深色/跟随系统）。 */
+@custom-variant dark (&:where(.dark, .dark *));
+@source "../components";
+
+:root,
+[data-accent='violet'] {
+  /* 四色交响和弦（星云紫 · 默认） */
+  --c1: #6747e8;
+  --c2: #ec4899;
+  --c3: #06b6d4;
+  --c4: #f59e0b;
+
+  /* shadcn-vue 标准语义令牌（浅色） */
+  --background: #f4f5fa;
+  --foreground: #181b2e;
+  --card: #ffffff;
+  --card-foreground: #181b2e;
+  --popover: #ffffff;
+  --popover-foreground: #181b2e;
+  --primary: #6d51e8;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f6fb;
+  --secondary-foreground: #181b2e;
+  --muted: #eef0f7;
+  --muted-foreground: #687089;
+  --accent: color-mix(in srgb, var(--primary) 10%, var(--card));
+  --accent-foreground: var(--primary);
+  --destructive: #c84349;
+  --destructive-foreground: #ffffff;
+  --border: #e3e5f0;
+  --input: #d9dce8;
+  --ring: var(--primary);
+  --radius: 0.5rem;
+
+  /* 状态与扩展语义令牌 */
+  --success: #118467;
+  --warning: #c26a0a;
+  --as-glow: color-mix(in srgb, var(--primary) 22%, transparent);
+  --as-shadow-panel: 0 3px 12px rgba(24, 27, 46, 0.04);
+  --as-shadow-popover: 0 16px 44px rgba(16, 21, 46, 0.14), 0 2px 8px rgba(16, 21, 46, 0.06);
+  --as-shadow-composer: 0 -5px 16px rgba(24, 27, 46, 0.04);
+  --as-upload-bg: color-mix(in srgb, var(--primary) 4%, var(--card));
+  --as-upload-border: color-mix(in srgb, var(--primary) 36%, var(--border));
+  --as-table-head-bg: #f6f7fc;
+  --as-table-hover: color-mix(in srgb, var(--primary) 8%, transparent);
+  --as-user-bubble-bg: color-mix(in srgb, var(--primary) 11%, var(--card));
+  --as-user-bubble-ink: color-mix(in srgb, var(--primary) 86%, #181b2e);
+  --as-danger-soft-bg: #fff3f2;
+  --as-danger-soft-ink: #b4363c;
+  --as-backdrop: rgba(16, 20, 44, 0.36);
+  --as-scrollbar: #c9cde0;
+  --as-head-contrast-dark: #13243b;
+  --as-head-contrast-light: #ffffff;
+
+  /* 排版与布局尺寸令牌 */
+  --as-font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Segoe UI', 'Microsoft YaHei',
+    sans-serif;
+  --as-header-height: 58px;
+  --as-sidebar-width: clamp(340px, 30vw, 460px);
+  --as-manage-max-width: 940px;
+  --as-dialog-width: min(94vw, 520px);
+  --as-control-height-search: 36px;
+  --as-row-height: 42px;
+
+  /* 动效曲线令牌 */
+  --as-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --as-ease-spring: cubic-bezier(0.22, 1.12, 0.36, 1);
+
+  color-scheme: light;
+}
+
+/* 商务蓝（浅色） */
+[data-accent='blue'] {
+  --c1: #1d63dc;
+  --c2: #7c3aed;
+  --c3: #06b6d4;
+  --c4: #f97316;
+  --background: #eef3fb;
+  --foreground: #102542;
+  --card: #ffffff;
+  --card-foreground: #102542;
+  --popover: #ffffff;
+  --popover-foreground: #102542;
+  --primary: #1861cc;
+  --secondary: #f3f7fd;
+  --secondary-foreground: #102542;
+  --muted: #e6eef9;
+  --muted-foreground: #546d8c;
+  --border: #d7e3f4;
+  --input: #c6d6ec;
+  --as-table-head-bg: #e8f0fc;
+  --as-scrollbar: #b8c9e2;
+}
+
+/* 翡翠青（浅色） */
+[data-accent='emerald'] {
+  --c1: #0d9473;
+  --c2: #0284c7;
+  --c3: #84cc16;
+  --c4: #f59e0b;
+  --background: #edf6f4;
+  --foreground: #0f2a24;
+  --card: #ffffff;
+  --card-foreground: #0f2a24;
+  --popover: #ffffff;
+  --popover-foreground: #0f2a24;
+  --primary: #0d8a6c;
+  --secondary: #f2f9f7;
+  --secondary-foreground: #0f2a24;
+  --muted: #e2efeb;
+  --muted-foreground: #51726a;
+  --border: #d4e8e2;
+  --input: #bfdad2;
+  --as-table-head-bg: #e6f4f0;
+  --as-scrollbar: #b2cfc6;
+}
+
+/* 琥珀橙（浅色） */
+[data-accent='amber'] {
+  --c1: #ea580c;
+  --c2: #e11d48;
+  --c3: #facc15;
+  --c4: #6366f1;
+  --background: #faf4ee;
+  --foreground: #2b1b11;
+  --card: #ffffff;
+  --card-foreground: #2b1b11;
+  --popover: #ffffff;
+  --popover-foreground: #2b1b11;
+  --primary: #c85a14;
+  --secondary: #faf6f1;
+  --secondary-foreground: #2b1b11;
+  --muted: #f2e9df;
+  --muted-foreground: #7a6253;
+  --border: #ebe0d4;
+  --input: #dccbc0;
+  --as-table-head-bg: #f6ede4;
+  --as-scrollbar: #d4c0b2;
+}
+
+/* 深色外观（星云紫 · 默认） */
+[data-mode='dark'],
+.dark {
+  --c1: #8b74ff;
+  --c2: #f472b6;
+  --c3: #22d3ee;
+  --c4: #fbbf24;
+
+  --background: #0c0e18;
+  --foreground: #f1f3ff;
+  --card: #151928;
+  --card-foreground: #f1f3ff;
+  --popover: #1a2034;
+  --popover-foreground: #f1f3ff;
+  --primary: #9584ff;
+  --primary-foreground: #ffffff;
+  --secondary: #1e2438;
+  --secondary-foreground: #e6e9fc;
+  --muted: #1b2133;
+  --muted-foreground: #96a0bd;
+  --accent: color-mix(in srgb, var(--primary) 18%, var(--card));
+  --accent-foreground: color-mix(in srgb, var(--primary) 75%, #ffffff);
+  --destructive: #e55360;
+  --destructive-foreground: #ffffff;
+  --border: #262d44;
+  --input: #343d5a;
+  --ring: var(--primary);
+
+  --success: #4cd4b0;
+  --warning: #f6b756;
+  --as-glow: color-mix(in srgb, var(--primary) 28%, transparent);
+  --as-shadow-panel: 0 6px 20px rgba(0, 0, 0, 0.34);
+  --as-shadow-popover: 0 20px 50px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --as-shadow-composer: 0 -6px 20px rgba(0, 0, 0, 0.28);
+  --as-upload-bg: color-mix(in srgb, var(--primary) 8%, var(--card));
+  --as-upload-border: color-mix(in srgb, var(--primary) 42%, var(--border));
+  --as-table-head-bg: #1e2438;
+  --as-table-hover: color-mix(in srgb, var(--primary) 14%, transparent);
+  --as-user-bubble-bg: color-mix(in srgb, var(--primary) 22%, var(--card));
+  --as-user-bubble-ink: #efeaff;
+  --as-danger-soft-bg: #361d24;
+  --as-danger-soft-ink: #ff9fa4;
+  --as-backdrop: rgba(4, 7, 18, 0.62);
+  --as-scrollbar: #384160;
+
+  color-scheme: dark;
+}
+
+/* 商务蓝（深色） */
+[data-mode='dark'][data-accent='blue'],
+.dark[data-accent='blue'] {
+  --c1: #3b82f6;
+  --c2: #a78bfa;
+  --c3: #2dd4bf;
+  --c4: #fb923c;
+  --background: #0a111d;
+  --card: #131d2e;
+  --popover: #172338;
+  --primary: #5ca0ff;
+  --secondary: #1b283f;
+  --muted: #172236;
+  --foreground: #eef5ff;
+  --card-foreground: #eef5ff;
+  --popover-foreground: #eef5ff;
+  --secondary-foreground: #dfecff;
+  --muted-foreground: #90a7c4;
+  --border: #23344e;
+  --input: #314769;
+  --as-table-head-bg: #1b283f;
+  --as-scrollbar: #2e4363;
+}
+
+/* 翡翠青（深色） */
+[data-mode='dark'][data-accent='emerald'],
+.dark[data-accent='emerald'] {
+  --c1: #10b981;
+  --c2: #38bdf8;
+  --c3: #a3e635;
+  --c4: #fbbf24;
+  --background: #091412;
+  --card: #11221f;
+  --popover: #152b27;
+  --primary: #3ad6b0;
+  --secondary: #18302b;
+  --muted: #142824;
+  --foreground: #ebfbf6;
+  --card-foreground: #ebfbf6;
+  --popover-foreground: #ebfbf6;
+  --secondary-foreground: #d8f5ec;
+  --muted-foreground: #8ab2a9;
+  --border: #203b36;
+  --input: #2c4e48;
+  --as-table-head-bg: #18302b;
+  --as-scrollbar: #294943;
+}
+
+/* 琥珀橙（深色） */
+[data-mode='dark'][data-accent='amber'],
+.dark[data-accent='amber'] {
+  --c1: #fb923c;
+  --c2: #fb7185;
+  --c3: #fde047;
+  --c4: #818cf8;
+  --background: #140f0b;
+  --card: #211913;
+  --popover: #2a2018;
+  --primary: #f69952;
+  --secondary: #2d2219;
+  --muted: #261c15;
+  --foreground: #fff4ec;
+  --card-foreground: #fff4ec;
+  --popover-foreground: #fff4ec;
+  --secondary-foreground: #f8e5d6;
+  --muted-foreground: #b89f8f;
+  --border: #3a2c22;
+  --input: #4c3b2e;
+  --as-table-head-bg: #2d2219;
+  --as-scrollbar: #4d3b2e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-chord-1: var(--c1);
+  --color-chord-2: var(--c2);
+  --color-chord-3: var(--c3);
+  --color-chord-4: var(--c4);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
+}
+
+/* LOGO 06-F（交织光栅）四道双段百叶内部骨骼动效（零外层旋转歪头） */
+.c6f-r1,
+.c6f-r2,
+.c6f-r3,
+.c6f-r4 {
+  transition: transform 0.48s cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+.c6f-r2 {
+  transition-delay: 35ms;
+}
+.c6f-r3 {
+  transition-delay: 70ms;
+}
+.c6f-r4 {
+  transition-delay: 105ms;
+}
+
+.as-brand-hover:hover .c6f-r1 {
+  transform: translate(4.5px, -2px);
+}
+.as-brand-hover:hover .c6f-r2 {
+  transform: translate(-5px, -2.2px);
+}
+.as-brand-hover:hover .c6f-r3 {
+  transform: translate(4.5px, -2.4px);
+}
+.as-brand-hover:hover .c6f-r4 {
+  transform: translate(-3px, -2.4px);
+}
+
+@keyframes c6fWeaveA {
+  0%,
+  100% {
+    transform: translateX(-2.8px);
+  }
+  50% {
+    transform: translateX(4.2px);
+  }
+}
+
+@keyframes c6fWeaveB {
+  0%,
+  100% {
+    transform: translateX(3.2px);
+  }
+  50% {
+    transform: translateX(-4.6px);
+  }
+}
+
+.as-brand-thinking .c6f-r1 {
+  animation: c6fWeaveA 1.55s ease-in-out infinite;
+}
+.as-brand-thinking .c6f-r2 {
+  animation: c6fWeaveB 1.55s ease-in-out 0.12s infinite;
+}
+.as-brand-thinking .c6f-r3 {
+  animation: c6fWeaveA 1.55s ease-in-out 0.24s infinite;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  body {
+    margin: 0;
+    color: var(--foreground);
+    background: var(--background);
+    font: 14px / 1.55 var(--as-font-family);
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.22s ease,
+      color 0.18s ease;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

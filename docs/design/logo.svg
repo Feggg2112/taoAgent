@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Agent Studio Logo">
+  <defs>
+    <linearGradient id="as-logo-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9378ff"/>
+      <stop offset="52%" stop-color="#6549e8"/>
+      <stop offset="100%" stop-color="#563ad7"/>
+    </linearGradient>
+    <linearGradient id="as-logo-rim" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="as-logo-glow" cx="40" cy="39" r="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Brand rounded square -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#as-logo-bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" fill="none" stroke="url(#as-logo-rim)" stroke-width="1.5"/>
+
+  <!-- Subtle glow behind AI spark -->
+  <circle cx="40" cy="39" r="14" fill="url(#as-logo-glow)"/>
+
+  <!-- Spreadsheet motif: header bar + two rows -->
+  <rect x="15" y="15" width="34" height="10" rx="3.5" fill="#ffffff" fill-opacity="0.96"/>
+  <rect x="15" y="29" width="13" height="8" rx="2.5" fill="#ffffff" fill-opacity="0.76"/>
+  <rect x="15" y="41" width="13" height="8" rx="2.5" fill="#ffffff" fill-opacity="0.56"/>
+
+  <!-- AI Agent 4-point spark -->
+  <path d="M40 29 C40 36.2 42.8 39 50 39 C42.8 39 40 41.8 40 49 C40 41.8 37.2 39 30 39 C37.2 39 40 36.2 40 29 Z" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,9 @@
+/* 应用全局样式入口：引入 Tailwind CSS 与共享设计系统令牌。 */
+@import 'tailwindcss';
+@import '@agent-studio/ui/styles/tokens.css';
+
+/* 细滚动条工具类，用于聊天记录与字段面板等内部滚动区域。 */
+.as-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--as-scrollbar) transparent;
+}
