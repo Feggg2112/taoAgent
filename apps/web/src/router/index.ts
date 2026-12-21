@@ -1,8 +1,8 @@
-/** 应用路由表：包含工作台、智能体管理、模型管理及兜底重定向。 */
+/** 应用路由表：统一采用多用户 AI 看板平台（工作台首页、看板编辑器与访客只读分享页）。 */
 import { createRouter, createWebHistory } from 'vue-router'
-import AgentsView from '@/views/AgentsView.vue'
-import ModelsView from '@/views/ModelsView.vue'
-import WorkspaceView from '@/views/WorkspaceView.vue'
+import DashboardEditorView from '@/views/DashboardEditorView.vue'
+import ShareView from '@/views/ShareView.vue'
+import StudioHomeView from '@/views/StudioHomeView.vue'
 
 /** Vue Router 实例，使用 History 模式并随路由元信息同步页面标题。 */
 export const router = createRouter({
@@ -10,21 +10,21 @@ export const router = createRouter({
   routes: [
     {
       path: '/',
-      name: 'workspace',
-      component: WorkspaceView,
-      meta: { title: '智能体工作台 · Agent Studio' },
+      name: 'studio',
+      component: StudioHomeView,
+      meta: { title: 'Agent Studio · AI 看板工作台' },
     },
     {
-      path: '/agents',
-      name: 'agents',
-      component: AgentsView,
-      meta: { title: '智能体管理 · Agent Studio' },
+      path: '/dashboards/:id',
+      name: 'dashboard-editor',
+      component: DashboardEditorView,
+      meta: { title: '看板编辑器 · Agent Studio' },
     },
     {
-      path: '/models',
-      name: 'models',
-      component: ModelsView,
-      meta: { title: '模型管理 · Agent Studio' },
+      path: '/share/:token',
+      name: 'public-share',
+      component: ShareView,
+      meta: { title: '只读看板分享 · Agent Studio' },
     },
     {
       path: '/:pathMatch(.*)*',

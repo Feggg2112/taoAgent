@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 726" width="1200" height="726">
+  <title>AI 对话工作栏（EditorChatRail）</title>
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15224d" flood-opacity="0.045"/>
+    </filter>
+    <filter id="dockShadow" x="-6%" y="-12%" width="112%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#6747e8" flood-opacity="0.11"/>
+    </filter>
+    <filter id="popShadow" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#10152e" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="headlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="prismTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="28%" stop-color="#6747e8"/>
+      <stop offset="28%" stop-color="#ec4899"/><stop offset="54%" stop-color="#ec4899"/>
+      <stop offset="54%" stop-color="#06b6d4"/><stop offset="80%" stop-color="#06b6d4"/>
+      <stop offset="80%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6d51e8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6d51e8" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="spark1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6747e8" stop-opacity="0.28"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01"/></linearGradient>
+    <pattern id="bgGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#e3e5f0" stroke-width="1" stroke-opacity="0.45"/>
+    </pattern>
+    <radialGradient id="orb1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6747e8" stop-opacity="0.22"/><stop offset="55%" stop-color="#ec4899" stop-opacity="0.08"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/><stop offset="55%" stop-color="#f59e0b" stop-opacity="0.07"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    
+  </defs>
+  <rect x="0" y="0" width="1200" height="726" fill="#f4f5fa"/>
+  <g id="spec-sheet-header">
+    <rect x="0" y="0" width="1200" height="74" fill="#ffffff"/>
+    <line x1="0" y1="74" x2="1200" y2="74" stroke="#e3e5f0" stroke-width="1"/>
+    <g transform="translate(28.0,22.0) scale(0.4688)">
+      <defs>
+        <clipPath id="c6fC_shdr"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6fD_shdr" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#6747e8"/><stop offset="1" stop-color="#ec4899"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6fC_shdr)">
+        <g transform="rotate(-45 32 32)">
+          <rect x="4" y="6" width="56" height="24.2" fill="url(#c6fD_shdr)"/>
+          <rect x="2" y="33.3" width="30.5" height="4.8" rx="1.6" fill="#ec4899"/>
+          <rect x="35.3" y="33.3" width="26" height="4.8" rx="1.6" fill="#06b6d4"/>
+          <rect x="2" y="40.9" width="23" height="3.7" rx="1.5" fill="#f59e0b"/>
+          <rect x="27.8" y="40.9" width="34" height="3.7" rx="1.5" fill="#6747e8"/>
+          <rect x="2" y="47.3" width="33.5" height="2.6" rx="1.2" fill="#06b6d4"/>
+          <rect x="38.2" y="47.3" width="22" height="2.6" rx="1.2" fill="#f59e0b"/>
+          <rect x="8" y="52.0" width="48" height="1.6" rx="0.8" fill="#ec4899"/>
+        </g>
+      </g>
+    </g>
+    <text x="68.0" y="36.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="18" font-weight="730" fill="#181b2e" text-anchor="start" >AI 对话工作栏（EditorChatRail）</text>
+    <text x="68.0" y="56.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >Gemini 会话管理 · 实时字段显隐 · 定位变更胶囊 · @ 引用与上下文锁定</text>
+    <g><rect x="1022.0" y="23.0" width="150.0" height="28.0" rx="8" fill="#f0edfd" stroke="#ddd6fb" stroke-width="1"/><text x="1097.0" y="41.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="650" fill="#6d51e8" text-anchor="middle" >EDITOR · CHAT</text></g>
+  </g>
+  <g><text x="28.0" y="102.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#687089" text-anchor="start" letter-spacing="0.6">01 · AI 对话工作栏完整结构（320px）</text></g><g id="chat-rail-main" filter="url(#cardShadow)">
+      <rect x="28" y="114" width="320" height="580" rx="14" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <line x1="28" y1="158" x2="348" y2="158" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="44.0" y="141.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="650" fill="#181b2e" text-anchor="start" >月度销售与地区贡献</text><g transform="translate(180.0,128.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+      <g transform="translate(286.0,128.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g><g transform="translate(318.0,128.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></g>
+      <rect x="29" y="159" width="318" height="40" fill="#f6f7fa"/>
+      <line x1="28" y1="199" x2="348" y2="199" stroke="#e3e5f0" stroke-width="1"/>
+      <rect x="42" y="166" width="136" height="26" rx="8" fill="#f0edfd" stroke="#ddd6fb" stroke-width="1"/>
+      <g transform="translate(50.0,172.0) scale(0.5417)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></g><text x="68.0" y="183.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#6d51e8" text-anchor="start" >零售订单.xlsx</text><g transform="translate(158.0,172.0) scale(0.5417)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+      <rect x="260" y="167" width="74" height="24" rx="7" fill="#f0edfd"/>
+      <g transform="translate(266.0,172.0) scale(0.5417)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></g><text x="284.0" y="183.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.8" font-weight="600" fill="#6d51e8" text-anchor="start" >字段 4/5</text>
+      <!-- User bubble -->
+      <path d="M 64 214 h 254 a 14 14 0 0 1 14 14 v 24 a 3 3 0 0 1 -3 3 h -265 a 14 14 0 0 1 -14 -14 v -13 a 14 14 0 0 1 14 -14 z" fill="#f0edfd"/>
+      <text x="66.0" y="240.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#181b2e" text-anchor="start" >把销售趋势换成柱状图并加粗金额列</text>
+      <!-- AI answer -->
+      <rect x="42" y="274" width="26" height="26" rx="8" fill="#f6f7fa" stroke="#e3e5f0" stroke-width="1"/>
+      <g transform="translate(45.0,277.0) scale(0.3125)">
+      <defs>
+        <clipPath id="c6fC_chb"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6fD_chb" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#6747e8"/><stop offset="1" stop-color="#ec4899"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6fC_chb)">
+        <g transform="rotate(-45 32 32)">
+          <rect x="4" y="6" width="56" height="24.2" fill="url(#c6fD_chb)"/>
+          <rect x="2" y="33.3" width="30.5" height="4.8" rx="1.6" fill="#ec4899"/>
+          <rect x="35.3" y="33.3" width="26" height="4.8" rx="1.6" fill="#06b6d4"/>
+          <rect x="2" y="40.9" width="23" height="3.7" rx="1.5" fill="#f59e0b"/>
+          <rect x="27.8" y="40.9" width="34" height="3.7" rx="1.5" fill="#6747e8"/>
+          <rect x="2" y="47.3" width="33.5" height="2.6" rx="1.2" fill="#06b6d4"/>
+          <rect x="38.2" y="47.3" width="22" height="2.6" rx="1.2" fill="#f59e0b"/>
+          <rect x="8" y="52.0" width="48" height="1.6" rx="0.8" fill="#ec4899"/>
+        </g>
+      </g>
+    </g>
+      <text x="76.0" y="292.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="680" fill="#181b2e" text-anchor="start" >销售分析助手</text>
+      <g transform="translate(286.0,280.0) scale(0.5417)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></g><text x="304.0" y="291.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="500" fill="#687089" text-anchor="start" >回退</text>
+      <text x="42.0" y="322.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#181b2e" text-anchor="start" >趋势图已切换为柱状图，已加粗订单明细</text>
+      <text x="42.0" y="342.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#181b2e" text-anchor="start" >金额列。点击下方变更胶囊可定位高亮：</text>
+      <rect x="42" y="356" width="150" height="26" rx="7" fill="#f0edfd" stroke="#6d51e8" stroke-width="1"/>
+      <text x="52.0" y="373.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.8" font-weight="600" fill="#6d51e8" text-anchor="start" >↻ 销售趋势：柱状图</text>
+      <rect x="42" y="388" width="160" height="26" rx="7" fill="#f6f7fa" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="52.0" y="405.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.8" font-weight="500" fill="#181b2e" text-anchor="start" >B 订单明细：金额列加粗</text>
+      <!-- Context target -->
+      <rect x="40" y="544" width="296" height="30" rx="9" fill="#f0edfd" stroke="#c5b9f6" stroke-width="1"/>
+      <text x="52.0" y="563.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#181b2e" text-anchor="start" >已选组件：销售趋势</text><g transform="translate(314.0,552.0) scale(0.5833)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+      <!-- Composer -->
+      <rect x="40" y="582" width="296" height="100" rx="14" fill="#ffffff" stroke="#c5b9f6" stroke-width="1.2"/>
+      <text x="52.0" y="606.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#687089" text-anchor="start" >针对「销售趋势」输入修改指令…</text>
+      <g transform="translate(52.0,650.0) scale(0.5833)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></g><text x="70.0" y="661.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#6d51e8" text-anchor="start" >@ 引用</text>
+      <g transform="translate(124.0,650.0) scale(0.5833)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g><text x="142.0" y="661.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="500" fill="#687089" text-anchor="start" >销售分析助手</text>
+      <rect x="296" y="642" width="30" height="30" rx="8" fill="#6d51e8"/><g transform="translate(303.0,649.0) scale(0.6667)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></g>
+    </g><g><text x="384.0" y="102.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#687089" text-anchor="start" letter-spacing="0.6">02 · 四大附属轻量浮层（会话 / 字段显隐 / @ 引用 / 智能体）</text></g><g id="popover-gemini-sessions" filter="url(#popShadow)">
+      <rect x="384" y="114" width="276" height="220" rx="13" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="398.0" y="138.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="650" fill="#687089" text-anchor="start" >本看板会话记录（悬停原地改名/删除）</text>
+      <rect x="392" y="150" width="260" height="36" rx="8" fill="#f0edfd"/>
+      <text x="404.0" y="172.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#6d51e8" text-anchor="start" >月度销售与地区贡献</text>
+      <g transform="translate(602.0,161.0) scale(0.5833)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></g><g transform="translate(626.0,161.0) scale(0.5833)" fill="none" stroke="#c84349" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></g>
+      <rect x="392" y="192" width="260" height="36" rx="8" fill="#ffffff"/>
+      <rect x="398" y="196" width="248" height="28" rx="6" fill="#ffffff" stroke="#6d51e8" stroke-width="1.4"/>
+      <text x="406.0" y="214.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#181b2e" text-anchor="start" >订单明细金额强调|</text>
+      <rect x="392" y="234" width="260" height="34" rx="8" fill="#f6f7fa"/>
+      <text x="404.0" y="255.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#181b2e" text-anchor="start" >大区占比与客户检索</text>
+      <text x="398.0" y="304.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" fill="#687089" text-anchor="start" >首次提问自动提炼 ≤13 字语义标题</text>
+    </g><g id="popover-field-visibility" filter="url(#popShadow)">
+      <rect x="688" y="114" width="230" height="236" rx="13" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="702.0" y="138.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="650" fill="#687089" text-anchor="start" >实时勾选看板展示字段</text><text x="904.0" y="138.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="600" fill="#6d51e8" text-anchor="end" >全选</text>
+      <rect x="696" y="156" width="214" height="32" rx="8" fill="#f0edfd"/><text x="710.0" y="176.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#6d51e8" text-anchor="start" >订单编号</text><text x="894.0" y="176.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#6d51e8" text-anchor="end" >✓</text><rect x="696" y="192" width="214" height="32" rx="8" fill="#f0edfd"/><text x="710.0" y="212.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#6d51e8" text-anchor="start" >客户名称</text><text x="894.0" y="212.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#6d51e8" text-anchor="end" >✓</text><rect x="696" y="228" width="214" height="32" rx="8" fill="#f0edfd"/><text x="710.0" y="248.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#6d51e8" text-anchor="start" >地区</text><text x="894.0" y="248.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#6d51e8" text-anchor="end" >✓</text><rect x="696" y="264" width="214" height="32" rx="8" fill="none"/><text x="710.0" y="284.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#181b2e" text-anchor="start" >月份</text><rect x="696" y="300" width="214" height="32" rx="8" fill="#f0edfd"/><text x="710.0" y="320.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#6d51e8" text-anchor="start" >销售金额</text><text x="894.0" y="320.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#6d51e8" text-anchor="end" >✓</text>
+    </g><g id="popover-at-reference" filter="url(#popShadow)">
+      <rect x="384" y="376" width="276" height="318" rx="13" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="398.0" y="400.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="650" fill="#687089" text-anchor="start" >引用画布组件（锁定修改目标）</text>
+      <rect x="392" y="410" width="260" height="32" rx="8" fill="#f0edfd"/>
+      <g transform="translate(402.0,418.0) scale(0.5833)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></g><text x="424.0" y="430.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="600" fill="#6d51e8" text-anchor="start" >销售趋势（当前锁定）</text>
+      <g transform="translate(402.0,452.0) scale(0.5833)" fill="none" stroke="#181b2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></g><text x="424.0" y="464.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="400" fill="#181b2e" text-anchor="start" >地区分布</text>
+      <g transform="translate(402.0,484.0) scale(0.5833)" fill="none" stroke="#181b2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></g><text x="424.0" y="496.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="400" fill="#181b2e" text-anchor="start" >订单明细</text>
+      <line x1="396" y1="514" x2="648" y2="514" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="398.0" y="534.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="650" fill="#687089" text-anchor="start" >引用数据字段到指令</text>
+      <text x="404.0" y="560.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="400" fill="#181b2e" text-anchor="start" >T  客户名称</text><text x="404.0" y="590.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="400" fill="#181b2e" text-anchor="start" >T  地区</text>
+      <text x="404.0" y="620.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="400" fill="#181b2e" text-anchor="start" >#  月份</text><text x="404.0" y="650.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="400" fill="#181b2e" text-anchor="start" >#  销售金额</text>
+    </g><g id="popover-bot-picker" filter="url(#popShadow)">
+      <rect x="688" y="376" width="230" height="206" rx="13" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="702.0" y="400.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="650" fill="#687089" text-anchor="start" >切换智能体</text>
+      <rect x="696" y="412" width="214" height="34" rx="8" fill="#f0edfd"/>
+      <g transform="translate(706.0,421.0) scale(0.5833)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g><text x="726.0" y="433.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="600" fill="#6d51e8" text-anchor="start" >销售分析助手</text><text x="900.0" y="433.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11" font-weight="400" fill="#687089" text-anchor="end" >内置</text>
+      <g transform="translate(706.0,457.0) scale(0.5833)" fill="none" stroke="#181b2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g><text x="726.0" y="469.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="400" fill="#181b2e" text-anchor="start" >看板设计助手</text><text x="900.0" y="469.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11" font-weight="400" fill="#687089" text-anchor="end" >内置</text>
+      <g transform="translate(706.0,493.0) scale(0.5833)" fill="none" stroke="#181b2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g><text x="726.0" y="505.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="400" fill="#181b2e" text-anchor="start" >离线规则助手</text><text x="900.0" y="505.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11" font-weight="400" fill="#687089" text-anchor="end" >内置</text>
+      <g transform="translate(706.0,529.0) scale(0.5833)" fill="none" stroke="#181b2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g><text x="726.0" y="541.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="400" fill="#181b2e" text-anchor="start" >季度复盘助手</text><text x="900.0" y="541.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#6d51e8" text-anchor="end" >个人</text>
+    </g>
+</svg>

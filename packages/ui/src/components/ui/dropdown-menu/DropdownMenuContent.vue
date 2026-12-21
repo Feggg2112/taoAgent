@@ -30,7 +30,7 @@ const forwarded = useForwardPropsEmits(() => omitKeys(props, ['class']), emits)
       v-bind="forwarded"
       :class="
         cn(
-          'z-50 min-w-44 overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[var(--as-shadow-popover)] origin-(--reka-dropdown-menu-content-transform-origin)',
+          'z-80 min-w-[210px] overflow-hidden rounded-[13px] border border-border bg-popover p-1.5 text-popover-foreground shadow-[var(--as-shadow-popover)] origin-(--reka-dropdown-menu-content-transform-origin) animate-[popDown_0.17s_var(--as-ease-out)]',
           props.class,
         )
       "

@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,6 +11,7 @@ from ..db import get_db
 from ..models import User
 from ..security import (
     SESSION_COOKIE_NAME,
+    decode_token,
     get_current_user,
     hash_password,
     issue_token,
@@ -103,6 +104,32 @@ def logout(response: Response):
     """清除会话 Cookie。"""
     response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
     return {"ok": True}
+
+
+@router.get("/session")
+def get_session_status(
+    request: Request,
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    """无异常登录态探测（始终返回 HTTP 200），避免未登录首次进入页面在控制台产生 401 红字。"""
+    token = ""
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    if not token:
+        token = request.cookies.get(SESSION_COOKIE_NAME, "").strip()
+    if not token:
+        return {"authenticated": False, "user": None, "reason": None}
+    try:
+        payload = decode_token(token)
+    except HTTPException:
+        return {"authenticated": False, "user": None, "reason": "expired"}
+    user = db.get(User, str(payload.get("sub", "")))
+    if not user:
+        return {"authenticated": False, "user": None, "reason": "invalid"}
+    if not user.is_active:
+        return {"authenticated": False, "user": None, "reason": "disabled"}
+    return {"authenticated": True, "user": _serialize_user(user), "reason": None}
 
 
 @router.get("/me")

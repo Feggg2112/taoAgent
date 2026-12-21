@@ -11,10 +11,12 @@ import {
 } from '@agent-studio/ui'
 import { Check, Monitor, Moon, RotateCcw, Sun } from '@lucide/vue'
 import { computed } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 import {
   ACCENT_OPTIONS,
   APPEARANCE_OPTIONS,
   useThemeStore,
+  type ThemeAccent,
   type ThemeAppearance,
 } from '@/stores/theme'
 
@@ -34,6 +36,17 @@ const emit = defineEmits<{
 }>()
 
 const theme = useThemeStore()
+const auth = useAuthStore()
+
+function selectAppearance(next: ThemeAppearance) {
+  theme.setAppearance(next)
+  void auth.syncThemePreference(theme.accent, next)
+}
+
+function selectAccent(next: ThemeAccent) {
+  theme.setAccent(next)
+  void auth.syncThemePreference(next, theme.appearance)
+}
 
 const appearanceIcons: Record<ThemeAppearance, typeof Sun> = {
   light: Sun,
@@ -51,14 +64,14 @@ const CurrentModeIcon = computed(() => appearanceIcons[theme.appearance])
         variant="outline"
         size="sm"
         aria-label="切换全局主题"
-        class="h-8 gap-2 px-2.5 max-[820px]:size-8 max-[820px]:px-0"
+        class="h-8 gap-2 rounded-lg px-2.5 max-[820px]:size-8 max-[820px]:px-0"
       >
         <span class="inline-flex items-center shrink-0 max-[820px]:hidden" aria-hidden="true">
           <i
             v-for="(color, idx) in theme.currentAccentOption.chord"
             :key="idx"
-            class="size-2.5 rounded-full border border-card transition-colors"
-            :class="idx > 0 && '-ml-1'"
+            class="size-[9px] rounded-full border-[1.2px] border-card transition-colors duration-200"
+            :class="idx > 0 && '-ml-[2.5px]'"
             :style="{ backgroundColor: color }"
           />
         </span>
@@ -69,52 +82,56 @@ const CurrentModeIcon = computed(() => appearanceIcons[theme.appearance])
       </Button>
     </DropdownMenuTrigger>
 
-    <DropdownMenuContent align="end" class="w-[280px] p-3">
-      <DropdownMenuLabel class="px-1 pt-0 pb-2 text-[11.5px] font-semibold text-muted-foreground">
-        外观模式（深浅跟随）
+    <DropdownMenuContent align="end" class="w-[284px] rounded-[13px] p-3.5">
+      <DropdownMenuLabel
+        class="px-0.5 pt-0 pb-2 text-[11px] font-semibold tracking-[0.03em] text-muted-foreground"
+      >
+        外观模式
       </DropdownMenuLabel>
-      <div class="grid grid-cols-3 gap-1 rounded-lg border border-border bg-secondary p-1">
+      <div class="grid grid-cols-3 gap-[2px] rounded-[9px] bg-secondary p-[3px]">
         <button
           v-for="item in APPEARANCE_OPTIONS"
           :key="item.id"
           type="button"
-          class="inline-flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-[12px] font-medium transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          class="inline-flex items-center justify-center gap-1 rounded-[7px] px-1.5 py-[5px] text-xs font-medium transition-all cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-primary"
           :class="
             theme.appearance === item.id
-              ? 'bg-card text-primary shadow-xs font-semibold'
+              ? 'bg-card text-primary shadow-[0_1px_3px_rgba(18,22,56,0.12)] font-semibold'
               : 'text-muted-foreground hover:text-foreground'
           "
           :aria-pressed="theme.appearance === item.id"
-          @click="theme.setAppearance(item.id)"
+          @click="selectAppearance(item.id)"
         >
           <component :is="appearanceIcons[item.id]" :size="13" />
           <span>{{ item.name }}</span>
         </button>
       </div>
 
-      <DropdownMenuLabel class="px-1 pt-3 pb-2 text-[11.5px] font-semibold text-muted-foreground">
-        四色交响色系（品牌与全站同步）
+      <DropdownMenuLabel
+        class="px-0.5 pt-3 pb-2 text-[11px] font-semibold tracking-[0.03em] text-muted-foreground"
+      >
+        四色交响色系
       </DropdownMenuLabel>
       <div class="grid grid-cols-2 gap-1.5">
         <button
           v-for="item in ACCENT_OPTIONS"
           :key="item.id"
           type="button"
-          class="flex items-center gap-2 rounded-lg border px-2.5 py-2 text-[12.5px] transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          class="flex items-center gap-[7px] rounded-[9px] border px-[9px] py-[7px] text-[12.5px] transition-all cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-primary"
           :class="
             theme.accent === item.id
-              ? 'border-primary bg-accent text-accent-foreground font-semibold'
-              : 'border-border bg-card text-foreground hover:bg-accent/60'
+              ? 'border-primary bg-accent text-primary font-semibold'
+              : 'border-border bg-card text-foreground hover:border-primary/45 hover:bg-accent/60'
           "
           :aria-pressed="theme.accent === item.id"
-          @click="theme.setAccent(item.id)"
+          @click="selectAccent(item.id)"
         >
           <span class="inline-flex items-center shrink-0" aria-hidden="true">
             <i
               v-for="(color, idx) in item.chord"
               :key="idx"
-              class="size-2.5 rounded-full border border-card"
-              :class="idx > 0 && '-ml-1'"
+              class="size-[9px] rounded-full border-[1.2px] border-card"
+              :class="idx > 0 && '-ml-[2.5px]'"
               :style="{ backgroundColor: color }"
             />
           </span>

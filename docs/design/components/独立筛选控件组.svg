@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 418" width="1200" height="418">
+  <title>独立筛选控件组（Select / Search / Segment）</title>
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15224d" flood-opacity="0.045"/>
+    </filter>
+    <filter id="dockShadow" x="-6%" y="-12%" width="112%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#6747e8" flood-opacity="0.11"/>
+    </filter>
+    <filter id="popShadow" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#10152e" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="headlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="prismTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="28%" stop-color="#6747e8"/>
+      <stop offset="28%" stop-color="#ec4899"/><stop offset="54%" stop-color="#ec4899"/>
+      <stop offset="54%" stop-color="#06b6d4"/><stop offset="80%" stop-color="#06b6d4"/>
+      <stop offset="80%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6d51e8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6d51e8" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="spark1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6747e8" stop-opacity="0.28"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01"/></linearGradient>
+    <pattern id="bgGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#e3e5f0" stroke-width="1" stroke-opacity="0.45"/>
+    </pattern>
+    <radialGradient id="orb1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6747e8" stop-opacity="0.22"/><stop offset="55%" stop-color="#ec4899" stop-opacity="0.08"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/><stop offset="55%" stop-color="#f59e0b" stop-opacity="0.07"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    
+  </defs>
+  <rect x="0" y="0" width="1200" height="418" fill="#f4f5fa"/>
+  <g id="spec-sheet-header">
+    <rect x="0" y="0" width="1200" height="74" fill="#ffffff"/>
+    <line x1="0" y1="74" x2="1200" y2="74" stroke="#e3e5f0" stroke-width="1"/>
+    <g transform="translate(28.0,22.0) scale(0.4688)">
+      <defs>
+        <clipPath id="c6fC_shdr"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6fD_shdr" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#6747e8"/><stop offset="1" stop-color="#ec4899"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6fC_shdr)">
+        <g transform="rotate(-45 32 32)">
+          <rect x="4" y="6" width="56" height="24.2" fill="url(#c6fD_shdr)"/>
+          <rect x="2" y="33.3" width="30.5" height="4.8" rx="1.6" fill="#ec4899"/>
+          <rect x="35.3" y="33.3" width="26" height="4.8" rx="1.6" fill="#06b6d4"/>
+          <rect x="2" y="40.9" width="23" height="3.7" rx="1.5" fill="#f59e0b"/>
+          <rect x="27.8" y="40.9" width="34" height="3.7" rx="1.5" fill="#6747e8"/>
+          <rect x="2" y="47.3" width="33.5" height="2.6" rx="1.2" fill="#06b6d4"/>
+          <rect x="38.2" y="47.3" width="22" height="2.6" rx="1.2" fill="#f59e0b"/>
+          <rect x="8" y="52.0" width="48" height="1.6" rx="0.8" fill="#ec4899"/>
+        </g>
+      </g>
+    </g>
+    <text x="68.0" y="36.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="18" font-weight="730" fill="#181b2e" text-anchor="start" >独立筛选控件组（Select / Search / Segment）</text>
+    <text x="68.0" y="56.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >12 列画布自由排布筛选控件 · 与组合筛选栏实时共享状态</text>
+    <g><rect x="1022.0" y="23.0" width="150.0" height="28.0" rx="8" fill="#f0edfd" stroke="#ddd6fb" stroke-width="1"/><text x="1097.0" y="41.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="650" fill="#6d51e8" text-anchor="middle" >CANVAS · FILTER</text></g>
+  </g>
+  <g><text x="28.0" y="112.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#687089" text-anchor="start" letter-spacing="0.6">三类可独立拖放的画布筛选组件（下拉筛选 / 搜索框 / 分段切换）</text></g><g filter="url(#cardShadow)">
+      <rect x="28" y="126" width="368" height="106" rx="14" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <g transform="translate(40.0,142.0) scale(0.5833)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></g><g transform="translate(60.0,142.0) scale(0.5833)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></g><text x="80.0" y="154.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="550" fill="#687089" text-anchor="start" >下拉筛选</text><g transform="translate(368.0,142.0) scale(0.5833)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></g>
+      <rect x="44" y="172" width="336" height="38" rx="8" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="56.0" y="196.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#181b2e" text-anchor="start" >全部地区</text><g transform="translate(354.0,184.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+    </g><g filter="url(#cardShadow)">
+      <rect x="416" y="126" width="368" height="106" rx="14" fill="#ffffff" stroke="#6d51e8" stroke-width="1.6"/>
+      <g transform="translate(428.0,142.0) scale(0.5833)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></g><g transform="translate(448.0,142.0) scale(0.5833)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g><text x="468.0" y="154.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#6d51e8" text-anchor="start" >客户搜索框（选中态）</text><g transform="translate(756.0,142.0) scale(0.5833)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></g>
+      <rect x="432" y="172" width="336" height="38" rx="8" fill="#ffffff" stroke="#6d51e8" stroke-width="1.4"/>
+      <text x="444.0" y="196.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.2" font-weight="400" fill="#687089" text-anchor="start" >输入客户名称或订单号实时过滤…</text>
+    </g><g filter="url(#cardShadow)">
+      <rect x="28" y="274" width="756" height="108" rx="14" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <g transform="translate(40.0,290.0) scale(0.5833)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></g><g transform="translate(60.0,290.0) scale(0.5833)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></g><text x="80.0" y="302.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="550" fill="#687089" text-anchor="start" >分段切换（默认 8/12 列 · 绑定地区或季度期间）</text><g transform="translate(756.0,290.0) scale(0.5833)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></g>
+      <rect x="44" y="320" width="724" height="40" rx="9" fill="#f6f7fa"/>
+      <text x="119.6" y="344.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="500" fill="#687089" text-anchor="middle" >全部地区</text><rect x="194.2" y="324" width="137.2" height="32" rx="7" fill="#ffffff" filter="url(#cardShadow)"/><text x="262.8" y="344.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="650" fill="#6d51e8" text-anchor="middle" >华东</text><text x="406.0" y="344.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="500" fill="#687089" text-anchor="middle" >华南</text><text x="549.2" y="344.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="500" fill="#687089" text-anchor="middle" >华北</text><text x="692.4" y="344.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.8" font-weight="500" fill="#687089" text-anchor="middle" >西部</text>
+    </g><g filter="url(#cardShadow)">
+      <rect x="804" y="126" width="368" height="256" rx="14" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="824.0" y="158.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#181b2e" text-anchor="start" >共享状态与联动说明</text>
+      <rect x="824" y="174" width="328" height="72" rx="10" fill="#f0edfd"/>
+      <text x="838.0" y="198.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" fill="#181b2e" text-anchor="start" >任意独立筛选组件与组合筛选栏共享同</text>
+      <text x="838.0" y="218.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" fill="#181b2e" text-anchor="start" >一维度状态（region / period / keyword）</text>
+      <text x="838.0" y="236.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >一处变更立即刷新全页指标、图表与明细。</text>
+      <text x="824.0" y="278.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#687089" text-anchor="start" >• 下拉筛选：4/12 列 · 切换地区/季度</text>
+      <text x="824.0" y="304.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#687089" text-anchor="start" >• 搜索框：4/12 列 · 支持 IME 合成保护</text>
+      <text x="824.0" y="330.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#687089" text-anchor="start" >• 分段切换：8/12 列 · 单步高频切维</text>
+      <text x="824.0" y="356.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#687089" text-anchor="start" >• 点击内部控件阻止冒泡，不误选卡片</text>
+    </g>
+</svg>

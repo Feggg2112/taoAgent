@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 574" width="1200" height="574">
+  <title>画布标题组件（CanvasTitleTile）</title>
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15224d" flood-opacity="0.045"/>
+    </filter>
+    <filter id="dockShadow" x="-6%" y="-12%" width="112%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#6747e8" flood-opacity="0.11"/>
+    </filter>
+    <filter id="popShadow" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#10152e" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="headlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="prismTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="28%" stop-color="#6747e8"/>
+      <stop offset="28%" stop-color="#ec4899"/><stop offset="54%" stop-color="#ec4899"/>
+      <stop offset="54%" stop-color="#06b6d4"/><stop offset="80%" stop-color="#06b6d4"/>
+      <stop offset="80%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6d51e8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6d51e8" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="spark1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6747e8" stop-opacity="0.28"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01"/></linearGradient>
+    <pattern id="bgGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#e3e5f0" stroke-width="1" stroke-opacity="0.45"/>
+    </pattern>
+    <radialGradient id="orb1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6747e8" stop-opacity="0.22"/><stop offset="55%" stop-color="#ec4899" stop-opacity="0.08"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/><stop offset="55%" stop-color="#f59e0b" stop-opacity="0.07"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    
+  </defs>
+  <rect x="0" y="0" width="1200" height="574" fill="#f4f5fa"/>
+  <g id="spec-sheet-header">
+    <rect x="0" y="0" width="1200" height="74" fill="#ffffff"/>
+    <line x1="0" y1="74" x2="1200" y2="74" stroke="#e3e5f0" stroke-width="1"/>
+    <g transform="translate(28.0,22.0) scale(0.4688)">
+      <defs>
+        <clipPath id="c6fC_shdr"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6fD_shdr" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#6747e8"/><stop offset="1" stop-color="#ec4899"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6fC_shdr)">
+        <g transform="rotate(-45 32 32)">
+          <rect x="4" y="6" width="56" height="24.2" fill="url(#c6fD_shdr)"/>
+          <rect x="2" y="33.3" width="30.5" height="4.8" rx="1.6" fill="#ec4899"/>
+          <rect x="35.3" y="33.3" width="26" height="4.8" rx="1.6" fill="#06b6d4"/>
+          <rect x="2" y="40.9" width="23" height="3.7" rx="1.5" fill="#f59e0b"/>
+          <rect x="27.8" y="40.9" width="34" height="3.7" rx="1.5" fill="#6747e8"/>
+          <rect x="2" y="47.3" width="33.5" height="2.6" rx="1.2" fill="#06b6d4"/>
+          <rect x="38.2" y="47.3" width="22" height="2.6" rx="1.2" fill="#f59e0b"/>
+          <rect x="8" y="52.0" width="48" height="1.6" rx="0.8" fill="#ec4899"/>
+        </g>
+      </g>
+    </g>
+    <text x="68.0" y="36.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="18" font-weight="730" fill="#181b2e" text-anchor="start" >画布标题组件（CanvasTitleTile）</text>
+    <text x="68.0" y="56.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >12 列平权基础展示组件 · H1 主标题 / H2 分区标题 / 对齐与预览纯净态</text>
+    <g><rect x="1022.0" y="23.0" width="150.0" height="28.0" rx="8" fill="#f0edfd" stroke="#ddd6fb" stroke-width="1"/><text x="1097.0" y="41.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="650" fill="#6d51e8" text-anchor="middle" >CANVAS · BASIC</text></g>
+  </g>
+  <g>
+      <g><text x="28.0" y="112.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#687089" text-anchor="start" letter-spacing="0.6">01 · 看板主标题 H1 · 编辑默认态（透明底 + 轻虚线边界，12/12 列）</text></g>
+      <rect x="28" y="124" width="1144" height="72" rx="14" fill="none" stroke="#e3e5f0" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <g transform="translate(40.0,146.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></g>
+      <text x="66.0" y="156.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="25" font-weight="720" fill="#181b2e" text-anchor="start" >销售经营总览</text>
+      <text x="66.0" y="180.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >2026 年度销售数据实时分析 · 单位：人民币（元）</text>
+      <g transform="translate(1140.0,146.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></g>
+    </g><g>
+      <g><text x="28.0" y="228.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#687089" text-anchor="start" letter-spacing="0.6">02 · 看板主标题 H1 · 选中居中态（白底 + --a 实框 + 外环光晕）</text></g>
+      <rect x="26" y="238" width="1148" height="76" rx="16" fill="none" stroke="#6d51e8" stroke-opacity="0.26" stroke-width="3"/>
+      <rect x="28" y="240" width="1144" height="72" rx="14" fill="#ffffff" stroke="#6d51e8" stroke-width="1.6"/>
+      <g transform="translate(40.0,262.0) scale(0.6667)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></g>
+      <text x="600.0" y="272.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="25" font-weight="720" fill="#181b2e" text-anchor="middle" >2026 年度经营总览看板</text>
+      <text x="600.0" y="296.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="middle" >全国四大直营大区核心成交指标追踪</text>
+      <g transform="translate(1140.0,262.0) scale(0.6667)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></g>
+    </g><g>
+      <g><text x="28.0" y="346.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#687089" text-anchor="start" letter-spacing="0.6">03 · 分区标题 H2（左侧 4×17px 强调竖条，支持缩窄至 8/12 列与其他组件并排）</text></g>
+      <rect x="28" y="358" width="760" height="64" rx="14" fill="#ffffff" stroke="#c5b9f6" stroke-width="1.2"/>
+      <g transform="translate(40.0,382.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></g>
+      <rect x="64" y="373" width="4" height="17" rx="2" fill="#6d51e8"/>
+      <text x="76.0" y="387.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="17" font-weight="680" fill="#181b2e" text-anchor="start" >重点区域结构拆解</text>
+      <text x="64.0" y="408.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >按维度拆解核心指标构成与环比变化</text>
+      <g transform="translate(756.0,382.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></g>
+      <rect x="802" y="358" width="370" height="64" rx="14" fill="#f6f7fa" stroke="#e3e5f0" stroke-dasharray="4 3"/>
+      <text x="987.0" y="394.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" fill="#687089" text-anchor="middle" >可并排放置 4/12 列操作按钮或独立筛选器</text>
+    </g><g>
+      <g><text x="28.0" y="456.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#687089" text-anchor="start" letter-spacing="0.6">04 · 预览与访客只读态（完全透明无框、无手柄、自然融入画布背景）</text></g>
+      <rect x="28" y="468" width="1144" height="74" rx="14" fill="#f4f5fa"/>
+      <text x="44.0" y="502.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="25" font-weight="720" fill="#181b2e" text-anchor="start" >销售经营总览</text>
+      <text x="44.0" y="526.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >2026 年度销售数据实时分析 · 单位：人民币（元）</text>
+    </g>
+</svg>

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 568" width="1200" height="568">
+  <title>轻量浮层、阻断模态框与轻提示</title>
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15224d" flood-opacity="0.045"/>
+    </filter>
+    <filter id="dockShadow" x="-6%" y="-12%" width="112%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#6747e8" flood-opacity="0.11"/>
+    </filter>
+    <filter id="popShadow" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#10152e" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="headlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="prismTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="28%" stop-color="#6747e8"/>
+      <stop offset="28%" stop-color="#ec4899"/><stop offset="54%" stop-color="#ec4899"/>
+      <stop offset="54%" stop-color="#06b6d4"/><stop offset="80%" stop-color="#06b6d4"/>
+      <stop offset="80%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6d51e8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6d51e8" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="spark1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6747e8" stop-opacity="0.28"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01"/></linearGradient>
+    <pattern id="bgGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#e3e5f0" stroke-width="1" stroke-opacity="0.45"/>
+    </pattern>
+    <radialGradient id="orb1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6747e8" stop-opacity="0.22"/><stop offset="55%" stop-color="#ec4899" stop-opacity="0.08"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/><stop offset="55%" stop-color="#f59e0b" stop-opacity="0.07"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    
+  </defs>
+  <rect x="0" y="0" width="1200" height="568" fill="#f4f5fa"/>
+  <g id="spec-sheet-header">
+    <rect x="0" y="0" width="1200" height="74" fill="#ffffff"/>
+    <line x1="0" y1="74" x2="1200" y2="74" stroke="#e3e5f0" stroke-width="1"/>
+    <g transform="translate(28.0,22.0) scale(0.4688)">
+      <defs>
+        <clipPath id="c6fC_shdr"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6fD_shdr" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#6747e8"/><stop offset="1" stop-color="#ec4899"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6fC_shdr)">
+        <g transform="rotate(-45 32 32)">
+          <rect x="4" y="6" width="56" height="24.2" fill="url(#c6fD_shdr)"/>
+          <rect x="2" y="33.3" width="30.5" height="4.8" rx="1.6" fill="#ec4899"/>
+          <rect x="35.3" y="33.3" width="26" height="4.8" rx="1.6" fill="#06b6d4"/>
+          <rect x="2" y="40.9" width="23" height="3.7" rx="1.5" fill="#f59e0b"/>
+          <rect x="27.8" y="40.9" width="34" height="3.7" rx="1.5" fill="#6747e8"/>
+          <rect x="2" y="47.3" width="33.5" height="2.6" rx="1.2" fill="#06b6d4"/>
+          <rect x="38.2" y="47.3" width="22" height="2.6" rx="1.2" fill="#f59e0b"/>
+          <rect x="8" y="52.0" width="48" height="1.6" rx="0.8" fill="#ec4899"/>
+        </g>
+      </g>
+    </g>
+    <text x="68.0" y="36.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="18" font-weight="730" fill="#181b2e" text-anchor="start" >轻量浮层、阻断模态框与轻提示</text>
+    <text x="68.0" y="56.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >PopLayer（.pop-fixed + .pop-scroll）· Blocking Dialog · Toast</text>
+    <g><rect x="1022.0" y="23.0" width="150.0" height="28.0" rx="8" fill="#f0edfd" stroke="#ddd6fb" stroke-width="1"/><text x="1097.0" y="41.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="650" fill="#6d51e8" text-anchor="middle" >PRIMITIVE · OVERLAY</text></g>
+  </g>
+  <g><text x="28.0" y="112.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#687089" text-anchor="start" letter-spacing="0.6">01 · 轻量浮层（顶部固定 + 局部滚动）</text></g><g filter="url(#popShadow)">
+      <rect x="28" y="126" width="286" height="330" rx="13" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <rect x="36" y="134" width="270" height="64" rx="9" fill="#f0edfd" fill-opacity="0.45" stroke="#ddd6fb" stroke-dasharray="3 3"/>
+      <rect x="44" y="142" width="254" height="34" rx="8" fill="#f0edfd" stroke="#6d51e8" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <g transform="translate(104.0,151.0) scale(0.5833)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></g><text x="124.0" y="163.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="650" fill="#6d51e8" text-anchor="start" >上传 Excel / CSV</text>
+      <text x="46.0" y="192.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="10.8" font-weight="600" fill="#6d51e8" text-anchor="start" >.pop-fixed（顶部主操作常驻固定）</text>
+      <rect x="36" y="206" width="270" height="236" rx="9" fill="#f6f7fa" fill-opacity="0.5"/>
+      <text x="46.0" y="224.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="10.8" font-weight="600" fill="#687089" text-anchor="start" >.pop-scroll（max-height: 204px 独立滚动）</text>
+      <rect x="44" y="236" width="246" height="32" rx="8" fill="#f0edfd"/>
+      <text x="56.0" y="256.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#6d51e8" text-anchor="start" >零售订单.xlsx（已挂载）</text>
+      <text x="56.0" y="294.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#181b2e" text-anchor="start" >门店销售.csv</text><text x="56.0" y="326.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#181b2e" text-anchor="start" >直营渠道.xlsx</text>
+      <text x="56.0" y="358.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#181b2e" text-anchor="start" >内置示例数据</text><text x="56.0" y="390.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#181b2e" text-anchor="start" >门店月度销售（开放库）</text>
+      <!-- Fake thin scrollbar -->
+      <rect x="298" y="236" width="4" height="86" rx="2" fill="#e3e5f0"/>
+    </g><g><text x="342.0" y="112.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#687089" text-anchor="start" letter-spacing="0.6">02 · 阻断确认模态框（仅限离开拦截 / 删除引用阻断 / 加密分享 / 窄屏属性）</text></g><g>
+      <rect x="342" y="126" width="414" height="248" rx="16" fill="#10162c" fill-opacity="0.16"/>
+      <g filter="url(#popShadow)">
+        <rect x="358" y="142" width="382" height="216" rx="16" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+        <line x1="358" y1="190" x2="740" y2="190" stroke="#e3e5f0" stroke-width="1"/>
+        <text x="376.0" y="171.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#181b2e" text-anchor="start" >离开前保存草稿？</text><g transform="translate(710.0,158.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+        <rect x="376" y="206" width="346" height="58" rx="9" fill="#f0edfd"/>
+        <text x="388.0" y="230.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#181b2e" text-anchor="start" >当前看板有未保存修改，离开后未保存内容将丢失。</text>
+        <text x="388.0" y="250.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.8" font-weight="400" fill="#687089" text-anchor="start" >（仅 4 类阻断场景使用模态框，Esc 仅取消不弃改）</text>
+        <rect x="444" y="298" width="84" height="34" rx="8" fill="#ffffff" stroke="#e3e5f0"/><text x="486.0" y="319.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" fill="#181b2e" text-anchor="middle" >继续编辑</text>
+        <rect x="536" y="298" width="84" height="34" rx="8" fill="#ffffff" stroke="#e3e5f0"/><text x="578.0" y="319.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="550" fill="#c84349" text-anchor="middle" >放弃修改</text>
+        <rect x="628" y="298" width="94" height="34" rx="8" fill="#6d51e8"/><text x="675.0" y="319.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" >保存并继续</text>
+      </g>
+    </g><g>
+      <rect x="780" y="126" width="392" height="248" rx="16" fill="#10162c" fill-opacity="0.16"/>
+      <g filter="url(#popShadow)">
+        <rect x="796" y="142" width="360" height="216" rx="16" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+        <line x1="796" y1="190" x2="1156" y2="190" stroke="#e3e5f0" stroke-width="1"/>
+        <text x="814.0" y="171.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#181b2e" text-anchor="start" >受密码保护的分享快照</text><g transform="translate(1126.0,158.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+        <text x="814.0" y="214.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="400" fill="#687089" text-anchor="start" >请输入访问密码</text>
+        <rect x="814" y="224" width="324" height="36" rx="8" fill="#ffffff" stroke="#6d51e8" stroke-width="1.4"/>
+        <text x="826.0" y="247.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#181b2e" text-anchor="start" >••••••••</text>
+        <rect x="962" y="298" width="68" height="34" rx="8" fill="#ffffff" stroke="#e3e5f0"/><text x="996.0" y="319.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" fill="#181b2e" text-anchor="middle" >取消</text>
+        <rect x="1038" y="298" width="100" height="34" rx="8" fill="#6d51e8"/><text x="1088.0" y="319.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" >验证并查看</text>
+      </g>
+    </g><g filter="url(#cardShadow)">
+      <rect x="342" y="406" width="830" height="128" rx="14" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="362.0" y="434.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="650" fill="#687089" text-anchor="start" >03 · 底部轻提示（#toast · 2500ms 自动消退 · 自动穿透模态框顶层）</text>
+      <g filter="url(#popShadow)">
+        <rect x="448" y="458" width="356" height="40" rx="10" fill="#202338"/>
+        <text x="626.0" y="483.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="500" fill="#ffffff" text-anchor="middle" >已发布 V1（已锁定当前色系与深浅外观）</text>
+      </g>
+      <g filter="url(#popShadow)">
+        <rect x="830" y="458" width="236" height="40" rx="10" fill="#202338"/>
+        <text x="948.0" y="483.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="500" fill="#ffffff" text-anchor="middle" >已回退该步指令前的画布状态</text>
+      </g>
+    </g>
+</svg>

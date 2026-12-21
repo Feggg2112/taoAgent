@@ -1,5 +1,7 @@
 """系统管理路由（仅管理员可访问）：账号启停、外部数据源、开放数据集、系统模型与内置智能体。"""
 
+from time import monotonic
+from types import SimpleNamespace
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -7,10 +9,11 @@ from pydantic import BaseModel, Field, HttpUrl
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .. import model_client
 from ..db import get_db
 from ..external_db import list_columns, list_tables, test_source_connection
 from ..models import AIModel, Dataset, DataSource, PlatformAgent, User
-from ..security import encrypt_secret, require_admin
+from ..security import decrypt_secret, encrypt_secret, require_admin
 from .datasets import serialize_dataset
 from .platform_agents import AgentUpsertRequest, resolve_model_ref, serialize_agent
 
@@ -419,6 +422,32 @@ def admin_delete_model(
     db.delete(row)
     db.commit()
     return {"deleted": True}
+
+
+@router.post("/models/{model_id}/test")
+async def admin_test_model(
+    model_id: str,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """测试已保存系统模型的连通性与 JSON 输出能力，返回往返耗时（毫秒）。"""
+    row = db.get(AIModel, model_id)
+    if not row:
+        raise HTTPException(404, "找不到系统模型")
+    runtime_model = SimpleNamespace(
+        baseUrl=row.base_url,
+        model=row.model_name,
+        apiKey=decrypt_secret(row.api_key_encrypted) if row.api_key_encrypted else "",
+        keyEnv=row.key_env or "",
+        timeout=row.timeout_seconds,
+    )
+    start = monotonic()
+    result = await model_client.complete(
+        runtime_model, [{"role": "user", "content": 'Return only JSON {"ok":true}'}]
+    )
+    if result.get("ok") is not True:
+        raise HTTPException(502, "返回的 JSON 不符合测试约定")
+    return {"ms": round((monotonic() - start) * 1000)}
 
 
 # ---------- 内置智能体管理 ----------

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900">
+  <title>Agent Studio - 登录与注册页</title>
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15224d" flood-opacity="0.045"/>
+    </filter>
+    <filter id="dockShadow" x="-6%" y="-12%" width="112%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#6747e8" flood-opacity="0.11"/>
+    </filter>
+    <filter id="popShadow" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#10152e" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="headlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="prismTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="28%" stop-color="#6747e8"/>
+      <stop offset="28%" stop-color="#ec4899"/><stop offset="54%" stop-color="#ec4899"/>
+      <stop offset="54%" stop-color="#06b6d4"/><stop offset="80%" stop-color="#06b6d4"/>
+      <stop offset="80%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6d51e8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6d51e8" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="spark1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6747e8" stop-opacity="0.28"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01"/></linearGradient>
+    <pattern id="bgGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#e3e5f0" stroke-width="1" stroke-opacity="0.45"/>
+    </pattern>
+    <radialGradient id="orb1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6747e8" stop-opacity="0.22"/><stop offset="55%" stop-color="#ec4899" stop-opacity="0.08"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/><stop offset="55%" stop-color="#f59e0b" stop-opacity="0.07"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    
+  </defs>
+  <rect x="0" y="0" width="1440" height="900" fill="#f4f5fa"/>
+  <g id="login-ambient">
+    <rect x="0" y="0" width="1440" height="900" fill="url(#bgGrid)"/>
+    <ellipse cx="520" cy="300" rx="340" ry="240" fill="url(#orb1)"/>
+    <ellipse cx="960" cy="620" rx="300" ry="220" fill="url(#orb2)"/>
+  </g><g id="login-card" filter="url(#popShadow)">
+    <rect x="510" y="220" width="420" height="456" rx="16" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+    <g transform="translate(538.0,248.0) scale(0.4688)">
+      <defs>
+        <clipPath id="c6fC_log"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6fD_log" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#6747e8"/><stop offset="1" stop-color="#ec4899"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6fC_log)">
+        <g transform="rotate(-45 32 32)">
+          <rect x="4" y="6" width="56" height="24.2" fill="url(#c6fD_log)"/>
+          <rect x="2" y="33.3" width="30.5" height="4.8" rx="1.6" fill="#ec4899"/>
+          <rect x="35.3" y="33.3" width="26" height="4.8" rx="1.6" fill="#06b6d4"/>
+          <rect x="2" y="40.9" width="23" height="3.7" rx="1.5" fill="#f59e0b"/>
+          <rect x="27.8" y="40.9" width="34" height="3.7" rx="1.5" fill="#6747e8"/>
+          <rect x="2" y="47.3" width="33.5" height="2.6" rx="1.2" fill="#06b6d4"/>
+          <rect x="38.2" y="47.3" width="22" height="2.6" rx="1.2" fill="#f59e0b"/>
+          <rect x="8" y="52.0" width="48" height="1.6" rx="0.8" fill="#ec4899"/>
+        </g>
+      </g>
+    </g>
+    <text x="576.0" y="268.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="16" font-weight="730" fill="#181b2e" text-anchor="start" >Agent Studio</text>
+    <g><rect x="682.0" y="254.0" width="52.0" height="18.0" rx="5" fill="#f0edfd" stroke="#ddd6fb" stroke-width="1"/><text x="708.0" y="266.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#6d51e8" text-anchor="middle" >STUDIO</text></g>
+    <circle cx="824.0" cy="263.0" r="4.5" fill="#6747e8" stroke="#ffffff" stroke-width="1.2"/><circle cx="830.5" cy="263.0" r="4.5" fill="#ec4899" stroke="#ffffff" stroke-width="1.2"/><circle cx="837.0" cy="263.0" r="4.5" fill="#06b6d4" stroke="#ffffff" stroke-width="1.2"/><circle cx="843.5" cy="263.0" r="4.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.2"/>
+    <g transform="translate(856.0,255.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></g><text x="876.0" y="267.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="500" fill="#687089" text-anchor="start" >星云紫</text>
+    <text x="538.0" y="316.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#181b2e" text-anchor="start" >欢迎回来</text>
+    <rect x="538" y="332" width="364" height="50" rx="9" fill="#f0edfd"/>
+    <text x="550.0" y="353.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#181b2e" text-anchor="start" >多用户个人空间隔离 · 未登录态主题偏好与个人账号</text>
+    <text x="550.0" y="371.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#181b2e" text-anchor="start" >独立记忆，退出后不沿用上一账号选择。</text>
+    <text x="538.0" y="408.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" fill="#687089" text-anchor="start" >用户名</text>
+    <rect x="538" y="416" width="364" height="38" rx="8" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+    <text x="550.0" y="439.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#181b2e" text-anchor="start" >linyue（林悦）</text>
+    <text x="538.0" y="476.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" fill="#687089" text-anchor="start" >密码</text>
+    <rect x="538" y="484" width="364" height="38" rx="8" fill="#ffffff" stroke="#6d51e8" stroke-width="1.5"/>
+    <text x="550.0" y="508.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#181b2e" text-anchor="start" >••••••••••••</text>
+    <rect x="538" y="544" width="364" height="40" rx="8" fill="#6d51e8"/>
+    <text x="720.0" y="569.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#ffffff" text-anchor="middle" >登录工作区</text>
+    <text x="720.0" y="616.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="500" fill="#687089" text-anchor="middle" >还没有账号？注册个人账号</text>
+    <line x1="538" y1="638" x2="902" y2="638" stroke="#e3e5f0" stroke-width="1"/>
+    <text x="720.0" y="660.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" fill="#687089" text-anchor="middle" >Bento-Weave 06-F · 本地优先与数据安全隔离</text>
+  </g>
+</svg>

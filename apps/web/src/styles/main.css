@@ -1,9 +1,366 @@
-/* 应用全局样式入口：引入 Tailwind CSS 与共享设计系统令牌。 */
+/* 应用全局样式入口：引入 Tailwind CSS、共享设计系统令牌与高保真 Studio 样式基元。 */
 @import 'tailwindcss';
 @import '@agent-studio/ui/styles/tokens.css';
 
-/* 细滚动条工具类，用于聊天记录与字段面板等内部滚动区域。 */
+/* 细滚动条工具类，用于聊天记录、画布、属性栏与浮层局部滚动区域。 */
 .as-thin-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--as-scrollbar) transparent;
+}
+
+/* 等宽编号字体 */
+.as-mono {
+  font-family: var(--as-mono-font);
+}
+
+/* 看板顶栏状态胶囊 */
+.as-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.as-status-badge.pub {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--success) 26%, var(--border));
+}
+.as-status-badge.dirty-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--warning);
+  flex: none;
+}
+
+/* 品牌微标签 */
+.as-brand-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+/* 就近轻量浮层（顶部主操作固定 + 下方列表局部滚动） */
+.as-pop-layer {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  box-shadow: var(--as-shadow-popover);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 80;
+}
+.as-pop-fixed {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.as-pop-scroll {
+  flex: 1;
+  min-height: 0;
+  max-height: 204px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.as-pop-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px dashed color-mix(in srgb, var(--primary) 42%, var(--border));
+  transition: filter 0.15s ease;
+}
+.as-pop-upload:hover {
+  filter: brightness(0.97);
+}
+
+/* 通用分段控件 */
+.as-seg {
+  display: flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--secondary);
+  gap: 2px;
+}
+.as-seg > button {
+  flex: 1;
+  padding: 5px 5px;
+  font-size: 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.as-seg > button:hover {
+  color: var(--foreground);
+}
+.as-seg > button.on {
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: 0 1px 3px rgba(18, 22, 56, 0.12);
+  font-weight: 650;
+}
+
+/* 12 列连续滑块与内联校验错误框 */
+.as-col-slider {
+  width: 100%;
+  height: 22px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.as-err-box {
+  background: color-mix(in srgb, var(--destructive) 11%, var(--card));
+  color: var(--destructive);
+  border: 1px solid color-mix(in srgb, var(--destructive) 28%, var(--border));
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.as-notice {
+  background: var(--accent);
+  color: var(--foreground);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* Bento-Weave 06-F 开始创作台环境网格与双极光柔光 */
+.as-studio-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.as-studio-ambient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--border) 52%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--border) 52%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 82% 70% at 46% 38%, #000 15%, transparent 95%);
+  opacity: 0.55;
+}
+.as-aurora-orb {
+  position: absolute;
+  width: 460px;
+  height: 360px;
+  border-radius: 50%;
+  filter: blur(76px);
+  opacity: 0.32;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--c1) 46%, transparent),
+    color-mix(in srgb, var(--c2) 22%, transparent) 52%,
+    transparent 75%
+  );
+  top: -130px;
+  left: 4%;
+  animation: auroraDrift 13s ease-in-out infinite;
+}
+.as-aurora-orb.secondary {
+  width: 380px;
+  height: 320px;
+  top: auto;
+  bottom: 30px;
+  right: 4%;
+  left: auto;
+  opacity: 0.26;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--c3) 38%, transparent),
+    color-mix(in srgb, var(--c4) 18%, transparent) 55%,
+    transparent 75%
+  );
+  animation-delay: -6.5s;
+}
+
+/* 四色斜切光栅导语条 */
+.as-louver-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.as-louver-bars i {
+  display: block;
+  width: 11px;
+  height: 4px;
+  border-radius: 2px;
+  transform: skewX(-32deg);
+  transition:
+    transform 0.28s var(--as-ease-spring),
+    background-color 0.28s ease;
+}
+.as-louver-bars i:nth-child(1) {
+  background: var(--c1);
+}
+.as-louver-bars i:nth-child(2) {
+  background: var(--c2);
+  width: 7px;
+}
+.as-louver-bars i:nth-child(3) {
+  background: var(--c3);
+}
+.as-louver-bars i:nth-child(4) {
+  background: var(--c4);
+  width: 6px;
+}
+.group:hover .as-louver-bars i:nth-child(odd) {
+  transform: skewX(-32deg) translateX(2px);
+}
+.group:hover .as-louver-bars i:nth-child(even) {
+  transform: skewX(-32deg) translateX(-2px);
+}
+
+/* 底部四色光栅指令舱（Bento-Weave Prism Dock） */
+.as-dock-composer {
+  position: relative;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1.5px solid color-mix(in srgb, var(--c1) 28%, var(--border));
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--c1) 8%, rgba(15, 20, 42, 0.06));
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.22s ease,
+    background-color 0.2s ease;
+}
+.as-dock-composer::before {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  left: 18px;
+  right: 18px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--c1) 0 28%,
+    var(--c2) 28% 54%,
+    var(--c3) 54% 80%,
+    var(--c4) 80% 100%
+  );
+  opacity: 0.72;
+  transition:
+    opacity 0.22s ease,
+    left 0.25s var(--as-ease-out),
+    right 0.25s var(--as-ease-out);
+}
+.as-dock-composer:focus-within {
+  border-color: var(--c1);
+  box-shadow:
+    0 12px 38px var(--as-glow),
+    0 0 0 3px color-mix(in srgb, var(--c1) 13%, transparent);
+}
+.as-dock-composer:focus-within::before {
+  opacity: 1;
+  left: 10px;
+  right: 10px;
+}
+.as-dock-composer.drag-over {
+  border-color: var(--primary) !important;
+  background: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+/* 画布微动效辅助类 */
+.as-bp-wave-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: waveBar 2.6s ease-in-out infinite;
+}
+.as-bp-orbit {
+  transform-origin: 24px 21px;
+  animation: orbitSpin 14s linear infinite;
+}
+.as-bp-bento-shift {
+  animation: bentoFloat 3.2s ease-in-out infinite;
+}
+.as-bp-bento-counter {
+  animation: bentoFloat 3.2s ease-in-out -1.6s infinite;
+}
+
+/* 窗体内全屏预览右上角毛玻璃退出胶囊 */
+.as-preview-float {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  box-shadow: var(--as-shadow-popover);
+  animation: popDown 0.22s var(--as-ease-out) both;
+}
+
+/* 画布右下角斜纹拖拽缩放手柄 */
+.as-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(
+    135deg,
+    transparent 52%,
+    var(--primary) 53% 60%,
+    transparent 61% 69%,
+    var(--primary) 70% 77%,
+    transparent 78%
+  );
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.group\/tile:hover .as-resize-handle,
+.as-tile-selected .as-resize-handle {
+  opacity: 1;
 }

@@ -1,16 +1,13 @@
 <script setup lang="ts">
-/** 应用根组件：统一配置 Lucide 图标默认尺寸与描边，并在正式展示模式下隐藏顶栏。 */
+/** 应用根组件：统一配置 Lucide 图标默认尺寸与描边，挂载路由视图与全局轻提示胶囊。 */
 import { setLucideProps } from '@lucide/vue'
 import { RouterView } from 'vue-router'
-import AppHeader from '@/components/AppHeader.vue'
-import { useWorkspaceStore } from '@/stores/workspace'
+import StudioToast from '@/components/StudioToast.vue'
 
-setLucideProps({ size: 17, strokeWidth: 1.8 })
-
-const ws = useWorkspaceStore()
+setLucideProps({ size: 16, strokeWidth: 1.8 })
 </script>
 
 <template>
-  <AppHeader v-show="!ws.formal" />
   <RouterView />
+  <StudioToast />
 </template>

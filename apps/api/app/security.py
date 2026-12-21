@@ -14,9 +14,9 @@ from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import config_store, settings
+from . import settings
 from .db import get_db
-from .models import AIModel, PlatformAgent, User
+from .models import PlatformAgent, User
 
 logger = logging.getLogger(__name__)
 SESSION_COOKIE_NAME = "agent_studio_session"
@@ -183,81 +183,26 @@ def bootstrap_admin(db: Session) -> User | None:
     return admin
 
 
-def migrate_legacy_config(db: Session, admin_id: str | None = None) -> dict[str, int]:
-    """将旧本地 ``config/models.json`` 与 ``config/agents.json`` 幂等迁移为系统记录。
-
-    迁移规则：模型密钥加密落库且不对外回显；旧智能体标记为 ``is_builtin=True``，
-    仅管理员可修改，不会自动公开旧配置中的敏感凭据。
-    """
-    imported_models = 0
-    imported_agents = 0
-    legacy_model_map: dict[str, str] = {}
-
-    try:
-        legacy_models = config_store.read("models")
-    except FileNotFoundError:
-        legacy_models = []
-
-    for m in legacy_models:
-        name = str(m.get("name", "")).strip()
-        if not name:
-            continue
-        existing = db.scalar(select(AIModel).where(AIModel.name == name))
-        if existing:
-            legacy_model_map[str(m.get("id", ""))] = existing.id
-            continue
-        row = AIModel(
-            name=name,
-            base_url=str(m.get("baseUrl", "")),
-            model_name=str(m.get("model", "")),
-            api_key_encrypted=encrypt_secret(str(m.get("apiKey", ""))),
-            key_env=str(m.get("keyEnv", "")),
-            timeout_seconds=int(m.get("timeout", 45)),
-            is_default=bool(m.get("isDefault", False)),
-            is_active=True,
-            created_by=admin_id,
-        )
-        db.add(row)
-        db.flush()
-        legacy_model_map[str(m.get("id", ""))] = row.id
-        imported_models += 1
-
-    try:
-        legacy_agents = config_store.read("agents")
-    except FileNotFoundError:
-        legacy_agents = []
-
-    for a in legacy_agents:
-        name = str(a.get("name", "")).strip()
-        if not name:
-            continue
-        existing = db.scalar(
-            select(PlatformAgent).where(
-                PlatformAgent.name == name, PlatformAgent.is_builtin.is_(True)
-            )
-        )
-        if existing:
-            continue
-        raw_model_id = str(a.get("modelId", ""))
-        mapped_model_id = legacy_model_map.get(raw_model_id) if raw_model_id else None
-        model_ref = "offline" if raw_model_id == "offline" else (mapped_model_id or "")
-        agent_row = PlatformAgent(
-            name=name,
-            description=str(a.get("description", "")),
-            system_prompt=str(a.get("systemPrompt", "")),
-            knowledge_json=list(a.get("knowledge", [])),
-            field_aliases_json=dict(a.get("fieldAliases", {})),
-            model_ref=model_ref,
-            model_id=mapped_model_id,
-            tools_json=[],
-            default_page_size=int(a.get("defaultPageSize", 20)),
-            is_builtin=True,
-            owner_id=None,
-            is_active=True,
-        )
-        db.add(agent_row)
-        imported_agents += 1
-
-    if imported_models or imported_agents:
-        db.commit()
-    return {"models": imported_models, "agents": imported_agents}
+def ensure_default_builtin_agent(db: Session) -> PlatformAgent:
+    """幂等确保平台存在至少一个默认内置分析智能体，供首次开箱体验。"""
+    existing = db.scalar(select(PlatformAgent).where(PlatformAgent.is_builtin.is_(True)))
+    if existing:
+        return existing
+    agent = PlatformAgent(
+        name="销售经营分析助手",
+        description="默认内置看板编排助手，支持指标汇总、趋势对比、占比拆解与明细表组装。",
+        system_prompt="你是专业的数据看板编排助手，请优先依据用户意图生成清晰、可读的多页 12 列自由栅格看板。",
+        knowledge_json=[],
+        field_aliases_json={},
+        model_ref="",
+        model_id=None,
+        tools_json=[],
+        default_page_size=20,
+        is_builtin=True,
+        owner_id=None,
+        is_active=True,
+    )
+    db.add(agent)
+    db.commit()
+    db.refresh(agent)
+    return agent

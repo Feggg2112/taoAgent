@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900">
+  <title>Agent Studio - 我的看板</title>
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15224d" flood-opacity="0.045"/>
+    </filter>
+    <filter id="dockShadow" x="-6%" y="-12%" width="112%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#6747e8" flood-opacity="0.11"/>
+    </filter>
+    <filter id="popShadow" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#10152e" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="headlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="prismTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="28%" stop-color="#6747e8"/>
+      <stop offset="28%" stop-color="#ec4899"/><stop offset="54%" stop-color="#ec4899"/>
+      <stop offset="54%" stop-color="#06b6d4"/><stop offset="80%" stop-color="#06b6d4"/>
+      <stop offset="80%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6d51e8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6d51e8" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="spark1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6747e8" stop-opacity="0.28"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01"/></linearGradient>
+    <pattern id="bgGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#e3e5f0" stroke-width="1" stroke-opacity="0.45"/>
+    </pattern>
+    <radialGradient id="orb1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6747e8" stop-opacity="0.22"/><stop offset="55%" stop-color="#ec4899" stop-opacity="0.08"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/><stop offset="55%" stop-color="#f59e0b" stop-opacity="0.07"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    
+  </defs>
+  <rect x="0" y="0" width="1440" height="900" fill="#f4f5fa"/>
+  <g id="global-header">
+    <rect x="0" y="0" width="1440" height="54" fill="#ffffff"/>
+    <line x1="0" y1="54" x2="1440" y2="54" stroke="#e3e5f0" stroke-width="1"/>
+    <g transform="translate(16.0,12.0) scale(0.4688)">
+      <defs>
+        <clipPath id="c6fC_bds"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6fD_bds" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#6747e8"/><stop offset="1" stop-color="#ec4899"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6fC_bds)">
+        <g transform="rotate(-45 32 32)">
+          <rect x="4" y="6" width="56" height="24.2" fill="url(#c6fD_bds)"/>
+          <rect x="2" y="33.3" width="30.5" height="4.8" rx="1.6" fill="#ec4899"/>
+          <rect x="35.3" y="33.3" width="26" height="4.8" rx="1.6" fill="#06b6d4"/>
+          <rect x="2" y="40.9" width="23" height="3.7" rx="1.5" fill="#f59e0b"/>
+          <rect x="27.8" y="40.9" width="34" height="3.7" rx="1.5" fill="#6747e8"/>
+          <rect x="2" y="47.3" width="33.5" height="2.6" rx="1.2" fill="#06b6d4"/>
+          <rect x="38.2" y="47.3" width="22" height="2.6" rx="1.2" fill="#f59e0b"/>
+          <rect x="8" y="52.0" width="48" height="1.6" rx="0.8" fill="#ec4899"/>
+        </g>
+      </g>
+    </g>
+    <text x="54.0" y="32.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="16" font-weight="730" fill="#181b2e" text-anchor="start" >Agent Studio</text>
+    <g><rect x="160.0" y="18.0" width="52.0" height="18.0" rx="5" fill="#f0edfd" stroke="#ddd6fb" stroke-width="1"/><text x="186.0" y="30.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#6d51e8" text-anchor="middle" >STUDIO</text></g>
+    <g transform="translate(1236.0,19.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></g>
+    <g id="theme-trigger">
+      <circle cx="1272.0" cy="27.0" r="4.5" fill="#6747e8" stroke="#ffffff" stroke-width="1.2"/><circle cx="1278.5" cy="27.0" r="4.5" fill="#ec4899" stroke="#ffffff" stroke-width="1.2"/><circle cx="1285.0" cy="27.0" r="4.5" fill="#06b6d4" stroke="#ffffff" stroke-width="1.2"/><circle cx="1291.5" cy="27.0" r="4.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.2"/>
+      <g transform="translate(1304.0,19.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></g>
+      <text x="1326.0" y="31.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="500" fill="#687089" text-anchor="start" >星云紫</text>
+    </g>
+    <circle cx="1409" cy="27" r="15" fill="#f0edfd" stroke="#c5b9f6" stroke-width="1"/>
+    <text x="1409.0" y="31.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#6d51e8" text-anchor="middle" >林</text>
+  </g><g id="workspace-sidebar">
+    <rect x="0" y="54" width="208" height="846" fill="#ffffff"/>
+    <line x1="208" y1="54" x2="208" y2="900" stroke="#e3e5f0" stroke-width="1"/>
+    <rect x="11" y="68" width="186" height="38" rx="8" fill="#6d51e8"/>
+    <g transform="translate(62.0,79.0) scale(0.6667)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
+    <text x="86.0" y="92.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#ffffff" text-anchor="start" >新建看板</text>
+    <rect x="11" y="122" width="186" height="36" rx="9" fill="none"/><g transform="translate(22.0,132.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></g><text x="48.0" y="144.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500" fill="#687089" text-anchor="start" >开始创作</text><rect x="11" y="162" width="186" height="36" rx="9" fill="#f0edfd"/><g transform="translate(22.0,172.0) scale(0.6667)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></g><text x="48.0" y="184.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#6d51e8" text-anchor="start" >我的看板</text><rect x="11" y="202" width="186" height="36" rx="9" fill="none"/><g transform="translate(22.0,212.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></g><text x="48.0" y="224.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500" fill="#687089" text-anchor="start" >我的文件</text><rect x="11" y="242" width="186" height="36" rx="9" fill="none"/><g transform="translate(22.0,252.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></g><text x="48.0" y="264.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500" fill="#687089" text-anchor="start" >智能体</text><rect x="11" y="282" width="186" height="36" rx="9" fill="none"/><g transform="translate(22.0,292.0) scale(0.6667)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></g><text x="48.0" y="304.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500" fill="#687089" text-anchor="start" >我的分享</text>
+    <g id="sidebar-account-foot">
+      <rect x="11" y="838" width="186" height="48" rx="10" fill="#f6f7fa" stroke="#e3e5f0" stroke-width="1"/>
+      <circle cx="34" cy="862" r="13" fill="#f0edfd" stroke="#c5b9f6" stroke-width="1"/>
+      <text x="34.0" y="866.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#6d51e8" text-anchor="middle" >林</text>
+      <text x="56.0" y="858.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="650" fill="#181b2e" text-anchor="start" >林悦</text>
+      <text x="56.0" y="874.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" fill="#687089" text-anchor="start" >普通用户</text>
+      <g transform="translate(172.0,854.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+    </g>
+  </g><g id="boards-page-head">
+    <text x="284.0" y="102.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="21" font-weight="720" fill="#181b2e" text-anchor="start" >我的看板</text>
+    <text x="284.0" y="123.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >单击卡片直接进入编辑，双击标题或点铅笔图标原地改名</text>
+    <rect x="1044" y="84" width="200" height="34" rx="8" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+    <text x="1056.0" y="105.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#687089" text-anchor="start" >搜索看板…</text>
+    <rect x="1254" y="84" width="110" height="34" rx="8" fill="#6d51e8"/>
+    <g transform="translate(1268.0,93.0) scale(0.6250)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g><text x="1288.0" y="105.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#ffffff" text-anchor="start" >新建看板</text>
+    <line x1="284" y1="138" x2="1364" y2="138" stroke="#e3e5f0" stroke-width="1"/>
+  </g><g id="boards-grid"><g filter="url(#cardShadow)">
+          <rect x="284" y="158" width="348" height="224" rx="15" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+          <rect x="297" y="171" width="322" height="122" rx="10" fill="#f4f5fa"/>
+          <rect x="308" y="182" width="92" height="22" rx="4" fill="#ffffff"/><rect x="308" y="182" width="3.5" height="22" rx="1.5" fill="#6747e8"/>
+          <rect x="408" y="182" width="92" height="22" rx="4" fill="#ffffff"/><rect x="408" y="182" width="3.5" height="22" rx="1.5" fill="#06b6d4"/>
+          <rect x="508" y="182" width="92" height="22" rx="4" fill="#ffffff"/><rect x="508" y="182" width="3.5" height="22" rx="1.5" fill="#f59e0b"/>
+          <path d="M 310 270 L 338 254 L 366 260 L 394 240 L 422 246 L 450 232 L 478 224" fill="none" stroke="#6747e8" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="566" cy="252" r="22" fill="none" stroke="#6747e8" stroke-width="9" stroke-dasharray="54 140"/>
+          <circle cx="566" cy="252" r="22" fill="none" stroke="#06b6d4" stroke-width="9" stroke-dasharray="44 140" stroke-dashoffset="-54"/>
+          <circle cx="566" cy="252" r="22" fill="none" stroke="#f59e0b" stroke-width="9" stroke-dasharray="42 140" stroke-dashoffset="-98"/>
+          <text x="300.0" y="322.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="14" font-weight="680" fill="#181b2e" text-anchor="start" >销售经营总览</text>
+          <g transform="translate(574.0,309.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></g><g transform="translate(600.0,309.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></g>
+          <text x="300.0" y="356.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >今天 10:24 · 2 页</text>
+          <g><rect x="542.0" y="340.0" width="76.0" height="24.0" rx="6" fill="#f0edfd" /><text x="580.0" y="356.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="600" fill="#6d51e8" text-anchor="middle" >V1 已发布</text></g>
+        </g><g filter="url(#cardShadow)">
+          <rect x="650" y="158" width="348" height="224" rx="15" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+          <rect x="663" y="171" width="322" height="122" rx="10" fill="#f4f5fa"/>
+          <rect x="674" y="182" width="92" height="22" rx="4" fill="#ffffff"/><rect x="674" y="182" width="3.5" height="22" rx="1.5" fill="#6747e8"/>
+          <rect x="774" y="182" width="92" height="22" rx="4" fill="#ffffff"/><rect x="774" y="182" width="3.5" height="22" rx="1.5" fill="#06b6d4"/>
+          <rect x="874" y="182" width="92" height="22" rx="4" fill="#ffffff"/><rect x="874" y="182" width="3.5" height="22" rx="1.5" fill="#f59e0b"/>
+          <rect x="676" y="260" width="14" height="16" rx="3" fill="#06b6d4" opacity="0.45"/><rect x="698" y="248" width="14" height="28" rx="3" fill="#06b6d4" opacity="0.52"/><rect x="720" y="254" width="14" height="22" rx="3" fill="#06b6d4" opacity="0.59"/><rect x="742" y="238" width="14" height="38" rx="3" fill="#06b6d4" opacity="0.66"/><rect x="764" y="246" width="14" height="30" rx="3" fill="#06b6d4" opacity="0.73"/><rect x="786" y="232" width="14" height="44" rx="3" fill="#06b6d4" opacity="0.80"/><rect x="808" y="240" width="14" height="36" rx="3" fill="#06b6d4" opacity="0.87"/><rect x="830" y="228" width="14" height="48" rx="3" fill="#06b6d4" opacity="0.94"/>
+          <circle cx="932" cy="252" r="22" fill="none" stroke="#6747e8" stroke-width="9" stroke-dasharray="54 140"/>
+          <circle cx="932" cy="252" r="22" fill="none" stroke="#06b6d4" stroke-width="9" stroke-dasharray="44 140" stroke-dashoffset="-54"/>
+          <circle cx="932" cy="252" r="22" fill="none" stroke="#f59e0b" stroke-width="9" stroke-dasharray="42 140" stroke-dashoffset="-98"/>
+          <text x="666.0" y="322.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="14" font-weight="680" fill="#181b2e" text-anchor="start" >直营渠道月报</text>
+          <g transform="translate(940.0,309.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></g><g transform="translate(966.0,309.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></g>
+          <text x="666.0" y="356.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >昨天 16:38 · 1 页</text>
+          <g><rect x="908.0" y="340.0" width="76.0" height="24.0" rx="6" fill="#f0edfd" /><text x="946.0" y="356.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="600" fill="#6d51e8" text-anchor="middle" >草稿</text></g>
+        </g><g filter="url(#cardShadow)">
+          <rect x="1016" y="158" width="348" height="224" rx="15" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+          <rect x="1029" y="171" width="322" height="122" rx="10" fill="#f4f5fa"/>
+          <rect x="1040" y="182" width="92" height="22" rx="4" fill="#ffffff"/><rect x="1040" y="182" width="3.5" height="22" rx="1.5" fill="#6747e8"/>
+          <rect x="1140" y="182" width="92" height="22" rx="4" fill="#ffffff"/><rect x="1140" y="182" width="3.5" height="22" rx="1.5" fill="#06b6d4"/>
+          <rect x="1240" y="182" width="92" height="22" rx="4" fill="#ffffff"/><rect x="1240" y="182" width="3.5" height="22" rx="1.5" fill="#f59e0b"/>
+          <path d="M 1042 270 L 1070 254 L 1098 260 L 1126 240 L 1154 246 L 1182 232 L 1210 224" fill="none" stroke="#ec4899" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="1298" cy="252" r="22" fill="none" stroke="#6747e8" stroke-width="9" stroke-dasharray="54 140"/>
+          <circle cx="1298" cy="252" r="22" fill="none" stroke="#06b6d4" stroke-width="9" stroke-dasharray="44 140" stroke-dashoffset="-54"/>
+          <circle cx="1298" cy="252" r="22" fill="none" stroke="#f59e0b" stroke-width="9" stroke-dasharray="42 140" stroke-dashoffset="-98"/>
+          <text x="1032.0" y="322.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="14" font-weight="680" fill="#181b2e" text-anchor="start" >华东大区季度复盘</text>
+          <g transform="translate(1306.0,309.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></g><g transform="translate(1332.0,309.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></g>
+          <text x="1032.0" y="356.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >12-19 · 2 页</text>
+          <g><rect x="1274.0" y="340.0" width="76.0" height="24.0" rx="6" fill="#f0edfd" /><text x="1312.0" y="356.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="600" fill="#6d51e8" text-anchor="middle" >V2 · 有修改</text></g>
+        </g><g filter="url(#cardShadow)">
+          <rect x="284" y="400" width="348" height="224" rx="15" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+          <rect x="297" y="413" width="322" height="122" rx="10" fill="#f4f5fa"/>
+          <rect x="308" y="424" width="92" height="22" rx="4" fill="#ffffff"/><rect x="308" y="424" width="3.5" height="22" rx="1.5" fill="#6747e8"/>
+          <rect x="408" y="424" width="92" height="22" rx="4" fill="#ffffff"/><rect x="408" y="424" width="3.5" height="22" rx="1.5" fill="#06b6d4"/>
+          <rect x="508" y="424" width="92" height="22" rx="4" fill="#ffffff"/><rect x="508" y="424" width="3.5" height="22" rx="1.5" fill="#f59e0b"/>
+          <rect x="310" y="502" width="14" height="16" rx="3" fill="#6747e8" opacity="0.45"/><rect x="332" y="490" width="14" height="28" rx="3" fill="#6747e8" opacity="0.52"/><rect x="354" y="496" width="14" height="22" rx="3" fill="#6747e8" opacity="0.59"/><rect x="376" y="480" width="14" height="38" rx="3" fill="#6747e8" opacity="0.66"/><rect x="398" y="488" width="14" height="30" rx="3" fill="#6747e8" opacity="0.73"/><rect x="420" y="474" width="14" height="44" rx="3" fill="#6747e8" opacity="0.80"/><rect x="442" y="482" width="14" height="36" rx="3" fill="#6747e8" opacity="0.87"/><rect x="464" y="470" width="14" height="48" rx="3" fill="#6747e8" opacity="0.94"/>
+          <circle cx="566" cy="494" r="22" fill="none" stroke="#6747e8" stroke-width="9" stroke-dasharray="54 140"/>
+          <circle cx="566" cy="494" r="22" fill="none" stroke="#06b6d4" stroke-width="9" stroke-dasharray="44 140" stroke-dashoffset="-54"/>
+          <circle cx="566" cy="494" r="22" fill="none" stroke="#f59e0b" stroke-width="9" stroke-dasharray="42 140" stroke-dashoffset="-98"/>
+          <text x="300.0" y="564.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="14" font-weight="680" fill="#181b2e" text-anchor="start" >重点客户留存追踪</text>
+          <g transform="translate(574.0,551.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></g><g transform="translate(600.0,551.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></g>
+          <text x="300.0" y="598.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >12-18 · 1 页</text>
+          <g><rect x="542.0" y="582.0" width="76.0" height="24.0" rx="6" fill="#f0edfd" /><text x="580.0" y="598.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="600" fill="#6d51e8" text-anchor="middle" >V1 已发布</text></g>
+        </g><g filter="url(#cardShadow)">
+          <rect x="650" y="400" width="348" height="224" rx="15" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+          <rect x="663" y="413" width="322" height="122" rx="10" fill="#f4f5fa"/>
+          <rect x="674" y="424" width="92" height="22" rx="4" fill="#ffffff"/><rect x="674" y="424" width="3.5" height="22" rx="1.5" fill="#6747e8"/>
+          <rect x="774" y="424" width="92" height="22" rx="4" fill="#ffffff"/><rect x="774" y="424" width="3.5" height="22" rx="1.5" fill="#06b6d4"/>
+          <rect x="874" y="424" width="92" height="22" rx="4" fill="#ffffff"/><rect x="874" y="424" width="3.5" height="22" rx="1.5" fill="#f59e0b"/>
+          <path d="M 676 512 L 704 496 L 732 502 L 760 482 L 788 488 L 816 474 L 844 466" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="932" cy="494" r="22" fill="none" stroke="#6747e8" stroke-width="9" stroke-dasharray="54 140"/>
+          <circle cx="932" cy="494" r="22" fill="none" stroke="#06b6d4" stroke-width="9" stroke-dasharray="44 140" stroke-dashoffset="-54"/>
+          <circle cx="932" cy="494" r="22" fill="none" stroke="#f59e0b" stroke-width="9" stroke-dasharray="42 140" stroke-dashoffset="-98"/>
+          <text x="666.0" y="564.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="14" font-weight="680" fill="#181b2e" text-anchor="start" >门店品类毛利分析</text>
+          <g transform="translate(940.0,551.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></g><g transform="translate(966.0,551.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></g>
+          <text x="666.0" y="598.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >12-17 · 3 页</text>
+          <g><rect x="908.0" y="582.0" width="76.0" height="24.0" rx="6" fill="#f0edfd" /><text x="946.0" y="598.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="600" fill="#6d51e8" text-anchor="middle" >V3 已发布</text></g>
+        </g><g id="new-board-card">
+      <rect x="1016" y="400" width="348" height="224" rx="15" fill="none" stroke="#e3e5f0" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <g transform="translate(1178.0,488.0) scale(1.0000)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
+      <text x="1190.0" y="532.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="550" fill="#687089" text-anchor="middle" >新建空白看板</text>
+    </g></g>
+</svg>

@@ -5,7 +5,6 @@
  */
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import type { StyleSpec } from '@/types/spec'
 
 /** 支持的四色交响主题色系 ID。 */
 export type ThemeAccent = 'violet' | 'blue' | 'emerald' | 'amber'
@@ -38,6 +37,15 @@ export interface AppearanceOption {
 
 const STORAGE_KEY_ACCENT = 'agent-studio:accent'
 const STORAGE_KEY_APPEARANCE = 'agent-studio:appearance'
+const GUEST_KEY_ACCENT = 'agent-studio:guest:accent'
+const GUEST_KEY_APPEARANCE = 'agent-studio:guest:appearance'
+
+function userStorageKeys(userId: string) {
+  return {
+    accent: `agent-studio:user:${userId}:accent`,
+    appearance: `agent-studio:user:${userId}:appearance`,
+  }
+}
 
 /** 四套内置四色交响和弦注册表（新增色系时只需扩展此处与 tokens.css）。 */
 export const ACCENT_OPTIONS: readonly AccentOption[] = [
@@ -96,23 +104,45 @@ export const useThemeStore = defineStore('theme', () => {
 
   // 每次用户在顶栏手动修改主题时递增，供工作台撤销判断是否保留用户最新手动选择
   const manualChangeTick = ref(0)
+  // 当前账号作用域：null 表示未登录（guest 独立偏好），非空表示已登录账号 ID
+  const activeAccountId = ref<string | null>(null)
+  // 分享页隔离锁定状态：锁定期间不读写任何本地存储，退出时原样还原
+  const isolatedOverride = ref<{ accent: ThemeAccent; mode: ResolvedThemeMode } | null>(null)
 
   const resolvedMode = computed<ResolvedThemeMode>(() => {
+    if (isolatedOverride.value) return isolatedOverride.value.mode
     if (appearance.value === 'system') return systemIsDark.value ? 'dark' : 'light'
     return appearance.value
   })
 
+  const activeAccent = computed<ThemeAccent>(() => isolatedOverride.value?.accent ?? accent.value)
+
   const currentAccentOption = computed(
-    () => ACCENT_OPTIONS.find((item) => item.id === accent.value) ?? ACCENT_OPTIONS[0],
+    () => ACCENT_OPTIONS.find((item) => item.id === activeAccent.value) ?? ACCENT_OPTIONS[0],
   )
 
   /** 将当前双维主题写入 <html> 根节点属性，确保 Portal 浮层与全站同步换肤。 */
   function applyToDocument() {
     if (typeof document === 'undefined') return
     const root = document.documentElement
-    root.setAttribute('data-accent', accent.value)
+    root.setAttribute('data-accent', activeAccent.value)
     root.setAttribute('data-mode', resolvedMode.value)
     root.classList.toggle('dark', resolvedMode.value === 'dark')
+  }
+
+  /** 将当前偏好持久化至当前作用域键及首屏防闪烁键（隔离分享态下严禁写入）。 */
+  function persistCurrentPreference() {
+    if (isolatedOverride.value) return
+    safeWriteStorage(STORAGE_KEY_ACCENT, accent.value)
+    safeWriteStorage(STORAGE_KEY_APPEARANCE, appearance.value)
+    if (activeAccountId.value) {
+      const keys = userStorageKeys(activeAccountId.value)
+      safeWriteStorage(keys.accent, accent.value)
+      safeWriteStorage(keys.appearance, appearance.value)
+    } else {
+      safeWriteStorage(GUEST_KEY_ACCENT, accent.value)
+      safeWriteStorage(GUEST_KEY_APPEARANCE, appearance.value)
+    }
   }
 
   /** 注册系统深浅偏好变化监听（仅在未卸载且存在 matchMedia 时生效）。 */
@@ -127,14 +157,14 @@ export const useThemeStore = defineStore('theme', () => {
 
   function setAccent(next: ThemeAccent, options?: { manual?: boolean }) {
     accent.value = next
-    safeWriteStorage(STORAGE_KEY_ACCENT, next)
+    persistCurrentPreference()
     applyToDocument()
     if (options?.manual !== false) manualChangeTick.value++
   }
 
   function setAppearance(next: ThemeAppearance, options?: { manual?: boolean }) {
     appearance.value = next
-    safeWriteStorage(STORAGE_KEY_APPEARANCE, next)
+    persistCurrentPreference()
     applyToDocument()
     if (options?.manual !== false) manualChangeTick.value++
   }
@@ -146,27 +176,53 @@ export const useThemeStore = defineStore('theme', () => {
   function restoreSnapshot(snapshot: ThemeSnapshot) {
     accent.value = snapshot.accent
     appearance.value = snapshot.appearance
-    safeWriteStorage(STORAGE_KEY_ACCENT, snapshot.accent)
-    safeWriteStorage(STORAGE_KEY_APPEARANCE, snapshot.appearance)
+    persistCurrentPreference()
     applyToDocument()
   }
 
   /**
-   * 将后端 PageSpec 的三态 theme 字段映射至双维全局主题（不触发 manualChangeTick）。
-   * 仅在对话指令或恢复默认样式确实改变 spec.style.theme 时调用。
+   * 切换账号主题记忆作用域（满足 T2：同一浏览器按账号独立记忆，退出不沿用上一账号偏好）。
    */
-  function syncFromPageTheme(pageTheme: StyleSpec['theme']) {
-    if (pageTheme === 'business-blue') {
-      accent.value = 'blue'
-      appearance.value = 'light'
-    } else if (pageTheme === 'dark') {
-      appearance.value = 'dark'
+  function switchAccountScope(userId: string | null, serverPref?: Partial<ThemeSnapshot>) {
+    activeAccountId.value = userId
+    if (userId) {
+      const keys = userStorageKeys(userId)
+      const localAcc = safeReadStorage(keys.accent)
+      const localApp = safeReadStorage(keys.appearance)
+      const nextAccent = isAccent(serverPref?.accent ?? null)
+        ? (serverPref!.accent as ThemeAccent)
+        : isAccent(localAcc)
+          ? localAcc
+          : 'violet'
+      const nextApp = isAppearance(serverPref?.appearance ?? null)
+        ? (serverPref!.appearance as ThemeAppearance)
+        : isAppearance(localApp)
+          ? localApp
+          : 'light'
+      accent.value = nextAccent
+      appearance.value = nextApp
     } else {
-      accent.value = 'violet'
-      appearance.value = 'light'
+      const guestAcc = safeReadStorage(GUEST_KEY_ACCENT)
+      const guestApp = safeReadStorage(GUEST_KEY_APPEARANCE)
+      accent.value = isAccent(guestAcc) ? guestAcc : 'violet'
+      appearance.value = isAppearance(guestApp) ? guestApp : 'light'
     }
-    safeWriteStorage(STORAGE_KEY_ACCENT, accent.value)
-    safeWriteStorage(STORAGE_KEY_APPEARANCE, appearance.value)
+    persistCurrentPreference()
+    applyToDocument()
+  }
+
+  /** 进入只读分享页时临时锁定发布主题，不读取也不改写访客个人偏好（满足 T5）。 */
+  function enterIsolatedTheme(lockedAccent: string, lockedMode: string) {
+    isolatedOverride.value = {
+      accent: isAccent(lockedAccent) ? lockedAccent : 'violet',
+      mode: lockedMode === 'dark' ? 'dark' : 'light',
+    }
+    applyToDocument()
+  }
+
+  /** 离开只读分享页时立即释放隔离锁并恢复用户原有主题。 */
+  function exitIsolatedTheme() {
+    isolatedOverride.value = null
     applyToDocument()
   }
 
@@ -183,17 +239,21 @@ export const useThemeStore = defineStore('theme', () => {
 
   return {
     accent,
+    activeAccent,
     appearance,
     resolvedMode,
     currentAccentOption,
     manualChangeTick,
+    isolatedOverride,
     init,
     applyToDocument,
     setAccent,
     setAppearance,
     captureSnapshot,
     restoreSnapshot,
-    syncFromPageTheme,
+    switchAccountScope,
+    enterIsolatedTheme,
+    exitIsolatedTheme,
     resetToDefault,
   }
 })

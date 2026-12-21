@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 622" width="1200" height="622">
+  <title>表单输入、滑块与上传区（Form Controls）</title>
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15224d" flood-opacity="0.045"/>
+    </filter>
+    <filter id="dockShadow" x="-6%" y="-12%" width="112%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#6747e8" flood-opacity="0.11"/>
+    </filter>
+    <filter id="popShadow" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#10152e" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="headlineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="prismTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6747e8"/><stop offset="28%" stop-color="#6747e8"/>
+      <stop offset="28%" stop-color="#ec4899"/><stop offset="54%" stop-color="#ec4899"/>
+      <stop offset="54%" stop-color="#06b6d4"/><stop offset="80%" stop-color="#06b6d4"/>
+      <stop offset="80%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6d51e8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6d51e8" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="spark1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6747e8" stop-opacity="0.28"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0.01"/></linearGradient>
+    <linearGradient id="spark3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.01"/></linearGradient>
+    <pattern id="bgGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#e3e5f0" stroke-width="1" stroke-opacity="0.45"/>
+    </pattern>
+    <radialGradient id="orb1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6747e8" stop-opacity="0.22"/><stop offset="55%" stop-color="#ec4899" stop-opacity="0.08"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/><stop offset="55%" stop-color="#f59e0b" stop-opacity="0.07"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    
+  </defs>
+  <rect x="0" y="0" width="1200" height="622" fill="#f4f5fa"/>
+  <g id="spec-sheet-header">
+    <rect x="0" y="0" width="1200" height="74" fill="#ffffff"/>
+    <line x1="0" y1="74" x2="1200" y2="74" stroke="#e3e5f0" stroke-width="1"/>
+    <g transform="translate(28.0,22.0) scale(0.4688)">
+      <defs>
+        <clipPath id="c6fC_shdr"><circle cx="32" cy="32" r="22"/></clipPath>
+        <linearGradient id="c6fD_shdr" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#6747e8"/><stop offset="1" stop-color="#ec4899"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#c6fC_shdr)">
+        <g transform="rotate(-45 32 32)">
+          <rect x="4" y="6" width="56" height="24.2" fill="url(#c6fD_shdr)"/>
+          <rect x="2" y="33.3" width="30.5" height="4.8" rx="1.6" fill="#ec4899"/>
+          <rect x="35.3" y="33.3" width="26" height="4.8" rx="1.6" fill="#06b6d4"/>
+          <rect x="2" y="40.9" width="23" height="3.7" rx="1.5" fill="#f59e0b"/>
+          <rect x="27.8" y="40.9" width="34" height="3.7" rx="1.5" fill="#6747e8"/>
+          <rect x="2" y="47.3" width="33.5" height="2.6" rx="1.2" fill="#06b6d4"/>
+          <rect x="38.2" y="47.3" width="22" height="2.6" rx="1.2" fill="#f59e0b"/>
+          <rect x="8" y="52.0" width="48" height="1.6" rx="0.8" fill="#ec4899"/>
+        </g>
+      </g>
+    </g>
+    <text x="68.0" y="36.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="18" font-weight="730" fill="#181b2e" text-anchor="start" >表单输入、滑块与上传区（Form Controls）</text>
+    <text x="68.0" y="56.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >Input · Select · Textarea · InlineRename · Slider · UploadZone · ErrorBox</text>
+    <g><rect x="1022.0" y="23.0" width="150.0" height="28.0" rx="8" fill="#f0edfd" stroke="#ddd6fb" stroke-width="1"/><text x="1097.0" y="41.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="650" fill="#6d51e8" text-anchor="middle" >PRIMITIVE · FORM</text></g>
+  </g>
+  <g filter="url(#cardShadow)">
+      <rect x="28" y="114" width="560" height="476" rx="14" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="48.0" y="146.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#181b2e" text-anchor="start" >01 · 输入框、下拉框、文本域与行内重命名框</text>
+      <text x="48.0" y="178.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >默认输入框</text>
+      <rect x="48" y="186" width="250" height="36" rx="8" fill="#ffffff" stroke="#e3e5f0"/><text x="60.0" y="209.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#181b2e" text-anchor="start" >销售经营总览</text>
+      <text x="318.0" y="178.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#6d51e8" text-anchor="start" >聚焦态（:focus-visible）</text>
+      <rect x="315" y="183" width="256" height="42" rx="10" fill="none" stroke="#6d51e8" stroke-width="2"/>
+      <rect x="318" y="186" width="250" height="36" rx="8" fill="#ffffff" stroke="#6d51e8"/><text x="330.0" y="209.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#181b2e" text-anchor="start" >搜索客户或单号…|</text>
+      <text x="48.0" y="250.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >原生下拉选择框</text>
+      <rect x="48" y="258" width="250" height="36" rx="8" fill="#ffffff" stroke="#e3e5f0"/><text x="60.0" y="281.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#181b2e" text-anchor="start" >销售金额（数值）</text><g transform="translate(274.0,269.0) scale(0.6250)" fill="none" stroke="#687089" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+      <text x="318.0" y="250.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >原地行内重命名（.inline-input）</text>
+      <rect x="318" y="260" width="186" height="30" rx="8" fill="#ffffff" stroke="#6d51e8" stroke-width="1.5"/><text x="328.0" y="279.5" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="600" fill="#181b2e" text-anchor="start" >直营渠道月报|</text>
+      <text x="48.0" y="322.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >多行文本域（Textarea）</text>
+      <rect x="48" y="330" width="520" height="76" rx="8" fill="#ffffff" stroke="#e3e5f0"/>
+      <text x="60.0" y="354.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#181b2e" text-anchor="start" >优先识别地区与季度环比波动，再给出图表调整建议与异常归因。</text>
+      <text x="48.0" y="434.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >复选行项（.check-item）与列开关胶囊（.chip-toggle）</text>
+      <rect x="48" y="444" width="250" height="36" rx="8" fill="#ffffff" stroke="#e3e5f0"/><text x="60.0" y="467.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="400" fill="#181b2e" text-anchor="start" >金额列加粗强调</text><rect x="270" y="454" width="16" height="16" rx="4" fill="#6d51e8"/><g transform="translate(272.0,456.0) scale(0.5000)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></g>
+      <rect x="318" y="448" width="76" height="28" rx="7" fill="#f0edfd" stroke="#6d51e8"/><text x="356.0" y="466.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#6d51e8" text-anchor="middle" >✓ 订单编号</text>
+      <rect x="402" y="448" width="76" height="28" rx="7" fill="#f0edfd" stroke="#6d51e8"/><text x="440.0" y="466.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#6d51e8" text-anchor="middle" >✓ 销售金额</text>
+      <rect x="486" y="448" width="60" height="28" rx="7" fill="#ffffff" stroke="#e3e5f0"/><text x="516.0" y="466.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="middle" >月份</text>
+      <text x="48.0" y="514.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >12 列连续宽度滑块（.col-slider · min=3 max=12）</text><text x="568.0" y="514.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#181b2e" text-anchor="end" >8 / 12 列</text>
+      <rect x="48" y="534" width="520" height="6" rx="3" fill="#e3e5f0"/><rect x="48" y="534" width="289" height="6" rx="3" fill="#6d51e8"/>
+      <circle cx="337" cy="537" r="9" fill="#6d51e8" stroke="#ffffff" stroke-width="2.2"/>
+    </g><g filter="url(#cardShadow)">
+      <rect x="612" y="114" width="560" height="476" rx="14" fill="#ffffff" stroke="#e3e5f0" stroke-width="1"/>
+      <text x="632.0" y="146.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#181b2e" text-anchor="start" >02 · 文件上传虚线区 &amp; 内联校验错误框</text>
+      <text x="632.0" y="178.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >文件管理页全宽上传区（.upload-zone）</text>
+      <rect x="632" y="188" width="520" height="54" rx="11" fill="#f0edfd" stroke="#6d51e8" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <g transform="translate(814.0,207.0) scale(0.7083)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></g><text x="840.0" y="220.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="650" fill="#6d51e8" text-anchor="start" >上传 Excel / CSV</text>
+      <text x="632.0" y="272.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >浮层置顶紧凑上传按钮（.pop-upload）</text>
+      <rect x="632" y="282" width="248" height="38" rx="8" fill="#f0edfd" stroke="#c5b9f6" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <g transform="translate(690.0,293.0) scale(0.6250)" fill="none" stroke="#6d51e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></g><text x="712.0" y="305.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="650" fill="#6d51e8" text-anchor="start" >上传 Excel / CSV</text>
+      <text x="632.0" y="356.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >内联校验错误框（.err-box · 数据类型冲突即时拦截）</text>
+      <rect x="632" y="366" width="520" height="58" rx="9" fill="#fdf1f1" stroke="#f0c4c6" stroke-width="1"/>
+      <text x="646.0" y="390.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.2" font-weight="550" fill="#c84349" text-anchor="start" >「客户名称」是文本字段，不支持求和；请改选「计数」或切换为数值字段（如销售金额）。</text>
+      <text x="646.0" y="412.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.8" font-weight="400" fill="#c84349" text-anchor="start" >错误出现时保持原画布合法配置，绝不产生 NaN 或崩溃。</text>
+      <text x="632.0" y="462.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >说明提示条（.notice）</text>
+      <rect x="632" y="472" width="520" height="64" rx="9" fill="#f0edfd"/>
+      <text x="646.0" y="498.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12.5" font-weight="500" fill="#181b2e" text-anchor="start" >该版本引用了系统开放数据集，按安全策略禁止创建匿名外部分享链接。</text>
+      <text x="646.0" y="520.0" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#687089" text-anchor="start" >所有搜索框均内置 IME 合成保护，防止中文拼音输入期间光标丢失。</text>
+    </g>
+</svg>

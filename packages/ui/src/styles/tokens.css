@@ -36,8 +36,10 @@
   --success: #118467;
   --warning: #c26a0a;
   --as-glow: color-mix(in srgb, var(--primary) 22%, transparent);
+  --as-shadow-card: 0 2px 6px rgba(21, 34, 77, 0.025);
   --as-shadow-panel: 0 3px 12px rgba(24, 27, 46, 0.04);
   --as-shadow-popover: 0 16px 44px rgba(16, 21, 46, 0.14), 0 2px 8px rgba(16, 21, 46, 0.06);
+  --as-shadow-dialog: 0 18px 72px rgba(16, 24, 55, 0.26);
   --as-shadow-composer: 0 -5px 16px rgba(24, 27, 46, 0.04);
   --as-upload-bg: color-mix(in srgb, var(--primary) 4%, var(--card));
   --as-upload-border: color-mix(in srgb, var(--primary) 36%, var(--border));
@@ -47,7 +49,7 @@
   --as-user-bubble-ink: color-mix(in srgb, var(--primary) 86%, #181b2e);
   --as-danger-soft-bg: #fff3f2;
   --as-danger-soft-ink: #b4363c;
-  --as-backdrop: rgba(16, 20, 44, 0.36);
+  --as-backdrop: rgba(16, 22, 44, 0.42);
   --as-scrollbar: #c9cde0;
   --as-head-contrast-dark: #13243b;
   --as-head-contrast-light: #ffffff;
@@ -56,7 +58,9 @@
   --as-font-family:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Segoe UI', 'Microsoft YaHei',
     sans-serif;
+  --as-mono-font: ui-monospace, SFMono-Regular, Menlo, monospace;
   --as-header-height: 58px;
+  --as-studio-header-height: 54px;
   --as-sidebar-width: clamp(340px, 30vw, 460px);
   --as-manage-max-width: 940px;
   --as-dialog-width: min(94vw, 520px);
@@ -170,8 +174,10 @@
   --success: #4cd4b0;
   --warning: #f6b756;
   --as-glow: color-mix(in srgb, var(--primary) 28%, transparent);
+  --as-shadow-card: 0 6px 20px rgba(0, 0, 0, 0.34);
   --as-shadow-panel: 0 6px 20px rgba(0, 0, 0, 0.34);
   --as-shadow-popover: 0 20px 50px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --as-shadow-dialog: 0 24px 80px rgba(0, 0, 0, 0.62);
   --as-shadow-composer: 0 -6px 20px rgba(0, 0, 0, 0.28);
   --as-upload-bg: color-mix(in srgb, var(--primary) 8%, var(--card));
   --as-upload-border: color-mix(in srgb, var(--primary) 42%, var(--border));
@@ -349,6 +355,226 @@
 }
 .as-brand-thinking .c6f-r3 {
   animation: c6fWeaveA 1.55s ease-in-out 0.24s infinite;
+}
+
+/* 高保真全站编排关键帧动效库（视图切换、页签方向滑入、卡片级联、浮层弹簧、图表生长、脉冲定位） */
+::view-transition-old(root) {
+  animation: asVtOut 0.18s ease forwards;
+}
+::view-transition-new(root) {
+  animation: asVtIn 0.24s var(--as-ease-out) forwards;
+}
+
+@keyframes asVtOut {
+  to {
+    opacity: 0;
+    transform: scale(0.992);
+  }
+}
+@keyframes asVtIn {
+  from {
+    opacity: 0;
+    transform: scale(1.008);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pageSlideRight {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pageSlideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tilePopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes popDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes popUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0.2;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+@keyframes lineReveal {
+  from {
+    stroke-dashoffset: 760;
+    opacity: 0.35;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes donutIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88) rotate(-18deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes auroraDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -16px, 0) scale(1.08);
+  }
+}
+@keyframes livePulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.45;
+  }
+}
+@keyframes waveBar {
+  0%,
+  100% {
+    transform: scaleY(0.62);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes orbitSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes bentoFloat {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+@keyframes aiPulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent);
+    border-color: var(--primary);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--primary) 0%, transparent);
+    border-color: var(--primary);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.as-anim-view {
+  animation: viewEnter 0.28s var(--as-ease-out) both;
+}
+.as-anim-page-r {
+  animation: pageSlideRight 0.26s var(--as-ease-out) both;
+}
+.as-anim-page-l {
+  animation: pageSlideLeft 0.26s var(--as-ease-out) both;
+}
+.as-anim-stagger > * {
+  animation: tilePopIn 0.32s var(--as-ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 34ms);
+}
+.as-tile-just-added {
+  animation: tilePopIn 0.3s var(--as-ease-spring) both;
+}
+.as-tile-flash {
+  animation: aiPulse 1.3s ease-out 2;
+}
+.as-drawer-enter {
+  animation: drawerIn 0.24s var(--as-ease-out) both;
+}
+.as-pop-down {
+  animation: popDown 0.17s var(--as-ease-out) both;
+}
+.as-pop-up {
+  animation: popUp 0.17s var(--as-ease-out) both;
 }
 
 @layer base {
