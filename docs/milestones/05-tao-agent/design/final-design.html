@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN" data-accent="violet" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tao Agent · 第五期最终视觉交互稿</title>
+<!-- 公共样式：令牌层优先，基础壳体与页面组件层随后 -->
+<link rel="stylesheet" href="prototype/styles/tokens.css">
+<link rel="stylesheet" href="prototype/styles/common.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- 1. 核心底座：模拟数据 → 共享状态 → 公共组件（纯原生顺序加载，支持 file:// 直接打开，无需构建工具） -->
+<script src="prototype/core/mock-data.js"></script>
+<script src="prototype/core/state.js"></script>
+<script src="prototype/core/components.js"></script>
+
+<!-- 2. 九大功能模块脚本（与 design/features/01～09 功能编号一一对应） -->
+<script src="prototype/features/01-auth-permissions.js"></script>
+<script src="prototype/features/02-sources-files.js"></script>
+<script src="prototype/features/03-catalog-relations.js"></script>
+<script src="prototype/features/04-models-assistants.js"></script>
+<script src="prototype/features/05-chat-analysis.js"></script>
+<script src="prototype/features/06-query-verify.js"></script>
+<script src="prototype/features/07-board-editor-reuse.js"></script>
+<script src="prototype/features/08-readonly-share.js"></script>
+<script src="prototype/features/09-asset-handover.js"></script>
+
+<!-- 3. 跨模块场景调度、主渲染与统一启动器（必须最后加载） -->
+<script src="prototype/core/app.js"></script>
+</body>
+</html>
