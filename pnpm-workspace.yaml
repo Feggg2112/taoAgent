@@ -1,8 +1,16 @@
 packages:
   - "apps/web"
+  - "apps/studio"
   - "packages/*"
   - "e2e"
 
 allowBuilds:
   esbuild: true
   "@tailwindcss/oxide": true
+  # 安装脚本只用来切换到 Vue 2，这里不需要
+  vue-demi: false
+
+peerDependencyRules:
+  allowedVersions:
+    # 声明只写到 TypeScript 5，用 6.0.3 生成接口类型已验证可用
+    "openapi-typescript>typescript": "6"

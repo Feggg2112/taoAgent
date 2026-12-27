@@ -1,0 +1,55 @@
+/* 全局样式入口：Tailwind、共享主题变量，以及第五期补充的状态色和外壳基线。 */
+@import 'tailwindcss';
+@import '@agent-studio/ui/styles/tokens.css';
+@import './status.css';
+
+@layer base {
+  /* 一屏锁定：外层从不滚动，滚动只发生在内容区 */
+  html,
+  body,
+  #app {
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
+
+/* 内容区的滚动容器，细滚动条，滚到底不带动外层 */
+@utility scroll-area {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--as-scrollbar) transparent;
+}
+
+/* 主舞台底色：四角淡淡的和弦光晕 */
+@utility stage-wash {
+  background:
+    radial-gradient(
+      640px 340px at 14% -6%,
+      color-mix(in srgb, var(--c1) 11%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      560px 320px at 88% 8%,
+      color-mix(in srgb, var(--c3) 9%, transparent),
+      transparent 68%
+    ),
+    var(--background);
+}
+
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}

@@ -1,0 +1,1605 @@
+{
+  "$defs": {
+    "AbsoluteWindow": {
+      "additionalProperties": false,
+      "description": "固定时间，例如点击图表中的 2026-10。``at`` 是最后一个周期。",
+      "properties": {
+        "at": {
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?|-Q[1-4]|-W\\d{2})?$",
+          "title": "At",
+          "type": "string"
+        },
+        "length": {
+          "default": 1,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Length",
+          "type": "integer"
+        },
+        "unit": {
+          "enum": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "at"
+      ],
+      "title": "AbsoluteWindow",
+      "type": "object"
+    },
+    "Caliber": {
+      "additionalProperties": false,
+      "description": "一条口径：公式只写一份，与来源无关。",
+      "properties": {
+        "aggregate": {
+          "enum": [
+            "sum",
+            "count_distinct",
+            "avg",
+            "min",
+            "max",
+            "ratio"
+          ],
+          "title": "Aggregate",
+          "type": "string"
+        },
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/CaliberCondition"
+          },
+          "maxItems": 20,
+          "title": "Conditions",
+          "type": "array"
+        },
+        "confirmed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CaliberConfirmed"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^cb_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/CaliberInput"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "period_by": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period By"
+        },
+        "row": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Row"
+        },
+        "statement": {
+          "maxLength": 500,
+          "title": "Statement",
+          "type": "string"
+        },
+        "term": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Term",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InputTerm"
+            },
+            {
+              "$ref": "#/$defs/ConstTerm"
+            },
+            {
+              "$ref": "#/$defs/OpTerm"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "id",
+        "term",
+        "statement",
+        "inputs",
+        "value",
+        "aggregate"
+      ],
+      "title": "Caliber",
+      "type": "object"
+    },
+    "CaliberCondition": {
+      "additionalProperties": false,
+      "description": "必须满足的条件，用业务说法描述。",
+      "properties": {
+        "id": {
+          "pattern": "^cn_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "meaning": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Meaning",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "meaning"
+      ],
+      "title": "CaliberCondition",
+      "type": "object"
+    },
+    "CaliberConfirmed": {
+      "additionalProperties": false,
+      "description": "确认信息，只由服务端写入。``basis`` 是确认时各项计算依据的指纹。",
+      "properties": {
+        "basis": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Basis",
+          "type": "object"
+        },
+        "clarification_ids": {
+          "items": {
+            "pattern": "^cl_[A-Za-z0-9_]{1,60}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Clarification Ids",
+          "type": "array"
+        },
+        "confirmation_id": {
+          "pattern": "^cc_[A-Za-z0-9_]{1,60}$",
+          "title": "Confirmation Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "confirmation_id",
+        "basis"
+      ],
+      "title": "CaliberConfirmed",
+      "type": "object"
+    },
+    "CaliberInput": {
+      "additionalProperties": false,
+      "description": "公式用到的一项数据。``when_missing`` 是没有关联记录时取的值。",
+      "properties": {
+        "id": {
+          "pattern": "^in_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "meaning": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Meaning",
+          "type": "string"
+        },
+        "when_missing": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "pattern": "^-?[0-9]{1,30}(\\.[0-9]{1,10})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "When Missing"
+        }
+      },
+      "required": [
+        "id",
+        "meaning"
+      ],
+      "title": "CaliberInput",
+      "type": "object"
+    },
+    "CaliberMetric": {
+      "additionalProperties": false,
+      "description": "引用口径的指标。",
+      "properties": {
+        "caliber_id": {
+          "pattern": "^cb_[A-Za-z0-9_]{1,60}$",
+          "title": "Caliber Id",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^mt_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "caliber_id"
+      ],
+      "title": "CaliberMetric",
+      "type": "object"
+    },
+    "ConstTerm": {
+      "additionalProperties": false,
+      "description": "公式里的常数，例如 ``coalesce`` 的后备值。",
+      "properties": {
+        "const": {
+          "maxLength": 40,
+          "pattern": "^-?[0-9]{1,30}(\\.[0-9]{1,10})?$",
+          "title": "Const",
+          "type": "string"
+        }
+      },
+      "required": [
+        "const"
+      ],
+      "title": "ConstTerm",
+      "type": "object"
+    },
+    "CountMetric": {
+      "additionalProperties": false,
+      "description": "数行数的指标。",
+      "properties": {
+        "agg": {
+          "const": "count_rows",
+          "title": "Agg",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^mt_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "agg"
+      ],
+      "title": "CountMetric",
+      "type": "object"
+    },
+    "Dimension": {
+      "additionalProperties": false,
+      "description": "分组字段，可按时间单位归并。",
+      "properties": {
+        "at": {
+          "pattern": "^(base|lk_[A-Za-z0-9_]{1,60})$",
+          "title": "At",
+          "type": "string"
+        },
+        "bucket": {
+          "anyOf": [
+            {
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "quarter",
+                "year"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bucket"
+        },
+        "field": {
+          "pattern": "^fd_[A-Za-z0-9_]{1,60}$",
+          "title": "Field",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^dm_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "at",
+        "field"
+      ],
+      "title": "Dimension",
+      "type": "object"
+    },
+    "FieldBinding": {
+      "additionalProperties": false,
+      "description": "输入直接取自某一列。``empty_as`` 说明空单元格按什么值算，须经用户确认。",
+      "properties": {
+        "at": {
+          "pattern": "^(base|lk_[A-Za-z0-9_]{1,60})$",
+          "title": "At",
+          "type": "string"
+        },
+        "empty_as": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "pattern": "^-?[0-9]{1,30}(\\.[0-9]{1,10})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Empty As"
+        },
+        "field": {
+          "pattern": "^fd_[A-Za-z0-9_]{1,60}$",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "field"
+      ],
+      "title": "FieldBinding",
+      "type": "object"
+    },
+    "FieldColumn": {
+      "additionalProperties": false,
+      "description": "明细里直接取自某一列的列。",
+      "properties": {
+        "at": {
+          "pattern": "^(base|lk_[A-Za-z0-9_]{1,60})$",
+          "title": "At",
+          "type": "string"
+        },
+        "field": {
+          "pattern": "^fd_[A-Za-z0-9_]{1,60}$",
+          "title": "Field",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^co_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "at",
+        "field"
+      ],
+      "title": "FieldColumn",
+      "type": "object"
+    },
+    "FieldFilter": {
+      "additionalProperties": false,
+      "description": "对一列的条件。``value`` 是固定值，``param`` 由页面提供，两者必须且只能有一个。\n\n``is_null`` 和 ``not_null`` 两者都不带。参数值为空时该条件不生效。",
+      "properties": {
+        "at": {
+          "pattern": "^(base|lk_[A-Za-z0-9_]{1,60})$",
+          "title": "At",
+          "type": "string"
+        },
+        "field": {
+          "pattern": "^fd_[A-Za-z0-9_]{1,60}$",
+          "title": "Field",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^ft_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "anyOf": [
+            {
+              "enum": [
+                "eq",
+                "ne",
+                "in",
+                "not_in",
+                "gt",
+                "ge",
+                "lt",
+                "le",
+                "between",
+                "is_null",
+                "not_null"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "in_window",
+              "type": "string"
+            }
+          ],
+          "title": "Op"
+        },
+        "param": {
+          "anyOf": [
+            {
+              "pattern": "^pa_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Param"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "id",
+        "at",
+        "field",
+        "op"
+      ],
+      "title": "FieldFilter",
+      "type": "object"
+    },
+    "InputTerm": {
+      "additionalProperties": false,
+      "description": "公式里的一项输入。",
+      "properties": {
+        "input": {
+          "pattern": "^in_[A-Za-z0-9_]{1,60}$",
+          "title": "Input",
+          "type": "string"
+        }
+      },
+      "required": [
+        "input"
+      ],
+      "title": "InputTerm",
+      "type": "object"
+    },
+    "Lookup": {
+      "additionalProperties": false,
+      "description": "沿“多对一”关系取另一张表的字段，不会让行数变多。",
+      "properties": {
+        "id": {
+          "pattern": "^lk_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "items": {
+            "pattern": "^rl_[A-Za-z0-9_]{1,60}$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Path",
+          "type": "array"
+        },
+        "table": {
+          "pattern": "^tb_[A-Za-z0-9_]{1,60}$",
+          "title": "Table",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "table",
+        "path"
+      ],
+      "title": "Lookup",
+      "type": "object"
+    },
+    "Measure": {
+      "additionalProperties": false,
+      "description": "预汇总的一个值。``count_rows`` 不需要字段。",
+      "properties": {
+        "agg": {
+          "enum": [
+            "sum",
+            "count_rows",
+            "min",
+            "max"
+          ],
+          "title": "Agg",
+          "type": "string"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "pattern": "^fd_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "id": {
+          "pattern": "^ms_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "agg"
+      ],
+      "title": "Measure",
+      "type": "object"
+    },
+    "MeasureBinding": {
+      "additionalProperties": false,
+      "description": "输入取自预汇总的结果。",
+      "properties": {
+        "ref": {
+          "pattern": "^ms_[A-Za-z0-9_]{1,60}$",
+          "title": "Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "title": "MeasureBinding",
+      "type": "object"
+    },
+    "MemberAllow": {
+      "additionalProperties": false,
+      "description": "一次最多选多少个成员。",
+      "properties": {
+        "max_items": {
+          "default": 50,
+          "maximum": 200,
+          "minimum": 1,
+          "title": "Max Items",
+          "type": "integer"
+        }
+      },
+      "title": "MemberAllow",
+      "type": "object"
+    },
+    "MemberParam": {
+      "additionalProperties": false,
+      "description": "成员参数，例如区域。值是一组文本，为空表示不限制。",
+      "properties": {
+        "allow": {
+          "$ref": "#/$defs/MemberAllow"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "id": {
+          "pattern": "^pa_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "type": {
+          "const": "member",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "title": "MemberParam",
+      "type": "object"
+    },
+    "OpTerm": {
+      "additionalProperties": false,
+      "description": "一次运算。比较只能出现在 ``if`` 的第一个参数里。",
+      "properties": {
+        "args": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/InputTerm"
+              },
+              {
+                "$ref": "#/$defs/ConstTerm"
+              },
+              {
+                "$ref": "#/$defs/OpTerm"
+              }
+            ]
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Args",
+          "type": "array"
+        },
+        "op": {
+          "enum": [
+            "add",
+            "sub",
+            "mul",
+            "div",
+            "coalesce",
+            "if",
+            "eq",
+            "ne",
+            "gt",
+            "ge",
+            "lt",
+            "le"
+          ],
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "args"
+      ],
+      "title": "OpTerm",
+      "type": "object"
+    },
+    "Output": {
+      "additionalProperties": false,
+      "description": "对外的结果字段，组件只能绑定这里的编号。",
+      "properties": {
+        "digits": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Digits"
+        },
+        "from": {
+          "pattern": "^(dm|mt|co)_[A-Za-z0-9_]{1,60}$",
+          "title": "From",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "dimension",
+            "metric",
+            "key"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "integer",
+            "decimal",
+            "date",
+            "datetime",
+            "period",
+            "boolean"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "role",
+        "type",
+        "label"
+      ],
+      "title": "Output",
+      "type": "object"
+    },
+    "Plan": {
+      "additionalProperties": false,
+      "description": "一份查询计划，只访问一个来源。",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/PlanBase"
+        },
+        "calibers": {
+          "items": {
+            "$ref": "#/$defs/PlanCaliber"
+          },
+          "maxItems": 10,
+          "title": "Calibers",
+          "type": "array"
+        },
+        "columns": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/FieldColumn"
+              },
+              {
+                "$ref": "#/$defs/RefColumn"
+              }
+            ]
+          },
+          "maxItems": 40,
+          "title": "Columns",
+          "type": "array"
+        },
+        "dimensions": {
+          "items": {
+            "$ref": "#/$defs/Dimension"
+          },
+          "maxItems": 4,
+          "title": "Dimensions",
+          "type": "array"
+        },
+        "filters": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SearchFilter"
+              },
+              {
+                "$ref": "#/$defs/FieldFilter"
+              }
+            ]
+          },
+          "maxItems": 30,
+          "title": "Filters",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^pl_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "limit": {
+          "maximum": 5000,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "lookups": {
+          "items": {
+            "$ref": "#/$defs/Lookup"
+          },
+          "maxItems": 20,
+          "title": "Lookups",
+          "type": "array"
+        },
+        "metrics": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CaliberMetric"
+              },
+              {
+                "$ref": "#/$defs/CountMetric"
+              }
+            ]
+          },
+          "maxItems": 12,
+          "title": "Metrics",
+          "type": "array"
+        },
+        "mode": {
+          "enum": [
+            "aggregate",
+            "detail"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "outputs": {
+          "items": {
+            "$ref": "#/$defs/Output"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "title": "Outputs",
+          "type": "array"
+        },
+        "params": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "member": "#/$defs/MemberParam",
+                "search": "#/$defs/SearchParam",
+                "time_window": "#/$defs/TimeParam"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TimeParam"
+              },
+              {
+                "$ref": "#/$defs/MemberParam"
+              },
+              {
+                "$ref": "#/$defs/SearchParam"
+              }
+            ]
+          },
+          "maxItems": 20,
+          "title": "Params",
+          "type": "array"
+        },
+        "question_ids": {
+          "items": {
+            "pattern": "^qs_[A-Za-z0-9_]{1,60}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Question Ids",
+          "type": "array"
+        },
+        "rollups": {
+          "items": {
+            "$ref": "#/$defs/Rollup"
+          },
+          "maxItems": 10,
+          "title": "Rollups",
+          "type": "array"
+        },
+        "sort": {
+          "items": {
+            "$ref": "#/$defs/SortKey"
+          },
+          "maxItems": 6,
+          "title": "Sort",
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/$defs/PlanSource"
+        },
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "totals": {
+          "default": false,
+          "title": "Totals",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "mode",
+        "source",
+        "base",
+        "outputs",
+        "limit"
+      ],
+      "title": "Plan",
+      "type": "object"
+    },
+    "PlanBase": {
+      "additionalProperties": false,
+      "description": "基表和粒度。``grain`` 必须是该表已确认的业务标识。",
+      "properties": {
+        "grain": {
+          "items": {
+            "pattern": "^fd_[A-Za-z0-9_]{1,60}$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Grain",
+          "type": "array"
+        },
+        "table": {
+          "pattern": "^tb_[A-Za-z0-9_]{1,60}$",
+          "title": "Table",
+          "type": "string"
+        }
+      },
+      "required": [
+        "table",
+        "grain"
+      ],
+      "title": "PlanBase",
+      "type": "object"
+    },
+    "PlanCaliber": {
+      "additionalProperties": false,
+      "description": "口径的每一项在这个来源里对应什么。缺一项就不能执行。",
+      "properties": {
+        "as": {
+          "pattern": "^rw_[A-Za-z0-9_]{1,60}$",
+          "title": "As",
+          "type": "string"
+        },
+        "caliber_id": {
+          "pattern": "^cb_[A-Za-z0-9_]{1,60}$",
+          "title": "Caliber Id",
+          "type": "string"
+        },
+        "conditions": {
+          "patternProperties": {
+            "^cn_[A-Za-z0-9_]{1,60}$": {
+              "pattern": "^ft_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            }
+          },
+          "title": "Conditions",
+          "type": "object"
+        },
+        "inputs": {
+          "patternProperties": {
+            "^in_[A-Za-z0-9_]{1,60}$": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FieldBinding"
+                },
+                {
+                  "$ref": "#/$defs/MeasureBinding"
+                },
+                {
+                  "$ref": "#/$defs/RowBinding"
+                }
+              ]
+            }
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "pattern": "^ft_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period"
+        }
+      },
+      "required": [
+        "caliber_id",
+        "as",
+        "inputs"
+      ],
+      "title": "PlanCaliber",
+      "type": "object"
+    },
+    "PlanSource": {
+      "additionalProperties": false,
+      "description": "来源和生成计划时的结构版本。读哪份文件不写在这里。",
+      "properties": {
+        "source_id": {
+          "pattern": "^src_[A-Za-z0-9_]{1,60}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "structure_id": {
+          "pattern": "^st_[A-Za-z0-9_]{1,60}$",
+          "title": "Structure Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "structure_id"
+      ],
+      "title": "PlanSource",
+      "type": "object"
+    },
+    "RefColumn": {
+      "additionalProperties": false,
+      "description": "明细里取自预汇总或口径每行值的列。",
+      "properties": {
+        "id": {
+          "pattern": "^co_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^(ms|rw)_[A-Za-z0-9_]{1,60}$",
+          "title": "Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "ref"
+      ],
+      "title": "RefColumn",
+      "type": "object"
+    },
+    "RelativeWindow": {
+      "additionalProperties": false,
+      "description": "相对时间。``offset`` 是最后一个周期，``length`` 从它往前数，含它本身。",
+      "properties": {
+        "length": {
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Length",
+          "type": "integer"
+        },
+        "offset": {
+          "maximum": 1200,
+          "minimum": -1200,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "unit": {
+          "enum": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "offset",
+        "length"
+      ],
+      "title": "RelativeWindow",
+      "type": "object"
+    },
+    "Rollup": {
+      "additionalProperties": false,
+      "description": "把“一对多”的表先汇总到基表粒度，防止重复计入。\n\n``path`` 从多的一侧走向一的一侧，终点是基表。",
+      "properties": {
+        "filters": {
+          "items": {
+            "$ref": "#/$defs/RollupFilter"
+          },
+          "maxItems": 20,
+          "title": "Filters",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^ru_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "measures": {
+          "items": {
+            "$ref": "#/$defs/Measure"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Measures",
+          "type": "array"
+        },
+        "path": {
+          "items": {
+            "pattern": "^rl_[A-Za-z0-9_]{1,60}$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Path",
+          "type": "array"
+        },
+        "table": {
+          "pattern": "^tb_[A-Za-z0-9_]{1,60}$",
+          "title": "Table",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "table",
+        "path",
+        "measures"
+      ],
+      "title": "Rollup",
+      "type": "object"
+    },
+    "RollupFilter": {
+      "additionalProperties": false,
+      "description": "预汇总前的固定条件，例如只算支付成功的。",
+      "properties": {
+        "field": {
+          "pattern": "^fd_[A-Za-z0-9_]{1,60}$",
+          "title": "Field",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "in",
+            "not_in",
+            "gt",
+            "ge",
+            "lt",
+            "le",
+            "between",
+            "is_null",
+            "not_null"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field",
+        "op"
+      ],
+      "title": "RollupFilter",
+      "type": "object"
+    },
+    "RowBinding": {
+      "additionalProperties": false,
+      "description": "每一行记 1，用作比值的分母，例如“订单数”。",
+      "properties": {
+        "each_row": {
+          "const": 1,
+          "title": "Each Row",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "each_row"
+      ],
+      "title": "RowBinding",
+      "type": "object"
+    },
+    "SearchAllow": {
+      "additionalProperties": false,
+      "description": "检索词长度上限。",
+      "properties": {
+        "max_length": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Max Length",
+          "type": "integer"
+        }
+      },
+      "title": "SearchAllow",
+      "type": "object"
+    },
+    "SearchFilter": {
+      "additionalProperties": false,
+      "description": "检索框。``match`` 为 ``exact`` 时整值相等，``contains`` 为包含。",
+      "properties": {
+        "id": {
+          "pattern": "^ft_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "match": {
+          "default": "exact",
+          "enum": [
+            "exact",
+            "contains"
+          ],
+          "title": "Match",
+          "type": "string"
+        },
+        "op": {
+          "const": "search",
+          "title": "Op",
+          "type": "string"
+        },
+        "param": {
+          "pattern": "^pa_[A-Za-z0-9_]{1,60}$",
+          "title": "Param",
+          "type": "string"
+        },
+        "targets": {
+          "items": {
+            "$ref": "#/$defs/SearchTarget"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Targets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "param",
+        "targets"
+      ],
+      "title": "SearchFilter",
+      "type": "object"
+    },
+    "SearchParam": {
+      "additionalProperties": false,
+      "description": "检索参数。",
+      "properties": {
+        "allow": {
+          "$ref": "#/$defs/SearchAllow"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "id": {
+          "pattern": "^pa_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "type": {
+          "const": "search",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "title": "SearchParam",
+      "type": "object"
+    },
+    "SearchTarget": {
+      "additionalProperties": false,
+      "description": "检索框要查的列。",
+      "properties": {
+        "at": {
+          "pattern": "^(base|lk_[A-Za-z0-9_]{1,60})$",
+          "title": "At",
+          "type": "string"
+        },
+        "field": {
+          "pattern": "^fd_[A-Za-z0-9_]{1,60}$",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "field"
+      ],
+      "title": "SearchTarget",
+      "type": "object"
+    },
+    "SortKey": {
+      "additionalProperties": false,
+      "description": "排序键。整组排序必须能确定唯一顺序。",
+      "properties": {
+        "by": {
+          "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+          "title": "By",
+          "type": "string"
+        },
+        "dir": {
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "title": "Dir",
+          "type": "string"
+        }
+      },
+      "required": [
+        "by",
+        "dir"
+      ],
+      "title": "SortKey",
+      "type": "object"
+    },
+    "TimeAllow": {
+      "additionalProperties": false,
+      "description": "页面可以选择的时间范围。",
+      "properties": {
+        "absolute": {
+          "default": true,
+          "title": "Absolute",
+          "type": "boolean"
+        },
+        "max_length": {
+          "default": 12,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Max Length",
+          "type": "integer"
+        },
+        "max_offset": {
+          "default": 0,
+          "title": "Max Offset",
+          "type": "integer"
+        },
+        "min_offset": {
+          "default": -36,
+          "title": "Min Offset",
+          "type": "integer"
+        },
+        "units": {
+          "items": {
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "quarter",
+              "year"
+            ],
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Units",
+          "type": "array"
+        }
+      },
+      "required": [
+        "units"
+      ],
+      "title": "TimeAllow",
+      "type": "object"
+    },
+    "TimeParam": {
+      "additionalProperties": false,
+      "description": "时间参数。",
+      "properties": {
+        "allow": {
+          "$ref": "#/$defs/TimeAllow"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RelativeWindow"
+            },
+            {
+              "$ref": "#/$defs/AbsoluteWindow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "id": {
+          "pattern": "^pa_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "type": {
+          "const": "time_window",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "allow"
+      ],
+      "title": "TimeParam",
+      "type": "object"
+    },
+    "Unit": {
+      "additionalProperties": false,
+      "description": "金额单位。``stored_exponent`` 为 ``-2`` 表示来源按分存储，返回前换算成元。",
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "stored_exponent": {
+          "default": 0,
+          "maximum": 6,
+          "minimum": -6,
+          "title": "Stored Exponent",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "Unit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "分析定义整体。",
+  "properties": {
+    "calibers": {
+      "items": {
+        "$ref": "#/$defs/Caliber"
+      },
+      "maxItems": 50,
+      "title": "Calibers",
+      "type": "array"
+    },
+    "plans": {
+      "items": {
+        "$ref": "#/$defs/Plan"
+      },
+      "maxItems": 50,
+      "title": "Plans",
+      "type": "array"
+    },
+    "schema": {
+      "const": "tao.analysis/1.0",
+      "title": "Schema",
+      "type": "string"
+    },
+    "timezone": {
+      "maxLength": 64,
+      "title": "Timezone",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "timezone"
+  ],
+  "title": "Analysis",
+  "type": "object"
+}

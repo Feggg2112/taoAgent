@@ -1,0 +1,47 @@
+{
+  "name": "@tao/studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:mock": "VITE_MOCK=1 vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "preview": "vite preview",
+    "contract": "../server/bin/dev python manage.py export_contract && pnpm run contract:types",
+    "contract:types": "openapi-typescript src/contract/openapi.json -o src/api/schema.d.ts"
+  },
+  "dependencies": {
+    "@agent-studio/ui": "workspace:*",
+    "@ai-sdk/vue": "^4.0.210",
+    "@lucide/vue": "^1.94.0",
+    "@tanstack/vue-query": "^5.108.9",
+    "ai": "^7.1.20",
+    "ajv": "^8.20.0",
+    "echarts": "^6.1.0",
+    "openapi-fetch": "^0.17.0",
+    "pinia": "^4.1.1",
+    "reka-ui": "^2.12.0",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.4",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.3.0",
+    "msw": "^3.0.13",
+    "openapi-typescript": "^7.13.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.4"
+  }
+}

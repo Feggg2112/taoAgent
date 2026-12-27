@@ -1,0 +1,1259 @@
+{
+  "$defs": {
+    "ActionProps": {
+      "additionalProperties": false,
+      "description": "按钮，只有“刷新”和“下一页”两类，点击后做什么由交互定义决定。",
+      "properties": {
+        "kind": {
+          "default": "refresh",
+          "enum": [
+            "refresh",
+            "next_page"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 12,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "ActionProps",
+      "type": "object"
+    },
+    "ActionWidget": {
+      "additionalProperties": false,
+      "description": "按钮组件。",
+      "properties": {
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/ActionProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "action",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "ActionWidget",
+      "type": "object"
+    },
+    "ChartBinding": {
+      "additionalProperties": false,
+      "description": "图表绑定一个分类和 1 至 4 个数值。",
+      "properties": {
+        "category": {
+          "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+          "title": "Category",
+          "type": "string"
+        },
+        "plan_id": {
+          "pattern": "^pl_[A-Za-z0-9_]{1,60}$",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "rows": {
+          "const": "groups",
+          "title": "Rows",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "plan_id",
+        "rows",
+        "category",
+        "values"
+      ],
+      "title": "ChartBinding",
+      "type": "object"
+    },
+    "ChartProps": {
+      "additionalProperties": false,
+      "description": "柱状图、横条图和折线图。",
+      "properties": {
+        "accent": {
+          "anyOf": [
+            {
+              "enum": [
+                "c1",
+                "c2",
+                "c3",
+                "c4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent"
+        },
+        "highlight_variable_id": {
+          "anyOf": [
+            {
+              "pattern": "^va_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Highlight Variable Id"
+        },
+        "show_values": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Show Values"
+        },
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "variant": {
+          "enum": [
+            "column",
+            "bar",
+            "line"
+          ],
+          "title": "Variant",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "variant"
+      ],
+      "title": "ChartProps",
+      "type": "object"
+    },
+    "ChartWidget": {
+      "additionalProperties": false,
+      "description": "图表组件。",
+      "properties": {
+        "binding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChartBinding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/ChartProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "chart",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "ChartWidget",
+      "type": "object"
+    },
+    "DonutBinding": {
+      "additionalProperties": false,
+      "description": "环形图绑定一个分类和一个数值。",
+      "properties": {
+        "category": {
+          "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+          "title": "Category",
+          "type": "string"
+        },
+        "plan_id": {
+          "pattern": "^pl_[A-Za-z0-9_]{1,60}$",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "rows": {
+          "const": "groups",
+          "title": "Rows",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "plan_id",
+        "rows",
+        "category",
+        "values"
+      ],
+      "title": "DonutBinding",
+      "type": "object"
+    },
+    "DonutProps": {
+      "additionalProperties": false,
+      "description": "环形图。",
+      "properties": {
+        "highlight_variable_id": {
+          "anyOf": [
+            {
+              "pattern": "^va_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Highlight Variable Id"
+        },
+        "show_values": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Show Values"
+        },
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "DonutProps",
+      "type": "object"
+    },
+    "DonutWidget": {
+      "additionalProperties": false,
+      "description": "环形图组件。",
+      "properties": {
+        "binding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DonutBinding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/DonutProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "donut",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "DonutWidget",
+      "type": "object"
+    },
+    "FilterBarProps": {
+      "additionalProperties": false,
+      "description": "筛选条。",
+      "properties": {
+        "controls": {
+          "items": {
+            "$ref": "#/$defs/FilterControl"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Controls",
+          "type": "array"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        }
+      },
+      "required": [
+        "controls"
+      ],
+      "title": "FilterBarProps",
+      "type": "object"
+    },
+    "FilterBarWidget": {
+      "additionalProperties": false,
+      "description": "筛选条组件。",
+      "properties": {
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/FilterBarProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "filter_bar",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "FilterBarWidget",
+      "type": "object"
+    },
+    "FilterControl": {
+      "additionalProperties": false,
+      "description": "筛选条里的一个控件。",
+      "properties": {
+        "kind": {
+          "enum": [
+            "select",
+            "segment",
+            "search",
+            "month"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "variable_id": {
+          "pattern": "^va_[A-Za-z0-9_]{1,60}$",
+          "title": "Variable Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "variable_id"
+      ],
+      "title": "FilterControl",
+      "type": "object"
+    },
+    "HeadingProps": {
+      "additionalProperties": false,
+      "description": "标题。可以引用口径，页面上能展开口径说明。",
+      "properties": {
+        "caliber_id": {
+          "anyOf": [
+            {
+              "pattern": "^cb_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caliber Id"
+        },
+        "text": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "HeadingProps",
+      "type": "object"
+    },
+    "HeadingWidget": {
+      "additionalProperties": false,
+      "description": "标题组件。",
+      "properties": {
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/HeadingProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "heading",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "HeadingWidget",
+      "type": "object"
+    },
+    "KpiBinding": {
+      "additionalProperties": false,
+      "description": "指标卡绑定总计行的一个数值输出。",
+      "properties": {
+        "plan_id": {
+          "pattern": "^pl_[A-Za-z0-9_]{1,60}$",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "rows": {
+          "const": "total",
+          "title": "Rows",
+          "type": "string"
+        },
+        "value": {
+          "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan_id",
+        "rows",
+        "value"
+      ],
+      "title": "KpiBinding",
+      "type": "object"
+    },
+    "KpiProps": {
+      "additionalProperties": false,
+      "description": "指标卡。",
+      "properties": {
+        "accent": {
+          "anyOf": [
+            {
+              "enum": [
+                "c1",
+                "c2",
+                "c3",
+                "c4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent"
+        },
+        "prefix": {
+          "anyOf": [
+            {
+              "maxLength": 10,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prefix"
+        },
+        "suffix": {
+          "anyOf": [
+            {
+              "maxLength": 10,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suffix"
+        },
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "tone": {
+          "anyOf": [
+            {
+              "enum": [
+                "default",
+                "soft"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tone"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "KpiProps",
+      "type": "object"
+    },
+    "KpiWidget": {
+      "additionalProperties": false,
+      "description": "指标卡组件。``binding`` 为空表示还没有选数据，草稿允许，保存时拒绝。",
+      "properties": {
+        "binding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KpiBinding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/KpiProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "kpi",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "KpiWidget",
+      "type": "object"
+    },
+    "PageDef": {
+      "additionalProperties": false,
+      "description": "一个页签。组件按数组顺序排列，换行由前端处理。",
+      "properties": {
+        "id": {
+          "pattern": "^pg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "widgets": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "action": "#/$defs/ActionWidget",
+                "chart": "#/$defs/ChartWidget",
+                "donut": "#/$defs/DonutWidget",
+                "filter_bar": "#/$defs/FilterBarWidget",
+                "heading": "#/$defs/HeadingWidget",
+                "kpi": "#/$defs/KpiWidget",
+                "search_box": "#/$defs/SearchBoxWidget",
+                "segment_filter": "#/$defs/SegmentFilterWidget",
+                "select_filter": "#/$defs/SelectFilterWidget",
+                "table": "#/$defs/TableWidget",
+                "text": "#/$defs/TextWidget"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HeadingWidget"
+              },
+              {
+                "$ref": "#/$defs/TextWidget"
+              },
+              {
+                "$ref": "#/$defs/KpiWidget"
+              },
+              {
+                "$ref": "#/$defs/ChartWidget"
+              },
+              {
+                "$ref": "#/$defs/DonutWidget"
+              },
+              {
+                "$ref": "#/$defs/TableWidget"
+              },
+              {
+                "$ref": "#/$defs/FilterBarWidget"
+              },
+              {
+                "$ref": "#/$defs/SelectFilterWidget"
+              },
+              {
+                "$ref": "#/$defs/SegmentFilterWidget"
+              },
+              {
+                "$ref": "#/$defs/SearchBoxWidget"
+              },
+              {
+                "$ref": "#/$defs/ActionWidget"
+              }
+            ]
+          },
+          "maxItems": 200,
+          "title": "Widgets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "PageDef",
+      "type": "object"
+    },
+    "PanelDef": {
+      "additionalProperties": false,
+      "description": "下钻时打开的面板。",
+      "properties": {
+        "id": {
+          "pattern": "^pn_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "widgets": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "action": "#/$defs/ActionWidget",
+                "chart": "#/$defs/ChartWidget",
+                "donut": "#/$defs/DonutWidget",
+                "filter_bar": "#/$defs/FilterBarWidget",
+                "heading": "#/$defs/HeadingWidget",
+                "kpi": "#/$defs/KpiWidget",
+                "search_box": "#/$defs/SearchBoxWidget",
+                "segment_filter": "#/$defs/SegmentFilterWidget",
+                "select_filter": "#/$defs/SelectFilterWidget",
+                "table": "#/$defs/TableWidget",
+                "text": "#/$defs/TextWidget"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HeadingWidget"
+              },
+              {
+                "$ref": "#/$defs/TextWidget"
+              },
+              {
+                "$ref": "#/$defs/KpiWidget"
+              },
+              {
+                "$ref": "#/$defs/ChartWidget"
+              },
+              {
+                "$ref": "#/$defs/DonutWidget"
+              },
+              {
+                "$ref": "#/$defs/TableWidget"
+              },
+              {
+                "$ref": "#/$defs/FilterBarWidget"
+              },
+              {
+                "$ref": "#/$defs/SelectFilterWidget"
+              },
+              {
+                "$ref": "#/$defs/SegmentFilterWidget"
+              },
+              {
+                "$ref": "#/$defs/SearchBoxWidget"
+              },
+              {
+                "$ref": "#/$defs/ActionWidget"
+              }
+            ]
+          },
+          "maxItems": 20,
+          "title": "Widgets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "PanelDef",
+      "type": "object"
+    },
+    "SearchBoxWidget": {
+      "additionalProperties": false,
+      "description": "检索框组件。",
+      "properties": {
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/VariableProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "search_box",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "SearchBoxWidget",
+      "type": "object"
+    },
+    "SegmentFilterWidget": {
+      "additionalProperties": false,
+      "description": "分段筛选组件。",
+      "properties": {
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/VariableProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "segment_filter",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "SegmentFilterWidget",
+      "type": "object"
+    },
+    "SelectFilterWidget": {
+      "additionalProperties": false,
+      "description": "下拉筛选组件。",
+      "properties": {
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/VariableProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "select_filter",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "SelectFilterWidget",
+      "type": "object"
+    },
+    "TableBinding": {
+      "additionalProperties": false,
+      "description": "表格绑定一组输出作为列。",
+      "properties": {
+        "columns": {
+          "items": {
+            "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+            "type": "string"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array"
+        },
+        "plan_id": {
+          "pattern": "^pl_[A-Za-z0-9_]{1,60}$",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "rows": {
+          "const": "groups",
+          "title": "Rows",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan_id",
+        "rows",
+        "columns"
+      ],
+      "title": "TableBinding",
+      "type": "object"
+    },
+    "TableProps": {
+      "additionalProperties": false,
+      "description": "表格。设了 ``row_action_label`` 才显示行内按钮。",
+      "properties": {
+        "amount_bold": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Bold"
+        },
+        "density": {
+          "anyOf": [
+            {
+              "enum": [
+                "cozy",
+                "compact"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Density"
+        },
+        "highlight_variable_id": {
+          "anyOf": [
+            {
+              "pattern": "^va_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Highlight Variable Id"
+        },
+        "page_size": {
+          "anyOf": [
+            {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page Size"
+        },
+        "row_action_label": {
+          "anyOf": [
+            {
+              "maxLength": 12,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Row Action Label"
+        },
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "TableProps",
+      "type": "object"
+    },
+    "TableWidget": {
+      "additionalProperties": false,
+      "description": "表格组件。",
+      "properties": {
+        "binding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TableBinding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/TableProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "table",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "TableWidget",
+      "type": "object"
+    },
+    "TextProps": {
+      "additionalProperties": false,
+      "description": "说明文字，只作纯文本显示。",
+      "properties": {
+        "text": {
+          "maxLength": 2000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "TextProps",
+      "type": "object"
+    },
+    "TextWidget": {
+      "additionalProperties": false,
+      "description": "文字组件。",
+      "properties": {
+        "id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/TextProps"
+        },
+        "span": {
+          "maximum": 12,
+          "minimum": 3,
+          "title": "Span",
+          "type": "integer"
+        },
+        "type": {
+          "const": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "v": {
+          "const": 1,
+          "default": 1,
+          "title": "V",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "span",
+        "type",
+        "props"
+      ],
+      "title": "TextWidget",
+      "type": "object"
+    },
+    "VariableProps": {
+      "additionalProperties": false,
+      "description": "绑定单个变量的控件。",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "placeholder": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Placeholder"
+        },
+        "variable_id": {
+          "pattern": "^va_[A-Za-z0-9_]{1,60}$",
+          "title": "Variable Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "variable_id"
+      ],
+      "title": "VariableProps",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "页面定义整体。",
+  "properties": {
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/PageDef"
+      },
+      "maxItems": 20,
+      "title": "Pages",
+      "type": "array"
+    },
+    "panels": {
+      "items": {
+        "$ref": "#/$defs/PanelDef"
+      },
+      "maxItems": 20,
+      "title": "Panels",
+      "type": "array"
+    },
+    "schema": {
+      "const": "tao.page/1.0",
+      "title": "Schema",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "PageDoc",
+  "type": "object"
+}

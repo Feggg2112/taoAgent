@@ -18,3 +18,7 @@ config/models.json
 config/*.tmp
 .env
 .env.*
+
+deploy/tao/secrets/
+.pnpm-store/
+**/.env*

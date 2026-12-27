@@ -1,0 +1,714 @@
+{
+  "$defs": {
+    "AbsoluteWindow": {
+      "additionalProperties": false,
+      "description": "固定时间，例如点击图表中的 2026-10。``at`` 是最后一个周期。",
+      "properties": {
+        "at": {
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?|-Q[1-4]|-W\\d{2})?$",
+          "title": "At",
+          "type": "string"
+        },
+        "length": {
+          "default": 1,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Length",
+          "type": "integer"
+        },
+        "unit": {
+          "enum": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "at"
+      ],
+      "title": "AbsoluteWindow",
+      "type": "object"
+    },
+    "BoardScope": {
+      "additionalProperties": false,
+      "description": "变量对所有页生效。",
+      "properties": {
+        "kind": {
+          "const": "board",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "BoardScope",
+      "type": "object"
+    },
+    "GoToPage": {
+      "additionalProperties": false,
+      "description": "切换页签。",
+      "properties": {
+        "action": {
+          "const": "go_to_page",
+          "title": "Action",
+          "type": "string"
+        },
+        "page_id": {
+          "pattern": "^pg_[A-Za-z0-9_]{1,60}$",
+          "title": "Page Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "page_id"
+      ],
+      "title": "GoToPage",
+      "type": "object"
+    },
+    "MemberVariable": {
+      "additionalProperties": false,
+      "description": "成员变量。",
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "id": {
+          "pattern": "^va_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "members_from": {
+          "$ref": "#/$defs/MembersFrom"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "board": "#/$defs/BoardScope",
+              "page": "#/$defs/PageScope"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BoardScope"
+            },
+            {
+              "$ref": "#/$defs/PageScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "targets": {
+          "items": {
+            "$ref": "#/$defs/Target"
+          },
+          "maxItems": 200,
+          "title": "Targets",
+          "type": "array"
+        },
+        "type": {
+          "const": "member",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "scope",
+        "type",
+        "members_from"
+      ],
+      "title": "MemberVariable",
+      "type": "object"
+    },
+    "MembersFrom": {
+      "additionalProperties": false,
+      "description": "候选值取自哪份计划的哪个参数。",
+      "properties": {
+        "param_id": {
+          "pattern": "^pa_[A-Za-z0-9_]{1,60}$",
+          "title": "Param Id",
+          "type": "string"
+        },
+        "plan_id": {
+          "pattern": "^pl_[A-Za-z0-9_]{1,60}$",
+          "title": "Plan Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan_id",
+        "param_id"
+      ],
+      "title": "MembersFrom",
+      "type": "object"
+    },
+    "OpenPanel": {
+      "additionalProperties": false,
+      "description": "打开下钻面板。",
+      "properties": {
+        "action": {
+          "const": "open_panel",
+          "title": "Action",
+          "type": "string"
+        },
+        "back": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PanelBack"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "map": {
+          "items": {
+            "$ref": "#/$defs/PanelMap"
+          },
+          "maxItems": 20,
+          "title": "Map",
+          "type": "array"
+        },
+        "panel_id": {
+          "pattern": "^pn_[A-Za-z0-9_]{1,60}$",
+          "title": "Panel Id",
+          "type": "string"
+        },
+        "title_output": {
+          "anyOf": [
+            {
+              "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title Output"
+        }
+      },
+      "required": [
+        "action",
+        "panel_id"
+      ],
+      "title": "OpenPanel",
+      "type": "object"
+    },
+    "PageScope": {
+      "additionalProperties": false,
+      "description": "变量只对一页生效，不能控制其他页的组件。",
+      "properties": {
+        "kind": {
+          "const": "page",
+          "title": "Kind",
+          "type": "string"
+        },
+        "page_id": {
+          "pattern": "^pg_[A-Za-z0-9_]{1,60}$",
+          "title": "Page Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "page_id"
+      ],
+      "title": "PageScope",
+      "type": "object"
+    },
+    "PanelBack": {
+      "additionalProperties": false,
+      "description": "关闭面板后焦点回到哪个组件。",
+      "properties": {
+        "focus_widget_id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Focus Widget Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "focus_widget_id"
+      ],
+      "title": "PanelBack",
+      "type": "object"
+    },
+    "PanelMap": {
+      "additionalProperties": false,
+      "description": "把行内的输出或来源组件当前的参数，传给面板里的组件。两者必须且只能有一个。",
+      "properties": {
+        "from_output": {
+          "anyOf": [
+            {
+              "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Output"
+        },
+        "from_param": {
+          "anyOf": [
+            {
+              "pattern": "^pa_[A-Za-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Param"
+        },
+        "param_id": {
+          "pattern": "^pa_[A-Za-z0-9_]{1,60}$",
+          "title": "Param Id",
+          "type": "string"
+        },
+        "widget_id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Widget Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "widget_id",
+        "param_id"
+      ],
+      "title": "PanelMap",
+      "type": "object"
+    },
+    "Refresh": {
+      "additionalProperties": false,
+      "description": "用当前变量重新取数。",
+      "properties": {
+        "action": {
+          "const": "refresh",
+          "title": "Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "Refresh",
+      "type": "object"
+    },
+    "RelativeWindow": {
+      "additionalProperties": false,
+      "description": "相对时间。``offset`` 是最后一个周期，``length`` 从它往前数，含它本身。",
+      "properties": {
+        "length": {
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Length",
+          "type": "integer"
+        },
+        "offset": {
+          "maximum": 1200,
+          "minimum": -1200,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "unit": {
+          "enum": [
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "offset",
+        "length"
+      ],
+      "title": "RelativeWindow",
+      "type": "object"
+    },
+    "ResetVariables": {
+      "additionalProperties": false,
+      "description": "恢复默认值。",
+      "properties": {
+        "action": {
+          "const": "reset_variables",
+          "title": "Action",
+          "type": "string"
+        },
+        "variable_ids": {
+          "items": {
+            "pattern": "^va_[A-Za-z0-9_]{1,60}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Variable Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "action",
+        "variable_ids"
+      ],
+      "title": "ResetVariables",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "description": "一条交互规则。",
+      "properties": {
+        "do": {
+          "discriminator": {
+            "mapping": {
+              "go_to_page": "#/$defs/GoToPage",
+              "open_panel": "#/$defs/OpenPanel",
+              "refresh": "#/$defs/Refresh",
+              "reset_variables": "#/$defs/ResetVariables",
+              "set_variable": "#/$defs/SetVariable"
+            },
+            "propertyName": "action"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SetVariable"
+            },
+            {
+              "$ref": "#/$defs/ResetVariables"
+            },
+            {
+              "$ref": "#/$defs/OpenPanel"
+            },
+            {
+              "$ref": "#/$defs/Refresh"
+            },
+            {
+              "$ref": "#/$defs/GoToPage"
+            }
+          ],
+          "title": "Do"
+        },
+        "id": {
+          "pattern": "^ir_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "on": {
+          "$ref": "#/$defs/Trigger"
+        }
+      },
+      "required": [
+        "id",
+        "on",
+        "do"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "SearchVariable": {
+      "additionalProperties": false,
+      "description": "检索变量。",
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "id": {
+          "pattern": "^va_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "board": "#/$defs/BoardScope",
+              "page": "#/$defs/PageScope"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BoardScope"
+            },
+            {
+              "$ref": "#/$defs/PageScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "targets": {
+          "items": {
+            "$ref": "#/$defs/Target"
+          },
+          "maxItems": 200,
+          "title": "Targets",
+          "type": "array"
+        },
+        "type": {
+          "const": "search",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "scope",
+        "type"
+      ],
+      "title": "SearchVariable",
+      "type": "object"
+    },
+    "SetVariable": {
+      "additionalProperties": false,
+      "description": "用被点中的那一行的输出给变量赋值。``toggle`` 为真时，再点一次取消。",
+      "properties": {
+        "action": {
+          "const": "set_variable",
+          "title": "Action",
+          "type": "string"
+        },
+        "from_output": {
+          "pattern": "^ou_[A-Za-z0-9_]{1,60}$",
+          "title": "From Output",
+          "type": "string"
+        },
+        "toggle": {
+          "default": false,
+          "title": "Toggle",
+          "type": "boolean"
+        },
+        "variable_id": {
+          "pattern": "^va_[A-Za-z0-9_]{1,60}$",
+          "title": "Variable Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "variable_id",
+        "from_output"
+      ],
+      "title": "SetVariable",
+      "type": "object"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "description": "变量控制哪个组件的哪个参数。没列出的组件不受影响。",
+      "properties": {
+        "param_id": {
+          "pattern": "^pa_[A-Za-z0-9_]{1,60}$",
+          "title": "Param Id",
+          "type": "string"
+        },
+        "widget_id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Widget Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "widget_id",
+        "param_id"
+      ],
+      "title": "Target",
+      "type": "object"
+    },
+    "TimeVariable": {
+      "additionalProperties": false,
+      "description": "时间变量。",
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RelativeWindow"
+            },
+            {
+              "$ref": "#/$defs/AbsoluteWindow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "id": {
+          "pattern": "^va_[A-Za-z0-9_]{1,60}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "scope": {
+          "discriminator": {
+            "mapping": {
+              "board": "#/$defs/BoardScope",
+              "page": "#/$defs/PageScope"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BoardScope"
+            },
+            {
+              "$ref": "#/$defs/PageScope"
+            }
+          ],
+          "title": "Scope"
+        },
+        "targets": {
+          "items": {
+            "$ref": "#/$defs/Target"
+          },
+          "maxItems": 200,
+          "title": "Targets",
+          "type": "array"
+        },
+        "type": {
+          "const": "time_window",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "scope",
+        "type"
+      ],
+      "title": "TimeVariable",
+      "type": "object"
+    },
+    "Trigger": {
+      "additionalProperties": false,
+      "description": "由哪个组件的什么事件触发。",
+      "properties": {
+        "event": {
+          "enum": [
+            "select",
+            "row_action",
+            "reset",
+            "click"
+          ],
+          "title": "Event",
+          "type": "string"
+        },
+        "widget_id": {
+          "pattern": "^wg_[A-Za-z0-9_]{1,60}$",
+          "title": "Widget Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "widget_id",
+        "event"
+      ],
+      "title": "Trigger",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "交互定义整体。",
+  "properties": {
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "maxItems": 100,
+      "title": "Rules",
+      "type": "array"
+    },
+    "schema": {
+      "const": "tao.interaction/1.0",
+      "title": "Schema",
+      "type": "string"
+    },
+    "variables": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "member": "#/$defs/MemberVariable",
+            "search": "#/$defs/SearchVariable",
+            "time_window": "#/$defs/TimeVariable"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/MemberVariable"
+          },
+          {
+            "$ref": "#/$defs/SearchVariable"
+          },
+          {
+            "$ref": "#/$defs/TimeVariable"
+          }
+        ]
+      },
+      "maxItems": 50,
+      "title": "Variables",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema"
+  ],
+  "title": "Interaction",
+  "type": "object"
+}

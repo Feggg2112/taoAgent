@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN" data-accent="violet" data-mode="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>Tao Agent</title>
+    <script>
+      // 首屏渲染前先套用上次的主题，避免深色模式刷新时闪白。正式的读写规则在 src/stores/theme.ts
+      ;(function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('tao:theme:last') || '{}')
+          var root = document.documentElement
+          var dark =
+            saved.mode === 'dark' ||
+            (saved.mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+          if (/^(violet|blue|emerald|amber)$/.test(saved.accent)) root.dataset.accent = saved.accent
+          root.dataset.mode = dark ? 'dark' : 'light'
+          root.classList.toggle('dark', dark)
+        } catch {
+          // 隐私模式读不到存储时使用默认主题
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

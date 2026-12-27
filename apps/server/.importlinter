@@ -1,0 +1,135 @@
+; 模块导入方向，见《架构设计 · 模块与依赖》。违反任意一条，构建失败。
+[importlinter]
+root_package = tao
+include_external_packages = True
+
+[importlinter:contract:query-independent]
+name = 1 query 不依赖助手、任务和会话，停掉 Worker 后仍能取数
+type = forbidden
+source_modules = tao.query
+forbidden_modules =
+    tao.agent
+    tao.tasks
+    tao.conversations
+    tao.boards
+    tao.sharing
+    tao.api
+    tao.worker
+
+[importlinter:contract:agent-no-connection]
+name = 2 agent 不接触连接、凭据和驱动
+type = forbidden
+source_modules = tao.agent
+forbidden_modules =
+    tao.sources
+    sqlalchemy
+    duckdb
+    psycopg
+    pymysql
+    mssql_python
+allow_indirect_imports = True
+
+[importlinter:contract:api-no-agent]
+name = 3 api 不导入 agent 和 worker
+type = forbidden
+source_modules = tao.api
+forbidden_modules =
+    tao.agent
+    tao.worker
+
+[importlinter:contract:engine-only-in-query-and-sources]
+name = 4 只有 query 和 sources 使用 SQLAlchemy 与 DuckDB
+type = forbidden
+source_modules =
+    tao.common
+    tao.accounts
+    tao.audit
+    tao.aiconfig
+    tao.catalog
+    tao.definitions
+    tao.boards
+    tao.sharing
+    tao.tasks
+    tao.conversations
+    tao.handover
+    tao.api
+    tao.agent
+    tao.worker
+forbidden_modules =
+    sqlalchemy
+    duckdb
+allow_indirect_imports = True
+
+[importlinter:contract:single-model-exit]
+name = 5 只有 agent.outbound 导入模型客户端
+type = forbidden
+source_modules =
+    tao.common
+    tao.accounts
+    tao.audit
+    tao.aiconfig
+    tao.sources
+    tao.catalog
+    tao.query
+    tao.definitions
+    tao.boards
+    tao.sharing
+    tao.tasks
+    tao.conversations
+    tao.handover
+    tao.api
+    tao.worker
+forbidden_modules =
+    openai
+    anthropic
+    google
+    pydantic_ai
+    httpx
+allow_indirect_imports = True
+
+[importlinter:contract:agent-ai-view-only]
+name = 6 agent 只能用 catalog 的 AI 视图
+type = forbidden
+source_modules = tao.agent
+forbidden_modules =
+    tao.catalog.admin_view
+    tao.catalog.business_view
+    tao.catalog.policy
+    tao.catalog.decisions
+    tao.catalog.models
+allow_indirect_imports = True
+
+[importlinter:contract:handover-only-from-api]
+name = 7 只有 api 导入 handover
+type = forbidden
+source_modules =
+    tao.common
+    tao.accounts
+    tao.audit
+    tao.aiconfig
+    tao.sources
+    tao.catalog
+    tao.query
+    tao.definitions
+    tao.boards
+    tao.sharing
+    tao.tasks
+    tao.conversations
+    tao.agent
+    tao.worker
+forbidden_modules = tao.handover
+
+[importlinter:contract:layers]
+name = 8 其余模块按方向导入
+type = layers
+layers =
+    tao.api | tao.worker
+    tao.handover | tao.agent
+    tao.sharing | tao.conversations
+    tao.boards | tao.tasks
+    tao.query
+    tao.catalog
+    tao.sources | tao.accounts | tao.aiconfig
+    tao.audit
+    tao.definitions
+    tao.common

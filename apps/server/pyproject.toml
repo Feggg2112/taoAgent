@@ -1,0 +1,47 @@
+[project]
+name = "tao-server"
+version = "0.1.0"
+description = "Tao Agent 第五期后端：Web 与 Worker 共用一份代码，依赖按进程分组安装"
+requires-python = "==3.13.*"
+# 这里只放 Web 与 Worker 都要用的依赖。模型 SDK 只在 worker 组，Web 镜像里因此找不到它。
+dependencies = [
+  "django>=6.1,<6.2",
+  "django-ninja>=1.8,<2",
+  "pydantic>=2.14,<3",
+  "uvicorn>=0.58,<1",
+  "psycopg[binary,pool]>=3.3,<4",
+  "sqlalchemy>=2.1,<2.2",
+  "pymysql>=1.2,<2",
+  "mssql-python>=1.20,<2",
+  "duckdb>=2.0,<3",
+  "cryptography>=51",
+  "argon2-cffi>=25.1",
+]
+
+[dependency-groups]
+worker = [
+  "pydantic-ai-slim[openai,anthropic,google]>=2.84,<3",
+  "python-calamine>=0.11,<1",
+  "pyarrow>=27,<28",
+]
+dev = [
+  "import-linter>=2.18,<3",
+  "ruff>=0.17,<1",
+  # 只用于生成 .xls、.xlsx 测试样本，运行时不依赖
+  "openpyxl>=3.1,<4",
+  "xlwt>=1.3,<2",
+]
+
+[tool.uv]
+package = false
+default-groups = []
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["tao/schema/sql"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "ASYNC"]
+# E501：中文按两个字符宽计算，长度交给 ruff format 处理代码部分
+ignore = ["DJ001", "DJ008", "DJ012", "E501"]

@@ -47,6 +47,22 @@ jobs:
       - name: Build
         run: pnpm build
 
+  server:
+    name: Tao Server (Python 3.13)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dev image
+        run: docker build -t tao-server-dev --target dev apps/server
+      - name: Lint, import rules and contract
+        run: make lint-server
+      - name: Run unit tests
+        run: apps/server/bin/dev python manage.py test tests
+      - name: Build runtime images
+        run: |
+          docker build --target web apps/server
+          docker build --target worker apps/server
+
   docker:
     name: Docker Build
     runs-on: ubuntu-latest

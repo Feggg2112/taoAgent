@@ -1,0 +1,51 @@
+/*
+ * 四类状态色与展示字体，色值取自《视觉设计说明 · 语义状态色》。
+ * packages/ui 的主题变量里没有这几组，补在这里。Tailwind 里写作 bg-ok text-ok-ink border-ok-line。
+ */
+:root {
+  --as-ok-bg: #eefaf6;
+  --as-ok-ink: #0c6e55;
+  --as-ok-bd: #b8e7d9;
+  --as-warn-bg: #fff8eb;
+  --as-warn-ink: #9a5204;
+  --as-warn-bd: #f4d7a1;
+  --as-danger-bg: #fff3f2;
+  --as-danger-ink: #b4363c;
+  --as-danger-bd: #f7ccc8;
+  --as-info-bg: color-mix(in srgb, var(--c3) 10%, var(--card));
+  --as-info-ink: #0b6e82;
+  --as-info-bd: color-mix(in srgb, var(--c3) 34%, var(--border));
+  --font-display:
+    'PingFang SC', 'SF Pro Display', 'Hiragino Sans GB', 'HarmonyOS Sans SC', 'MiSans',
+    'Alibaba PuHuiTi 3.0', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+}
+
+[data-mode='dark'] {
+  --as-ok-bg: #112d27;
+  --as-ok-ink: #5be0bc;
+  --as-ok-bd: #1e5347;
+  --as-warn-bg: #312412;
+  --as-warn-ink: #f8c776;
+  --as-warn-bd: #5c421d;
+  --as-danger-bg: #331a21;
+  --as-danger-ink: #ff9fa4;
+  --as-danger-bd: #5f2c38;
+  --as-info-bg: #122936;
+  --as-info-ink: #67dcf0;
+  --as-info-bd: #1f4c63;
+}
+
+@theme inline {
+  --color-ok: var(--as-ok-bg);
+  --color-ok-ink: var(--as-ok-ink);
+  --color-ok-line: var(--as-ok-bd);
+  --color-warn: var(--as-warn-bg);
+  --color-warn-ink: var(--as-warn-ink);
+  --color-warn-line: var(--as-warn-bd);
+  --color-danger: var(--as-danger-bg);
+  --color-danger-ink: var(--as-danger-ink);
+  --color-danger-line: var(--as-danger-bd);
+  --color-info: var(--as-info-bg);
+  --color-info-ink: var(--as-info-ink);
+  --color-info-line: var(--as-info-bd);
+}

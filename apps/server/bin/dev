@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# 在开发镜像里执行命令，源码直接挂载。每次使用独立的测试库，可以同时运行多个。
+# 例：apps/server/bin/dev python manage.py test tests.test_ids
+#
+# 本机 Docker 内存有限，还要留给四个样本库，所以同时最多运行 TAO_DEV_SLOTS 个容器（缺省 4），
+# 其余排队等待，每个容器限 768 MB。超出时不会挤掉样本库。
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+slots="${TMPDIR:-/tmp}/tao-dev-slots"
+mkdir -p "$slots"
+slot=""
+release() { [ -n "$slot" ] && rm -rf "$slot"; return 0; }
+trap release EXIT INT TERM
+while [ -z "$slot" ]; do
+  for i in $(seq 1 "${TAO_DEV_SLOTS:-4}"); do
+    if mkdir "$slots/$i" 2>/dev/null; then
+      slot="$slots/$i"; echo $$ > "$slot/pid"; break
+    fi
+    # 上次被强制结束的进程留下的占位，进程不在了就收回
+    pid="$(cat "$slots/$i/pid" 2>/dev/null || true)"
+    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then rm -rf "$slots/$i"; fi
+  done
+  [ -n "$slot" ] || sleep 0.5
+done
+docker network inspect tao-dev >/dev/null 2>&1 || docker network create tao-dev >/dev/null 2>&1 || true
+if ! docker inspect -f '{{.State.Running}}' tao-testdb 2>/dev/null | grep -q true; then
+  docker start tao-testdb >/dev/null 2>&1 || docker run -d --name tao-testdb --network tao-dev \
+    --network-alias testdb --tmpfs /var/lib/postgresql -e POSTGRES_PASSWORD=test-only \
+    postgres:18-alpine -c fsync=off -c full_page_writes=off -c max_connections=400 >/dev/null 2>&1 || true
+  until docker exec tao-testdb pg_isready -q -h 127.0.0.1 -U postgres; do sleep 0.3; done
+fi
+docker run --rm -i --memory 768m --cpus 4 --network tao-dev -v "$root":/repo -w /repo/apps/server \
+  -e TAO_TEST_DB="test_tao_$$_$RANDOM" -e DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-tao.settings.test}" \
+  --add-host host.docker.internal:host-gateway -e TAO_SAMPLES="${TAO_SAMPLES:-}" \
+  -e TAO_BUSINESS_NOW="${TAO_BUSINESS_NOW:-}" tao-server-dev "$@"

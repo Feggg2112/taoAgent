@@ -1,7 +1,11 @@
 API_DIR := apps/api
 PYTHON ?= $(if $(wildcard $(API_DIR)/.venv/bin/python),.venv/bin/python,python3)
 
-.PHONY: install install-api install-web dev-api dev-web build lint lint-api lint-web format typecheck test-api e2e e2e-csv docker-build docker-up docker-dev docker-down
+SERVER := apps/server/bin/dev
+TAO := docker compose -f docker-compose.tao.yml
+
+.PHONY: install install-api install-web dev-api dev-web build lint lint-api lint-web format typecheck test-api e2e e2e-csv docker-build docker-up docker-dev docker-down \
+	lint-server test-server contract tao-secrets tao-up tao-down
 
 install: install-api install-web
 
@@ -26,7 +30,7 @@ lint-api:
 lint-web:
 	pnpm lint && pnpm format:check
 
-lint: lint-api lint-web
+lint: lint-api lint-web lint-server
 
 format:
 	cd $(API_DIR) && $(PYTHON) -m ruff format app tests
@@ -55,3 +59,24 @@ docker-dev:
 
 docker-down:
 	docker compose down
+
+# ---- 第五期 Tao Agent ----
+lint-server:
+	$(SERVER) sh -c 'ruff check . && ruff format --check . && lint-imports && python manage.py export_contract --check'
+
+# 只跑受影响的模块：make test-server T="tests.test_common tests.test_schema"
+test-server:
+	$(SERVER) python manage.py test $(T)
+
+contract:
+	$(SERVER) python manage.py export_contract
+	pnpm --filter @tao/studio contract:types
+
+tao-secrets:
+	python3 deploy/tao/init_secrets.py
+
+tao-up:
+	$(TAO) up -d --build
+
+tao-down:
+	$(TAO) down
