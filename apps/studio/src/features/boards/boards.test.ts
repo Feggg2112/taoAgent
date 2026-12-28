@@ -223,7 +223,7 @@ describe('BoardsListView 看板列表与归档恢复（P-13/P-14）', () => {
 })
 
 describe('BoardDraftView 草稿口径确认、核对与保存门禁', () => {
-  it('存在阻断项时禁用保存按钮，展示 changed_from 对比；带 If-Match 确认口径后解锁并可带 Idempotency-Key 保存', async () => {
+  it('存在阻断项时从保存入口查看原因，展示 changed_from 对比；带 If-Match 确认口径后解锁并可带 Idempotency-Key 保存', async () => {
     const refundBoard = mockState.boards.find((b) => b.detail.id === 'bd_refund_check')!
     refundBoard.draft.explanations[0]!.lines = [
       {
@@ -292,14 +292,32 @@ describe('BoardDraftView 草稿口径确认、核对与保存门禁', () => {
     const { wrapper, router } = await mountRoute('/boards/bd_refund_check/edit')
 
     await vi.waitFor(() => {
-      expect(wrapper.find('[data-draft-blockers]').exists()).toBe(true)
+      expect(wrapper.find('[data-draft-blockers-trigger]').exists()).toBe(true)
     })
 
-    // 有阻断项时状态徽标以 blockers 为准，保存版本按钮禁用
-    expect(wrapper.find('[data-draft-status-badge]').text()).toContain('1 项阻断')
-    expect(wrapper.find('[data-draft-save-btn]').attributes('disabled')).toBeDefined()
-    expect(wrapper.find('[data-blocker-code="CALIBER_UNCONFIRMED"]').exists()).toBe(true)
+    expect(wrapper.find('[data-rail="chat"]').attributes('aria-pressed')).toBe('true')
+    await wrapper.find('[data-rail="palette"]').trigger('click')
+    expect(wrapper.find('[data-rail="chat"]').attributes('aria-pressed')).toBe('false')
+    expect(wrapper.find('[data-rail="palette"]').attributes('aria-pressed')).toBe('true')
+    await wrapper.find('[data-rail="palette"]').trigger('click')
+    expect(wrapper.find('[data-rail="palette"]').attributes('aria-pressed')).toBe('false')
+    await wrapper.find('[data-draft-mode-preview]').trigger('click')
+    expect(wrapper.find('[data-editor-preview-host]').exists()).toBe(true)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(wrapper.find('[data-editor-preview-host]').exists()).toBe(false)
 
+    // 阻断原因只在按需打开的弹窗中展示，不占用画布，也不能触发正式保存。
+    expect(wrapper.find('[data-draft-status-badge]').text()).toContain('1 项阻断')
+    expect(wrapper.find('[data-draft-save-btn]').exists()).toBe(false)
+    expect(wrapper.find('[data-caliber-panel]').exists()).toBe(false)
+    expect(document.querySelector('[data-draft-blockers]')).toBeNull()
+    await wrapper.find('[data-draft-blockers-trigger]').trigger('click')
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-blocker-code="CALIBER_UNCONFIRMED"]')).not.toBeNull()
+    })
+    document.querySelector<HTMLButtonElement>('[data-blocker-code="CALIBER_UNCONFIRMED"] button')!.click()
+    await flushPromises()
     // 展示 changed_from 变更对比
     expect(wrapper.find('[data-caliber-diff]').text()).toContain('申请金额')
     expect(wrapper.find('[data-caliber-diff]').text()).toContain('退款金额')

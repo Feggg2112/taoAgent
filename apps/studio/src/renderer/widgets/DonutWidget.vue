@@ -7,13 +7,14 @@
  * 支持 `highlight_variable_id` 联动高亮与点击触发 `select` 交互。
  */
 
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import type { ECElementEvent, EChartsCoreOption } from 'echarts/core'
+import { computed } from 'vue'
+import type { EChartsCoreOption } from 'echarts/core'
 import type { DonutWidget } from '@/protocol'
 import WidgetFrame from '../components/WidgetFrame.vue'
-import { echarts, escapeTooltipText, initSvgChart } from '../echarts'
+import SvgPlot from '../components/SvgPlot.vue'
+import { escapeTooltipText } from '../echarts'
 import { formatCell, rowToRecord, toChartNumber } from '../format'
-import { orderedChords, readChartThemePalette, useThemeRevision } from '../theme'
+import { orderedChords, readChartThemePalette } from '../theme'
 import { useRendererRuntime, type ParamMap } from '../types'
 import { usePlanQuery } from '../usePlanQuery'
 
@@ -53,11 +54,6 @@ const query = usePlanQuery({
 const highlightedValues = computed(() =>
   runtime.interaction.getHighlightValues(props.widget.props.highlight_variable_id),
 )
-
-const themeRevision = useThemeRevision()
-const chartEl = ref<HTMLElement | null>(null)
-let chartInstance: echarts.ECharts | null = null
-let resizeObserver: ResizeObserver | null = null
 
 const donutMeta = computed(() => {
   const data = query.data.value
@@ -107,11 +103,11 @@ function handleSelectRow(rowIndex: number): void {
   })
 }
 
-function buildOption(): EChartsCoreOption | null {
+function buildOption(el: HTMLElement): EChartsCoreOption | null {
   const meta = donutMeta.value
   if (!meta) return null
 
-  const palette = readChartThemePalette(chartEl.value)
+  const palette = readChartThemePalette(el)
   const chords = orderedChords(palette, 'c1')
   const activeHighlights = highlightedValues.value
   const hasHighlight = activeHighlights.length > 0
@@ -184,52 +180,6 @@ function buildOption(): EChartsCoreOption | null {
     ],
   }
 }
-
-function disposeChart(): void {
-  resizeObserver?.disconnect()
-  resizeObserver = null
-  chartInstance?.dispose()
-  chartInstance = null
-}
-
-function syncChart(): void {
-  const el = chartEl.value
-  const option = buildOption()
-  if (!el || !option) {
-    disposeChart()
-    return
-  }
-
-  if (!chartInstance) {
-    chartInstance = initSvgChart(el, 260)
-    chartInstance.on('click', (params: ECElementEvent) => {
-      if (typeof params.dataIndex === 'number') {
-        handleSelectRow(params.dataIndex)
-      }
-    })
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => {
-        if (chartInstance && el.clientWidth > 0 && el.clientHeight > 0) {
-          chartInstance.resize()
-        }
-      })
-      resizeObserver.observe(el)
-    }
-  }
-  chartInstance.setOption(option, true)
-}
-
-watch(
-  [chartEl, donutMeta, highlightedValues, themeRevision, () => props.widget.props],
-  () => {
-    void nextTick(() => syncChart())
-  },
-  { immediate: true, deep: true },
-)
-
-onBeforeUnmount(() => {
-  disposeChart()
-})
 </script>
 
 <template>
@@ -263,12 +213,11 @@ onBeforeUnmount(() => {
     </template>
 
     <div class="relative flex flex-col">
-      <div
-        ref="chartEl"
+      <SvgPlot
+        :build-option="buildOption"
         data-testid="donut-container"
-        class="h-[260px] w-full"
-        role="img"
         :aria-label="widget.props.title"
+        @select-row="handleSelectRow"
       />
       <div v-if="sliceItems.length" class="sr-only">
         <button

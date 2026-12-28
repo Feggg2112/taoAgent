@@ -5,6 +5,7 @@ RUN corepack enable
 WORKDIR /workspace
 
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY patches/rinova-privacy.patch ./patches/
 COPY packages/ui/package.json ./packages/ui/
 COPY apps/web/package.json ./apps/web/
 COPY e2e/package.json ./e2e/

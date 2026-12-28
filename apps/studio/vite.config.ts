@@ -5,12 +5,18 @@ import { msw } from 'msw/vite'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_')
   const mock = env.VITE_MOCK === '1'
   return {
+    cacheDir: process.env.TAO_LOCAL_VITE ? 'node_modules/.vite-tao-local-private' : undefined,
     // 编译期常量：正式构建时整段模拟代码会被删掉
-    define: { __MOCK__: JSON.stringify(mock) },
+    define: {
+      __MOCK__: JSON.stringify(mock),
+      __LOCAL_ACCOUNTS__: JSON.stringify(
+        command === 'serve' && mode === 'development' && !mock && process.env.TAO_LOCAL_VITE === '1',
+      ),
+    },
     plugins: [
       vue(),
       tailwindcss(),

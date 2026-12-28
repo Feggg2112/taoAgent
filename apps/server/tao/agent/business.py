@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -26,11 +27,13 @@ from tao.agent.outbound import (
     ToolSpec,
     sanitize_query_result_for_model,
 )
+from tao.agent.progress import ProcessTrace
 from tao.aiconfig.service import ResolvedModel
 from tao.catalog import ai_view
 from tao.catalog.ai_view import AiCatalog
 from tao.common.errors import Problem
 from tao.common.ids import encode_id
+from tao.definitions.analysis import Analysis
 
 #: 一轮对话任务的模型请求与工具调用上限（见《共用任务机制 · 上限》）
 MAX_MODEL_CALLS_PER_TURN = 30
@@ -40,7 +43,7 @@ MAX_UNGROUNDED_NUMBER_RETRIES = 2
 MAX_SCOPE_REBUILDS = 3
 
 #: 无汇总授权且两次重写仍含无出处数字时使用的固定安全文案（不含任何数字）
-FIXED_NO_DATA_FALLBACK_TEXT = "已完成核对并更新页面结果，具体数值请直接查看页面与下方结果卡片。"
+FIXED_NO_DATA_FALLBACK_TEXT = "当前无法提供有依据的数值，请以核对状态和画布实际显示为准。"
 
 #: 业务助手固定系统指令（写在代码里，绝不含任何来源名称或结构信息）
 BUSINESS_SYSTEM_PROMPT = (
@@ -51,8 +54,62 @@ BUSINESS_SYSTEM_PROMPT = (
     "3. 缺少已确认的表关系、表业务标识未核实或结构变化时，调用 request_relation 登记待办；仅暂停受影响的问题，可独立回答的问题继续推进。\n"
     "4. 查询目录查不到或未开放的字段一律统一回答“没有找到可用的数据”，绝不推测、不证实未开放字段是否存在。\n"
     "5. 当 model_data_level 为 none 时，你看不到任何数据数值，严禁在回复中编造或写出具体金额和数量，只做文字说明并引导用户查看页面和结果卡片。\n"
-    "6. 不得要求执行 SQL，不得透露未授权内容。"
+    "6. 不得要求执行 SQL，不得透露未授权内容。\n"
+    "7. 提交前用 describe_tables 取 source、表 id 和 grain。保持已确认口径、范围和原字段绑定，"
+    "不得伪造 confirmed。金额直取用口径 value.input 绑定原字段，metrics 引用 caliber_id，行数用 count_rows。\n"
+    "口径校验返回 CALIBER_UNCONFIRMED 时，先核对已确认的编号和绑定，确需确认再用 ask_user 的"
+    " options[].caliber_spec 提供 analysis 和 caliber_id，由服务端生成说明。\n"
+    "同一分析中并列且无歧义的口径放在一次 ask_user，用 shared_analysis 传一次完整分析，各选项只写 id、label 和 caliber_id，"
+    "说明可一次确认全部，互斥选择不要合并。已确认的口径不得重复询问。\n"
+    "取数核验不等于展示。需合计时提交 totals=true。首次空白画布核验后调用 edit_page(auto_layout=true)，"
+    "由服务端按已核验输出绑定图表和明细表，不重写计划。只在写入成功后报告已生成，禁止声称有未提供的切换按钮。\n"
+    "8. 只按返回的阶段、路径和规则修正计划，禁止原样重试或换编号绕过限制。"
+    "PLAN_INVALID 不证明数据、业务键、注释或单位有问题。KEY_UNVERIFIED 先核对 base.grain，"
+    "不得猜测原因、次数或要求用户补无关资料。retryable=false 时停止该计划，说明未取得核验结果。"
 )
+
+_ANALYSIS_SCHEMA = Analysis.model_json_schema(by_alias=True)
+_PLAN_ID_PATTERN = _ANALYSIS_SCHEMA["$defs"]["Plan"]["properties"]["id"]["pattern"]
+_PATH_KEYS = frozenset(
+    key
+    for spec in [_ANALYSIS_SCHEMA, *_ANALYSIS_SCHEMA["$defs"].values()]
+    for key in spec.get("properties", {})
+)
+
+
+def plan_path(parts: Sequence[Any]) -> str:
+    """仅返回契约字段和数组索引，不回显额外键、动态字典键或联合类型内部名称。"""
+    safe = ["analysis"]
+    for part in parts:
+        if isinstance(part, int) or part in _PATH_KEYS:
+            safe.append(str(part))
+    return ".".join(safe)
+
+
+def _submission_schema() -> dict[str, Any]:
+    """沿用校验模型的别名与递归引用，引用根必须位于工具参数顶层。"""
+    analysis = Analysis.model_json_schema(by_alias=True)
+    definitions = analysis.pop("$defs")
+    # 确认凭据由服务端按看板回填，模型不生成。
+    definitions["Caliber"]["properties"].pop("confirmed")
+    definitions.pop("CaliberConfirmed")
+    analysis["required"].append("plans")
+    analysis["properties"]["plans"]["minItems"] = 1
+    return {
+        "type": "object",
+        "$defs": definitions,
+        "properties": {
+            "analysis": analysis,
+            "plan_id": {
+                **definitions["Plan"]["properties"]["id"],
+                "description": "须等于目标 plans[].id",
+            },
+            "question_ids": {"type": "array", "items": {"type": "string"}},
+            "params": {"type": "object"},
+        },
+        "required": ["analysis", "plan_id"],
+    }
+
 
 #: 业务助手允许调用的 8 个工具定义（与《04 模型与助手 · 工具》一一对应）
 BUSINESS_TOOLS: tuple[ToolSpec, ...] = (
@@ -122,7 +179,29 @@ BUSINESS_TOOLS: tuple[ToolSpec, ...] = (
                 "kind": {"type": "string", "enum": ["choice", "binding", "missing_input"]},
                 "prompt": {"type": "string"},
                 "question_ids": {"type": "array", "items": {"type": "string"}},
-                "options": {"type": "array", "items": {"type": "object"}},
+                "shared_analysis": {
+                    "type": "object",
+                    "description": "并列口径共用的完整 submit_plan.analysis，互斥方案不传",
+                },
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {"type": "string"},
+                            "label": {"type": "string"},
+                            "caliber_id": {
+                                "type": "string",
+                                "description": "shared_analysis 中对应的口径编号",
+                            },
+                            "caliber_spec": {
+                                "type": "object",
+                                "description": "单选方案独立的 analysis 和 caliber_id",
+                            },
+                        },
+                        "required": ["id", "label"],
+                    },
+                },
                 "free_text": {"type": "boolean"},
             },
             "required": ["kind", "prompt", "question_ids", "options"],
@@ -147,16 +226,7 @@ BUSINESS_TOOLS: tuple[ToolSpec, ...] = (
     ToolSpec(
         name="submit_plan",
         description="提交分析定义与查询计划由服务端执行校验、真实取数与独立核对。",
-        parameters_json_schema={
-            "type": "object",
-            "properties": {
-                "analysis": {"type": "object"},
-                "plan_id": {"type": "string"},
-                "question_ids": {"type": "array", "items": {"type": "string"}},
-                "params": {"type": "object"},
-            },
-            "required": ["analysis", "plan_id"],
-        },
+        parameters_json_schema=_submission_schema(),
     ),
     ToolSpec(
         name="edit_page",
@@ -164,6 +234,10 @@ BUSINESS_TOOLS: tuple[ToolSpec, ...] = (
         parameters_json_schema={
             "type": "object",
             "properties": {
+                "auto_layout": {
+                    "type": "boolean",
+                    "description": "仅空白草稿，使用本轮已核验计划，省略其他定义",
+                },
                 "expected_revision": {"type": ["integer", "null"]},
                 "analysis": {"type": ["object", "null"]},
                 "page": {"type": ["object", "null"]},
@@ -193,6 +267,7 @@ class PlanSubmissionResult:
     group_row_counts: tuple[int, ...] | None = None
     total_row_count: int | None = None
     primary_outputs: tuple[dict[str, str], ...] = ()
+    diagnostics: tuple[dict[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -202,6 +277,9 @@ class EditPageResult:
     ok: bool
     revision: int | None = None
     widget_ids: tuple[str, ...] = ()
+    bound_plans: tuple[str, ...] = ()
+    rule: str | None = None
+    path: str | None = None
     error_code: str | None = None
 
 
@@ -217,6 +295,7 @@ class BusinessRuntime(Protocol):
     owner_id: UUID
     timezone: str
 
+    def clear_verified(self) -> None: ...
     def check_cancel(self) -> None: ...
     def record_progress(self) -> None: ...
     def set_stage(self, stage: str) -> None: ...
@@ -374,6 +453,7 @@ def _handle_describe_tables(catalog: AiCatalog, args: dict[str, Any]) -> dict[st
                 "id": t.id,
                 "name": t.name,
                 "row_meaning": t.row_meaning,
+                **({"grain": list(t.grain)} if t.grain else {}),
                 "comment": t.comment,
                 "fields": [
                     {
@@ -409,7 +489,14 @@ def _handle_describe_tables(catalog: AiCatalog, args: dict[str, Any]) -> dict[st
     ]
     if not tables_out:
         return {"tables": [], "relations": [], "message": "没有找到可用的数据"}
-    return {"tables": tables_out, "relations": rels_out}
+    return {
+        "tables": tables_out,
+        "relations": rels_out,
+        "source": {
+            "source_id": catalog.source_ref,
+            "structure_id": encode_id("structure", catalog.structure_id),
+        },
+    }
 
 
 def _stream_questions_chunk(conv_ref: str, questions: Sequence[dict[str, Any]]) -> dict[str, Any]:
@@ -486,6 +573,7 @@ def run_business_turn(
         runtime.set_stage(stage)
         emit({"type": "data-task", "id": task_ref, "data": {"status": "running", "stage": stage}})
 
+    trace = ProcessTrace(emit)
     emit({"type": "start", "messageId": msg_ref})
     set_stage("understanding")
 
@@ -518,11 +606,18 @@ def run_business_turn(
             allowed_user_tokens.add(m)
 
     model_calls = 0
+    trace.allow_note = lambda note: (
+        not find_ungrounded_numbers(note, allowed_tokens=allowed_user_tokens)
+    )
     tool_calls_total = 0
     plan_retries: dict[str, int] = {}
+    invalid_plans: dict[str, dict[str, Any]] = {}
     ungrounded_retries = 0
     scope_rebuilds = 0
     result_counter = 0
+    needs_layout = False
+    layout_failed = False
+    allow_default = True
     final_text: str | None = None
     extra_reminders: list[OutboundFragment] = []
 
@@ -549,6 +644,11 @@ def run_business_turn(
     def _rebuild_on_scope_change() -> None:
         nonlocal catalog, stored_messages, consumed_seq, current_epoch, step_no
         nonlocal questions, calibers, draft_summary, draft_revision, pending_calls, extra_reminders
+        nonlocal needs_layout, layout_failed
+        needs_layout = layout_failed = False
+        runtime.clear_verified()
+        invalid_plans.clear()
+        plan_retries.clear()
         catalog = ai_view.load_ai_catalog(
             runtime.source_id,
             user_id=runtime.owner_id,
@@ -640,7 +740,9 @@ def run_business_turn(
         extra_reminders = []
 
         try:
-            gw_resp = gw.invoke(
+            gw_resp = trace.run(
+                None,
+                gw.invoke,
                 task_id=runtime.task_id,
                 model=model,
                 source_id=runtime.source_id,
@@ -667,6 +769,10 @@ def run_business_turn(
 
         # 分支 A：模型请求调用工具
         if gw_resp.tool_calls:
+            public_text = (gw_resp.text or "").strip()
+            if not trace.allow_note(public_text):
+                public_text = ""
+            trace.publish(public_text, persisted_parts)
             stored_messages.append(
                 ctx_mod.serialize_assistant_turn(gw_resp.text, gw_resp.tool_calls)
             )
@@ -676,7 +782,16 @@ def run_business_turn(
                 tool_calls_total += 1
                 if tool_calls_total > MAX_TOOL_CALLS_PER_TURN:
                     break
-                payload, pause_hint = _execute_business_tool(
+                # 模型省略修订号时，使用本次请求发出前的版本，检测等待期间的用户编辑。
+                if tc.tool_name == "edit_page" and tc.args.get("expected_revision") is None:
+                    tc = ToolCallSpec(
+                        tc.tool_call_id,
+                        tc.tool_name,
+                        {**tc.args, "expected_revision": draft_revision},
+                    )
+                payload, pause_hint = trace.run(
+                    tc.tool_name,
+                    _execute_business_tool,
                     runtime=runtime,
                     catalog=catalog,
                     tc=tc,
@@ -685,10 +800,17 @@ def run_business_turn(
                     emit=emit,
                     set_stage=set_stage,
                     plan_retries=plan_retries,
+                    invalid_plans=invalid_plans,
                     result_counter_box=[result_counter],
                 )
                 if tc.tool_name == "submit_plan" and payload.get("verified"):
                     result_counter += len(payload.get("outputs") or ())
+                    needs_layout = True
+                if tc.tool_name == "edit_page":
+                    layout_failed = not payload.get("ok")
+                    allow_default = payload.get("error_code") == "VALIDATION_FAILED"
+                    if not layout_failed:
+                        needs_layout = False
                 if pause_hint:
                     should_pause_now = True
                     pending_calls.append(
@@ -706,13 +828,8 @@ def run_business_turn(
                     q for q in runtime.load_questions() if q["status"] in ("pending", "active")
                 ]
                 if not active_qs:
-                    candidate_text = gw_resp.text.strip()
-                    if catalog.model_data_level == "none" and find_ungrounded_numbers(
-                        candidate_text, allowed_tokens=allowed_user_tokens
-                    ):
+                    if not public_text:
                         final_text = FIXED_NO_DATA_FALLBACK_TEXT
-                    else:
-                        final_text = candidate_text
                     break
             continue
 
@@ -732,12 +849,53 @@ def run_business_turn(
         _persist_checkpoint()
         break
 
+    # 首次展示允许服务端从核验结果构造默认布局，不能覆盖已有编辑或绕过修订冲突。
+    if (
+        needs_layout
+        and allow_default
+        and not runtime.load_open_clarifications()
+        and not runtime.load_open_admin_requests()
+    ):
+        runtime.check_cancel()
+        result, _ = trace.run(
+            "edit_page",
+            _execute_business_tool,
+            runtime=runtime,
+            catalog=catalog,
+            tc=ToolCallSpec(
+                "default_layout",
+                "edit_page",
+                {"auto_layout": True, "expected_revision": draft_revision},
+            ),
+            conv_ref=conv_ref,
+            board_ref=board_ref,
+            emit=emit,
+            set_stage=set_stage,
+            plan_retries=plan_retries,
+            invalid_plans=invalid_plans,
+            result_counter_box=[result_counter],
+        )
+        layout_failed = not result["ok"]
+        if not layout_failed:
+            final_text = (
+                "取数核对通过，已将结果写入画布。请在表格中查看明细及已核验的合计（如有）。"
+            )
+    if layout_failed:
+        final_text = (
+            "取数核对通过，" if needs_layout else ""
+        ) + "**画布未能更新**。请保留当前草稿，检查布局和数据绑定后重试。"
+    elif runtime.load_open_clarifications() and final_text == FIXED_NO_DATA_FALLBACK_TEXT:
+        final_text = "请在上方确认口径后继续。"
+
+    if (
+        stored_messages
+        and stored_messages[-1].get("kind") == "assistant"
+        and not stored_messages[-1].get("tool_calls")
+        and final_text
+    ):
+        stored_messages[-1] = ctx_mod.serialize_assistant_turn(final_text)
     # 输出助手文字流
-    if final_text:
-        emit({"type": "text-start", "id": "t1"})
-        emit({"type": "text-delta", "id": "t1", "delta": final_text})
-        emit({"type": "text-end", "id": "t1"})
-        persisted_parts.append({"type": "text", "text": final_text})
+    trace.publish(final_text, persisted_parts)
 
     # 输出实际上下文用量（缺失项为 None，不估算）
     emit(
@@ -797,6 +955,7 @@ def _execute_business_tool(
     emit: Any,
     set_stage: Any,
     plan_retries: dict[str, int],
+    invalid_plans: dict[str, dict[str, Any]],
     result_counter_box: list[int],
 ) -> tuple[dict[str, Any], bool]:
     """执行单个已登记的业务助手工具，返回 ``(结构化工具返回, 是否产生等待项)``。"""
@@ -870,6 +1029,16 @@ def _execute_business_tool(
         prompt = str(args.get("prompt") or "").strip()
         qids = [str(x) for x in (args.get("question_ids") or ()) if x]
         raw_options = list(args.get("options") or ())
+        shared = args.get("shared_analysis")
+        if shared is not None:
+            if not isinstance(shared, dict) or not all(
+                isinstance(opt, dict) and opt.get("caliber_id") for opt in raw_options
+            ):
+                return {"error_code": "VALIDATION_FAILED", "path": "options.caliber_id"}, False
+            raw_options = [
+                {**opt, "caliber_spec": {"analysis": shared, "caliber_id": opt["caliber_id"]}}
+                for opt in raw_options
+            ]
         free_text = bool(args.get("free_text", True))
         if not prompt:
             return {"error_code": "VALIDATION_FAILED"}, False
@@ -958,20 +1127,55 @@ def _execute_business_tool(
     if name == "submit_plan":
         set_stage("validating")
         analysis_raw = args.get("analysis")
-        plan_id = str(args.get("plan_id") or "")
-        qids = [str(x) for x in (args.get("question_ids") or ()) if x]
-        params = args.get("params") if isinstance(args.get("params"), dict) else None
-        if not isinstance(analysis_raw, dict) or not plan_id:
-            return {"verified": False, "error_code": "PLAN_INVALID"}, False
-
-        set_stage("executing")
-        res = runtime.submit_plan(
-            analysis_raw=analysis_raw,
-            plan_id=plan_id,
-            question_ids=qids,
-            params=params,
-            catalog=catalog,
+        plan_id = args.get("plan_id")
+        if not isinstance(plan_id, str) or not re.fullmatch(_PLAN_ID_PATTERN, plan_id):
+            plan_id = ""
+        questions = args.get("question_ids", [])
+        qids = (
+            [x for x in questions if isinstance(x, str) and x]
+            if isinstance(questions, list)
+            else []
         )
+        params = args.get("params", {})
+        # 同一轮只缓存无效定义，不缓存查询结果或临时故障。
+        signature = json.dumps(args, sort_keys=True, ensure_ascii=False)
+        if plan_retries.get(plan_id, 0) >= MAX_PLAN_RETRIES:
+            return {"verified": False, "error_code": "PLAN_RETRY_LIMIT", "retryable": False}, False
+        if signature in invalid_plans:
+            return {
+                **invalid_plans[signature],
+                "duplicate": True,
+                "action": "CORRECT_BEFORE_RETRY",
+            }, False
+        bad_arg = next(
+            (
+                key
+                for key, valid in (
+                    ("plan_id", bool(plan_id)),
+                    ("analysis", isinstance(analysis_raw, dict)),
+                    ("params", isinstance(params, dict)),
+                    ("question_ids", questions == qids),
+                )
+                if not valid
+            ),
+            None,
+        )
+        if bad_arg:
+            res = PlanSubmissionResult(
+                False,
+                plan_id,
+                error_code="PLAN_INVALID",
+                diagnostics=({"stage": "arguments", "path": bad_arg, "rule": "INVALID_ARGUMENT"},),
+            )
+        else:
+            set_stage("executing")
+            res = runtime.submit_plan(
+                analysis_raw=analysis_raw,
+                plan_id=plan_id,
+                question_ids=qids,
+                params=params,
+                catalog=catalog,
+            )
         if not res.ok:
             if res.execution_id and res.verification_status:
                 emit(
@@ -989,12 +1193,19 @@ def _execute_business_tool(
                 )
                 emit(_stream_questions_chunk(conv_ref, updated_qs))
             # 绝不向模型暴露原始数据库报错或未开放字段名，只给规则/错误代码
-            return {
+            failure: dict[str, Any] = {
                 "verified": False,
                 "plan_id": plan_id,
                 "error_code": res.error_code or "PLAN_INVALID",
                 **({"execution_id": res.execution_id} if res.execution_id else {}),
-            }, False
+            }
+            if res.diagnostics:
+                failure.update(
+                    diagnostics=list(res.diagnostics), retryable=retries < MAX_PLAN_RETRIES
+                )
+            if failure["error_code"] == "PLAN_INVALID":
+                invalid_plans[signature] = failure
+            return failure, False
 
         set_stage("verifying")
         assert res.execution_id is not None
@@ -1005,6 +1216,7 @@ def _execute_business_tool(
                 "data": {"plan_id": plan_id, "status": "passed"},
             }
         )
+        output_labels = {c["id"]: c.get("label") for c in res.columns}
         for out_item in res.primary_outputs:
             result_counter_box[0] += 1
             emit(
@@ -1014,12 +1226,19 @@ def _execute_business_tool(
                     "data": {
                         "execution_id": res.execution_id,
                         "output_id": out_item["output_id"],
+                        "label": output_labels.get(out_item["output_id"]),
                         "rows": out_item["rows"],
                     },
                 }
             )
+        if not qids:
+            # 兼容只在分析定义里列出问题编号的调用。
+            target = next((p for p in analysis_raw["plans"] if p.get("id") == plan_id), {})
+            qids = target.get("question_ids", [])
         if qids:
-            updated_qs = runtime.mark_questions_status(qids, status="answered", plan_id=plan_id)
+            updated_qs = runtime.mark_questions_status(
+                qids, status="active", reason="AWAITING_LAYOUT", plan_id=plan_id
+            )
             emit(_stream_questions_chunk(conv_ref, updated_qs))
 
         sanitized = sanitize_query_result_for_model(
@@ -1035,11 +1254,33 @@ def _execute_business_tool(
             group_row_counts=res.group_row_counts,
             total_row_count=res.total_row_count,
         )
-        return sanitized, False
+        return {**sanitized, "displayed": False, "next": "edit_page"}, False
 
     if name == "edit_page":
         set_stage("composing")
         exp_rev = args.get("expected_revision")
+        if exp_rev is not None and (type(exp_rev) is not int or exp_rev < 1):
+            return {
+                "ok": False,
+                "error_code": "VALIDATION_FAILED",
+                "rule": "INVALID_REVISION",
+                "path": "expected_revision",
+            }, False
+        auto = args.get("auto_layout") is True
+        if auto and any(args.get(k) is not None for k in ("page", "interaction", "analysis")):
+            return {
+                "ok": False,
+                "error_code": "VALIDATION_FAILED",
+                "rule": "OMIT_DEFINITIONS_FOR_AUTO_LAYOUT",
+            }, False
+        if not auto and not any(
+            isinstance(args.get(k), dict) for k in ("page", "interaction", "analysis")
+        ):
+            return {
+                "ok": False,
+                "error_code": "VALIDATION_FAILED",
+                "rule": "PROVIDE_PAGE_OR_AUTO_LAYOUT",
+            }, False
         edit_res = runtime.edit_page(
             expected_revision=int(exp_rev) if isinstance(exp_rev, int) else None,
             analysis_raw=args.get("analysis") if isinstance(args.get("analysis"), dict) else None,
@@ -1049,7 +1290,26 @@ def _execute_business_tool(
             ),
         )
         if not edit_res.ok:
-            return {"ok": False, "error_code": edit_res.error_code or "VALIDATION_FAILED"}, False
+            return {
+                "ok": False,
+                "error_code": edit_res.error_code or "VALIDATION_FAILED",
+                "rule": edit_res.rule,
+                "path": edit_res.path,
+                "hint": "空白草稿使用 auto_layout=true；已有草稿检查版本与组件绑定，禁止重复取数。",
+            }, False
+        ready = [
+            q["id"]
+            for q in runtime.load_questions()
+            if q.get("reason") == "AWAITING_LAYOUT"
+            and q.get("plan_ids")
+            and set(q["plan_ids"]) <= set(edit_res.bound_plans)
+        ]
+        if ready:
+            emit(
+                _stream_questions_chunk(
+                    conv_ref, runtime.mark_questions_status(ready, status="answered")
+                )
+            )
         emit(
             {
                 "type": "data-draft",

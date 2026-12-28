@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import resource
 import shutil
 import subprocess
 import sys
@@ -58,14 +57,21 @@ def _clean_env() -> dict[str, str]:
     env = {k: os.environ[k] for k in _SAFE_ENV_KEYS if k in os.environ}
     server_root = str(Path(__file__).resolve().parents[3])
     existing = env.get("PYTHONPATH", "")
-    env["PYTHONPATH"] = f"{server_root}:{existing}" if existing else server_root
+    env["PYTHONPATH"] = f"{server_root}{os.pathsep}{existing}" if existing else server_root
     # 限制 PyArrow 内部线程池规模，避免受限内存下过多线程预占虚拟地址空间
     env["OMP_NUM_THREADS"] = "1"
+    if os.name == "nt":
+        env.update(SystemRoot=os.environ["SystemRoot"], PYTHONUTF8="1")
     return env
 
 
 def _make_preexec(cpu_limit_s: int):
     """生成 POSIX 子进程资源限制钩子。"""
+
+    # Windows 没有 POSIX 资源上限，仍用独立进程和墙钟超时。
+    if os.name == "nt":
+        return None
+    import resource
 
     def _apply_limits() -> None:
         for res_name, limit_val in (
@@ -95,6 +101,7 @@ def _run_subprocess(payload: dict[str, Any], *, timeout_s: int) -> dict[str, Any
             input=json.dumps(payload, ensure_ascii=False),
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=timeout_s,
             env=_clean_env(),
             preexec_fn=_make_preexec(timeout_s),

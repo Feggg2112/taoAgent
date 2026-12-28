@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatExecutionTime } from "@/renderer/format"
 /** 执行审计抽屉（T-19）：分页列出看板历次真实取数记录，点击任意行打开依据抽屉。 */
 import {
   Button,
@@ -16,7 +17,7 @@ import {
 } from '@agent-studio/ui'
 import { useInfiniteQuery } from '@tanstack/vue-query'
 import { FileSearch, RefreshCw, ShieldCheck } from '@lucide/vue'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { api, call } from '@/api/client'
 import type { components } from '@/api/schema'
 import EmptyState from '@/components/EmptyState.vue'
@@ -105,6 +106,7 @@ const executionsQuery = useInfiniteQuery({
 
 // 每次重新打开抽屉时主动刷新最新执行记录
 watch(open, (isOpen) => {
+  if (!isOpen) evidenceOpen.value = false
   if (isOpen && boardId) {
     void executionsQuery.refetch()
   }
@@ -118,18 +120,28 @@ const isInitialLoading = computed(() => executionsQuery.isPending.value && items
 const initialError = computed(() => (items.value.length === 0 ? executionsQuery.error.value : null))
 const loadMoreError = computed(() => (items.value.length > 0 ? executionsQuery.error.value : null))
 
-/** 格式化时间为本地可读文本。 */
-function formatTime(value: string | null): string {
-  if (!value) return '-'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
-}
-
 /** 展示发起人名称。 */
 function actorLabel(actor: ExecutionSummary['actor']): string {
   return actor.name || ACTOR_KIND_LABELS[actor.kind] || actor.kind
+}
+
+// 详情保留在审计弹窗的焦点范围内，关闭后回到原记录并保留滚动位置。
+const auditList = ref<HTMLElement | null>(null)
+const evidenceHost = ref<HTMLElement | null>(null)
+watch(evidenceOpen, async visible => {
+  await nextTick()
+  if (!open.value) return
+  const target = visible
+    ? evidenceHost.value?.querySelector<HTMLElement>('[data-testid="evidence-drawer-close"]')
+    : Array.from(auditList.value?.querySelectorAll<HTMLElement>('[data-execution-row]') ?? [])
+        .find(row => row.dataset.executionRow === selectedExecutionId.value)
+  target?.focus({ preventScroll: true })
+})
+
+function dismissDetail(event: KeyboardEvent) {
+  if (!evidenceOpen.value) return
+  event.preventDefault()
+  evidenceOpen.value = false
 }
 
 /** 打开对应执行记录的完整依据抽屉。 */
@@ -142,9 +154,12 @@ function openEvidence(executionId: string) {
 <template>
   <Dialog v-model:open="open">
     <DialogContent
+      :show-close-button="!evidenceOpen"
+      :class="{ 'tao-audit-detail-open': evidenceOpen }"
+      @escape-key-down="dismissDetail"
       class="flex flex-col gap-3 p-0 max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-h-[86dvh] max-sm:w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-t-2xl max-sm:rounded-b-none sm:fixed sm:top-0 sm:right-0 sm:left-auto sm:h-dvh sm:max-h-dvh sm:w-[min(94vw,860px)] sm:translate-x-0 sm:translate-y-0 sm:rounded-none sm:rounded-l-2xl"
     >
-      <div data-audit-drawer class="flex min-h-0 flex-1 flex-col gap-3">
+      <div ref="auditList" :inert="evidenceOpen" data-audit-drawer class="flex min-h-0 flex-1 flex-col gap-3">
         <DialogHeader class="shrink-0 border-b border-border px-5 pt-5 pr-12 pb-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
@@ -224,7 +239,7 @@ function openEvidence(executionId: string) {
                     @keydown.space.prevent="openEvidence(item.id)"
                   >
                     <TableCell class="text-[12px] whitespace-nowrap text-muted-foreground">
-                      {{ formatTime(item.read_at ?? item.queued_at) }}
+                      {{ formatExecutionTime(item.read_at ?? item.queued_at) }}
                     </TableCell>
                     <TableCell class="min-w-[160px]">
                       <div class="flex flex-col gap-0.5">
@@ -295,8 +310,19 @@ function openEvidence(executionId: string) {
           </div>
         </div>
       </div>
+      <div v-if="evidenceOpen" ref="evidenceHost" class="contents">
+        <EvidenceDrawer v-model:open="evidenceOpen" :execution-id="selectedExecutionId" />
+      </div>
     </DialogContent>
   </Dialog>
-
-  <EvidenceDrawer v-model:open="evidenceOpen" :execution-id="selectedExecutionId" />
 </template>
+
+<style scoped>
+/* 审计面板的平移会让内部 fixed 详情改以面板为边界；展开时恢复视口定位。 */
+:global(.tao-audit-detail-open) {
+  translate: none;
+  transform: none;
+  animation: none;
+  overflow: visible;
+}
+</style>

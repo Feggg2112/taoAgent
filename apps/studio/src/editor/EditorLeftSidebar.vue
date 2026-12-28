@@ -34,6 +34,7 @@ type Schemas = components['schemas']
 
 /** EditorLeftSidebar 组件属性。 */
 interface Props {
+  panel?: 'palette' | 'catalog'
   /** 数据目录快照（来自 `GET /sources/{sourceId}/catalog`）。 */
   catalog: Schemas['CatalogView'] | null
   /** 目录是否正在加载。 */
@@ -119,7 +120,7 @@ const filteredTables = computed<Schemas['CatalogTableView'][]>(() => {
     data-editor-left-sidebar
   >
     <!-- 左侧栏双页签切换 -->
-    <nav
+    <nav v-if="!panel"
       role="tablist"
       aria-label="左侧编辑器工具面板"
       class="grid shrink-0 grid-cols-2 border-b border-border bg-secondary/40 p-1.5"
@@ -159,8 +160,12 @@ const filteredTables = computed<Schemas['CatalogTableView'][]>(() => {
       </button>
     </nav>
 
+    <div v-if="panel" class="flex h-11 shrink-0 items-center justify-between border-b border-border px-3 text-[13px] font-semibold">
+      {{ panel === 'palette' ? '组件库' : '数据目录' }}
+      <slot />
+    </div>
     <!-- 页签 1：11 种协议组件库 -->
-    <div v-if="activeTab === 'palette'" class="scroll-area flex flex-1 flex-col gap-4 p-3" data-widget-palette>
+    <div v-if="(panel ?? activeTab) === 'palette'" class="scroll-area flex flex-1 flex-col gap-4 p-3" data-widget-palette>
       <p class="m-0 text-[11.5px] text-muted-foreground">
         点击或拖拽组件至中间 12 列画布；无需调用 AI 即可完整编排页面。
       </p>

@@ -239,6 +239,7 @@ class OutboundResponse:
     tool_calls: tuple[ToolCallSpec, ...] = ()
     usage: ModelUsage = field(default_factory=ModelUsage)
     structured_output: dict[str, Any] | None = None
+    public_notes: tuple[str, ...] = field(default=(), repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -251,6 +252,7 @@ class GatewayResponse:
     ai_scope_epoch: int
     context_refs: tuple[str, ...]
     call_id: UUID
+    public_notes: tuple[str, ...] = field(default=(), repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -453,28 +455,28 @@ def sanitize_query_result_for_model(
         return {
             **base,
             "data_disclosed": False,
-            "notice": "结果已显示给用户，你没有看到数值。回复中请勿写出具体金额或数量，仅引用结果编号。",
+            "notice": "已核验，尚未写入画布，你没有看到数值。回复中请勿写出具体金额或数量，仅引用结果编号。",
         }
 
     if plan_mode != "aggregate":
         return {
             **base,
             "data_disclosed": False,
-            "notice": "原始记录与明细不向模型外发，结果已直接展示给用户。",
+            "notice": "原始记录与明细不向模型外发，取数通过后仍须写入画布。",
         }
 
     if grouped_by_business_key:
         return {
             **base,
             "data_disclosed": False,
-            "notice": "按业务标识分组的结果视为明细，不向模型外发，结果已直接展示给用户。",
+            "notice": "按业务标识分组的结果视为明细，不向模型外发，取数通过后仍须写入画布。",
         }
 
     if any(fid not in ai_field_ids for fid in referenced_field_ids):
         return {
             **base,
             "data_disclosed": False,
-            "notice": "计划涉及未授权给 AI 的字段，数值不向模型外发，结果已直接展示给用户。",
+            "notice": "计划涉及未授权给 AI 的字段，数值不向模型外发，取数通过后仍须写入画布。",
         }
 
     disclosed_groups: list[list[Any]] = []
@@ -860,9 +862,71 @@ def _extract_usage(raw_usage: Any) -> ModelUsage:
     )
 
 
+def _public_notes(protocol: str, body: dict[str, Any]) -> tuple[str, ...]:
+    """仅投影正式的可见说明字段。兼容协议的通用 reasoning 不承诺可展示。"""
+
+    def objects(items: Any) -> list[dict[str, Any]]:
+        if not isinstance(items, list):
+            return []
+        return [
+            item
+            for item in items
+            if isinstance(item, dict)
+            and not item.get("hidden")
+            and not item.get("redacted")
+            and item.get("display") not in ("omitted", "hidden")
+        ]
+
+    values = []
+    if protocol == "gemini":
+        for candidate in objects(body.get("candidates"))[:1]:
+            content = candidate.get("content")
+            if isinstance(content, dict):
+                values.extend(
+                    p.get("text") for p in objects(content.get("parts")) if p.get("thought") is True
+                )
+    elif protocol == "anthropic_messages":
+        values.extend(
+            p.get("thinking") for p in objects(body.get("content")) if p.get("type") == "thinking"
+        )
+    elif protocol == "openai_compatible":
+        for choice in objects(body.get("choices"))[:1]:
+            msg = choice.get("message")
+            if not isinstance(msg, dict):
+                continue
+            summary = msg.get("reasoning_summary")
+            if isinstance(summary, str):
+                values.append(summary)
+            else:
+                values.extend(
+                    p.get("text") for p in objects(summary) if p.get("type") == "summary_text"
+                )
+            if not values:
+                values.extend(
+                    p.get("summary")
+                    for p in objects(msg.get("reasoning_details"))
+                    if p.get("type") == "reasoning.summary"
+                )
+    return tuple(value for value in values if isinstance(value, str) and value.strip())
+
+
 async def _invoke_pydantic_ai_async(request: OutboundRequest) -> OutboundResponse:
     validate_provider_url(request.provider.base_url, resolve_dns=True)
+    public_notes: tuple[str, ...] = ()
+
+    async def capture(response: httpx2.Response) -> None:
+        nonlocal public_notes
+        if response.is_success and "application/json" in response.headers.get("content-type", ""):
+            await response.aread()
+            try:
+                body = response.json()
+            except ValueError:
+                return
+            if isinstance(body, dict):
+                public_notes = _public_notes(request.provider.protocol, body)
+
     async with httpx2.AsyncClient(
+        event_hooks={"response": [capture]},
         timeout=MODEL_REQUEST_TIMEOUT_S,
         follow_redirects=False,
     ) as client:
@@ -916,6 +980,7 @@ async def _invoke_pydantic_ai_async(request: OutboundRequest) -> OutboundRespons
             structured = None
     return OutboundResponse(
         text=full_text,
+        public_notes=public_notes,
         tool_calls=tuple(calls),
         usage=_extract_usage(getattr(response, "usage", None)),
         structured_output=structured,
@@ -1250,6 +1315,7 @@ class ModelGateway:
         )
         return GatewayResponse(
             text=response.text,
+            public_notes=response.public_notes,
             tool_calls=response.tool_calls,
             usage=response.usage,
             ai_scope_epoch=catalog.ai_scope_epoch,

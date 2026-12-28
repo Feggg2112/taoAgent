@@ -120,6 +120,44 @@ def append_event_locked(task_id: UUID, message_id: UUID, chunk: dict[str, Any]) 
     return seq
 
 
+def _finish_processes(task_id: UUID, message_id: UUID, state: str) -> None:
+    """异常终止没有正常的消息落盘步骤，按首次出现顺序保留已发出的公开进展。"""
+    latest = {}
+    texts: dict[str, list[str]] = {}
+    for row in rows(
+        "SELECT chunk::text AS body FROM task_event WHERE message_id=%s "
+        "AND chunk->>'type' IN ('data-process','text-delta','text-end','data-result',"
+        "'data-verification','data-draft','data-clarification','data-admin-request') ORDER BY seq",
+        [message_id],
+    ):
+        part = json.loads(row["body"])
+        key = part["id"]
+        if part["type"] == "text-delta":
+            texts.setdefault(key, []).append(part["delta"])
+        elif part["type"] == "text-end":
+            if key in texts:
+                latest[("text", key)] = {"type": "text", "text": "".join(texts.pop(key))}
+        else:
+            latest[(part["type"], key)] = part
+    if not latest:
+        return
+    latest[("data-task", task_id)] = {
+        "type": "data-task",
+        "id": encode_id("task", task_id),
+        "data": {"status": "cancelled" if state == "stopped" else "failed"},
+    }
+    for part in latest.values():
+        if part["type"] == "data-process" and part["data"]["state"] == "running":
+            part["data"].update(
+                state=state, summary="任务已停止。" if state == "stopped" else "本次请求未能完成。"
+            )
+            append_event_locked(task_id, message_id, part)
+    execute(
+        "UPDATE message SET parts=%s::jsonb WHERE id=%s AND parts='[]'::jsonb",
+        [json.dumps(list(latest.values()), ensure_ascii=False), message_id],
+    )
+
+
 def finalize_cancelled_side_effects(
     task_id: UUID,
     conversation_id: UUID | None,
@@ -163,6 +201,7 @@ def finalize_cancelled_side_effects(
         task_ref = encode_id("task", task_id)
         for row in streaming_msgs:
             msg_id = row["id"]
+            _finish_processes(task_id, msg_id, "stopped")
             append_event_locked(
                 task_id,
                 msg_id,
@@ -189,6 +228,7 @@ def _finalize_failed_streaming_messages(
     task_ref = encode_id("task", task_id)
     for row in streaming_msgs:
         msg_id = row["id"]
+        _finish_processes(task_id, msg_id, "failed")
         append_event_locked(
             task_id,
             msg_id,

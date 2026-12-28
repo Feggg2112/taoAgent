@@ -3022,6 +3022,7 @@
                   "data-admin-request": "#/components/schemas/AdminRequestPart",
                   "data-clarification": "#/components/schemas/ClarificationPart",
                   "data-draft": "#/components/schemas/DraftPart",
+                  "data-process": "#/components/schemas/ProcessPart",
                   "data-questions": "#/components/schemas/QuestionsPart",
                   "data-result": "#/components/schemas/ResultPart",
                   "data-task": "#/components/schemas/TaskPart",
@@ -3058,6 +3059,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/UsagePart"
+                },
+                {
+                  "$ref": "#/components/schemas/ProcessPart"
                 }
               ]
             },
@@ -10513,6 +10517,31 @@
         "title": "Problem",
         "type": "object"
       },
+      "ProcessPart": {
+        "additionalProperties": false,
+        "description": "消息内按首次出现的位置展示，同编号的后续事件仅更新状态。",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/StreamProcess"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "data-process",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "data"
+        ],
+        "title": "ProcessPart",
+        "type": "object"
+      },
       "ProviderModel": {
         "additionalProperties": false,
         "description": "供应商下的一个模型。``default_effort`` 为空表示沿用供应商的设置。",
@@ -13130,6 +13159,74 @@
         "title": "StreamDraft",
         "type": "object"
       },
+      "StreamProcess": {
+        "additionalProperties": false,
+        "description": "一次实际请求的公开进展。标题和说明由平台生成，不含模型思维链和原始工具输入输出。",
+        "properties": {
+          "debug": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debug"
+          },
+          "kind": {
+            "enum": [
+              "progress",
+              "tool"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "succeeded",
+              "failed",
+              "stopped"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "state",
+          "title",
+          "summary"
+        ],
+        "title": "StreamProcess",
+        "type": "object"
+      },
       "StreamQuestionItem": {
         "additionalProperties": false,
         "description": "一个问题。``window`` 是它自己的时间范围，如 ``2026-12``，没有时间条件时为空。\n\n``reason`` 是等待或终止的原因代码。",
@@ -13212,6 +13309,17 @@
           "execution_id": {
             "title": "Execution Id",
             "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
           },
           "output_id": {
             "title": "Output Id",

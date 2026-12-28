@@ -7,6 +7,7 @@
 import { Button, Input } from '@agent-studio/ui'
 import {
   AlertCircle,
+  Sparkles,
   ArrowDown,
   ArrowUp,
   Check,
@@ -18,6 +19,7 @@ import {
   X,
 } from '@lucide/vue'
 import { computed, ref } from 'vue'
+import WidgetRenderer from '@/renderer/WidgetRenderer.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import type { ChartVariant, Widget, WidgetType } from '@/protocol'
 import { BoardRenderer, type CaliberInfo } from '@/renderer'
@@ -25,7 +27,11 @@ import { clampSpan, widgetDisplayTitle, widgetTypeLabel } from './helpers'
 import { DRAG_REORDER_MIME, DRAG_WIDGET_MIME } from './types'
 import { useEditorStore } from './useEditorStore'
 
+defineProps<{ renderKey?: number }>()
 const store = useEditorStore()
+const emit = defineEmits<{ pageError: [code: string]; confirmCaliber: []; openChat: [] }>()
+const pending = computed(() => store.blockers.find(item => item.code !== 'EMPTY_PAGE'))
+const needsConfirmation = computed(() => store.explanations.some(item => !item.confirmed))
 
 const renamingPageId = ref<string | null>(null)
 const renameDraft = ref('')
@@ -156,19 +162,21 @@ function accentBarStyle(widget: Widget): Record<string, string> | undefined {
 </script>
 
 <template>
-  <main class="flex min-h-0 flex-1 flex-col overflow-hidden bg-background" data-editor-canvas>
+  <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background" data-editor-canvas>
     <!-- 实时预览态：完整复用只读 BoardRenderer -->
     <div v-if="store.mode === 'preview'" class="flex min-h-0 flex-1 flex-col" data-editor-preview-host>
       <div
         class="flex shrink-0 items-center justify-between border-b border-border bg-info/60 px-4 py-1.5 text-[12px] text-info-ink"
       >
-        <span>当前为实时预览态（复用只读渲染器，真实取数与交互联动可即时体验）</span>
+        <span>窗体内全屏预览 · Esc 退出</span>
         <Button type="button" size="mini" variant="outline" @click="store.setMode('edit')">
-          返回画布编辑
+          退出预览
         </Button>
       </div>
       <div class="min-h-0 flex-1">
         <BoardRenderer
+          :key="`${store.revision}-${renderKey}`"
+          @page-error="emit('pageError', $event)"
           :context="{ kind: 'draft', boardId: store.boardId }"
           :page="store.page"
           :interaction="store.interaction"
@@ -178,7 +186,11 @@ function accentBarStyle(widget: Widget): Record<string, string> | undefined {
     </div>
 
     <!-- 画布编辑态 -->
-    <template v-else>
+    <BoardRenderer v-else :key="`${store.revision}-${renderKey}`" :editor-page-id="store.activePageId"
+      @page-error="emit('pageError', $event)" @change-page="store.selectPage"
+      :context="{ kind: 'draft', boardId: store.boardId }"
+      :page="store.page" :interaction="store.interaction" :calibers="previewCalibers">
+      <template #editor>
       <!-- 页签条：仅 1 页时隐藏页签栏，仅留紧凑的「+ 新增页签」入口；>= 2 页显示完整页签栏 -->
       <div
         class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3.5 py-2"
@@ -264,10 +276,6 @@ function accentBarStyle(widget: Widget): Record<string, string> | undefined {
             </div>
           </nav>
 
-          <span v-else class="text-[12px] text-muted-foreground" data-single-page-hint>
-            单页看板（隐藏页签栏）
-          </span>
-
           <Button
             type="button"
             size="mini"
@@ -278,6 +286,9 @@ function accentBarStyle(widget: Widget): Record<string, string> | undefined {
             <Plus :size="12" aria-hidden="true" />
             新增页签
           </Button>
+          <span v-if="!store.showPageTabs" data-single-page-hint class="hidden text-[11.5px] text-muted-foreground xl:inline">
+            单页自动隐藏页签栏 · 点击组件展开属性配置
+          </span>
         </div>
 
         <!-- 下钻面板快捷切换 -->
@@ -325,7 +336,7 @@ function accentBarStyle(widget: Widget): Record<string, string> | undefined {
 
       <!-- 12 列自由栅格可编排画布 -->
       <div
-        class="scroll-area flex-1 p-4 transition-colors"
+        class="scroll-area min-h-0 flex-1 p-4 transition-colors"
         :class="canvasDropActive ? 'bg-accent/35' : ''"
         data-editor-grid-dropzone
         @click.self="store.selectWidget(null)"
@@ -361,6 +372,8 @@ function accentBarStyle(widget: Widget): Record<string, string> | undefined {
             v-for="(widget, idx) in store.activeWidgets"
             :key="widget.id"
             draggable="true"
+            tabindex="0"
+            @keydown.enter.self="store.selectWidget(widget.id)"
             :data-editor-widget-card="widget.id"
             :data-widget-span="clampSpan(widget.span)"
             class="tao-editor-cell group flex min-w-0 flex-col rounded-[14px] border bg-card transition-all"
@@ -384,9 +397,10 @@ function accentBarStyle(widget: Widget): Record<string, string> | undefined {
               :style="accentBarStyle(widget)"
             />
 
-            <!-- 组件编辑头部工具条 -->
+            <!-- 选中后显示编辑工具，避免重复展示组件自身的标题。 -->
             <header
-              class="flex items-center justify-between gap-1.5 border-b border-border/70 px-3 py-2"
+              v-show="store.selectedWidgetId === widget.id || store.activeContainer.kind === 'panel' || (store.dirty && store.issuesForWidget(widget.id).length)"
+              class="flex flex-wrap items-center justify-between gap-1.5 border-b border-border/70 px-3 py-2"
             >
               <div class="flex min-w-0 items-center gap-1.5">
                 <GripVertical
@@ -452,8 +466,11 @@ function accentBarStyle(widget: Widget): Record<string, string> | undefined {
               </div>
             </header>
 
-            <!-- 组件编辑态内容占位 -->
-            <div class="flex flex-1 flex-col justify-between gap-2 p-3">
+            <div v-if="store.activeContainer.kind === 'page' && (!store.dirty || !store.issuesForWidget(widget.id).length)"
+              class="min-w-0 flex-1 overflow-hidden rounded-[14px]">
+              <WidgetRenderer :widget="widget" :page-id="store.activePageId" />
+            </div>
+            <div v-else class="flex flex-1 flex-col justify-between gap-2 p-3">
               <div class="flex flex-col gap-1">
                 <p class="m-0 font-mono text-[11px] text-muted-foreground">{{ widget.id }}</p>
                 <p class="m-0 text-[12.5px] text-foreground/90">
@@ -483,15 +500,21 @@ function accentBarStyle(widget: Widget): Record<string, string> | undefined {
         <div
           v-else
           data-editor-empty-canvas
-          class="flex flex-col items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-border bg-card/65 px-6 py-16 text-center"
+          class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card px-6 py-9 text-center shadow-[var(--as-shadow-card)]"
         >
-          <p class="m-0 text-[14.5px] font-[680] text-foreground">当前页签为空白画布</p>
-          <p class="m-0 max-w-[380px] text-[12.5px] text-muted-foreground">
-            从左侧组件库点击或拖拽组件到此处，无需 AI 即可直接编排指标卡、图表、数据表与筛选联动。
+          <span class="grid size-[52px] place-items-center rounded-2xl bg-accent text-primary"><Sparkles :size="24" /></span>
+          <h2 class="m-0 text-lg font-bold">
+            {{ needsConfirmation ? '等待确认分析口径' : pending ? '分析暂未完成' : '开始编排看板' }}
+          </h2>
+          <p class="m-0 max-w-[520px] text-[13.5px] text-muted-foreground">
+            {{ needsConfirmation ? '请先核对计算方式和参与字段，确认后继续分析。' : pending?.message || '在对话中提出分析问题，或从组件库点击、拖入组件。' }}
           </p>
+          <Button v-if="needsConfirmation" size="sm" @click="emit('confirmCaliber')">查看并确认口径</Button>
+          <Button v-else size="sm" variant="outline" @click="emit('openChat')">继续创作</Button>
         </div>
       </div>
-    </template>
+      </template>
+    </BoardRenderer>
   </main>
 </template>
 
@@ -507,7 +530,12 @@ function accentBarStyle(widget: Widget): Record<string, string> | undefined {
   grid-column: span var(--widget-span, 12) / span var(--widget-span, 12);
 }
 
-@media (max-width: 860px) {
+.tao-editor-cell :deep([data-widget-state]) {
+  border: none;
+  box-shadow: none;
+}
+
+@media (max-width: 1023px) {
   .tao-editor-cell {
     grid-column: span 12 / span 12;
   }

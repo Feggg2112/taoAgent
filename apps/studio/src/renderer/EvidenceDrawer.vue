@@ -27,13 +27,15 @@ import { clientProblem } from '@/api/problem'
 import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { errorGuide } from '@/components/error-guide'
-import { formatDateTime, formatWindow } from './format'
+import ExecutionResult from './ExecutionResult.vue'
+import { formatExecutionTime, formatWindow } from './format'
 import type { ExecutionDetail, VerificationCheck, VerificationDiff } from './types'
 
 /** EvidenceDrawer 组件属性。 */
 export interface EvidenceDrawerProps {
   /** 待查看的执行编号，为空时不发起请求。 */
   executionId: string | null
+  outputId?: string | null
   /** 是否打开抽屉。 */
   open: boolean
 }
@@ -232,6 +234,8 @@ onBeforeUnmount(() => {
         </div>
 
         <div v-else-if="detail" class="flex flex-col gap-4">
+          <ExecutionResult v-if="open && outputId && detail.plan_id && detail.verification === 'passed'"
+            :detail="detail" :output-id="outputId" />
           <!-- 头部结论与计划名称 -->
           <div
             class="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-border bg-secondary/70 px-3.5 py-2.5"
@@ -282,7 +286,7 @@ onBeforeUnmount(() => {
               <div>
                 <dt class="text-[11px] text-muted-foreground">读取时间</dt>
                 <dd class="m-0 mt-0.5 font-medium text-foreground tabular-nums">
-                  {{ formatDateTime(detail.read_at) }}
+                  {{ formatExecutionTime(detail.read_at) }}
                 </dd>
               </div>
               <div>

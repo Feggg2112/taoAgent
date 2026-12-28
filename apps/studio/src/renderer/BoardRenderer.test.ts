@@ -309,7 +309,7 @@ describe('BoardRenderer 请求去重与 11 种组件渲染', () => {
               v: 1,
               span: 4,
               props: { title: '区域横条', variant: 'bar', highlight_variable_id: 'va_region' },
-              binding: { plan_id: 'pl_sales', rows: 'groups', category: 'ou_region', values: ['ou_net'] },
+              binding: { plan_id: 'pl_sales', rows: 'groups', category: 'ou_region', values: ['ou_net', 'ou_orders'] },
             },
             {
               id: 'wg_donut',
@@ -494,6 +494,7 @@ describe('BoardRenderer 请求去重与 11 种组件渲染', () => {
     await waitForQueries(20)
     expect((searchInput.element as HTMLInputElement).value).toBe('')
 
+    expect(wrapper.findAll('[data-testid="chart-container"]')).toHaveLength(2)
     // 7. 图表点击触发 select 联动并支持再次点击取消
     await wrapper.find('[data-testid="chart-select-item-0"]').trigger('click')
     await waitForQueries()

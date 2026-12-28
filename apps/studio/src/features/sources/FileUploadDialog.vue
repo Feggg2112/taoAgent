@@ -351,6 +351,8 @@ function openChangesNow() {
     fileVersionNo: info.file_version_no,
   })
 }
+// 首页从单源菜单选取的文件也走相同的格式、大小和空文件校验。
+defineExpose({ pickFile })
 </script>
 
 <template>

@@ -1,0 +1,163 @@
+diff --git a/dist/index.js b/dist/index.js
+index 216ec95..3acb04d 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1042,6 +1042,8 @@ var ie = class {
+ 		for (let e of this.changeListeners) e();
+ 	}
+ 	append(e, t, n = !1) {
++		// 只展示级别、参数个数和重复次数，不序列化任何业务参数。
++		t = [n ? "未处理的异常" : "控制台调用 · " + t.length + " 个参数"];
+ 		let r = W(t), i = this.list[0];
+ 		if (i && i.level === e && i.args === r && Date.now() - i.at < 1200) {
+ 			i.count += 1, i.at = Date.now(), this.notify(void 0, n);
+@@ -1281,7 +1283,7 @@ var me = class {
+ 		this.maxEntries = e.maxEntries ?? 200, this.captureResponseBody = e.responseBody ?? !0, this.ignore = e.ignore ?? [];
+ 	}
+ 	start() {
+-		this.started || typeof window > "u" || (this.started = !0, this.patchFetch(), this.patchXhr(), this.patchWebSocket(), this.observeImages());
++		this.started || typeof window > "u" || (this.started = !0, this.taoCapture());
+ 	}
+ 	stop() {
+ 		this.started && (this.started = !1, this.originalFetch && (window.fetch = this.originalFetch), this.originalWebSocket && (window.WebSocket = this.originalWebSocket), this.resourceObserver?.disconnect(), this.resourceObserver = void 0, this.originalXhrOpen && (XMLHttpRequest.prototype.open = this.originalXhrOpen), this.originalXhrSend && (XMLHttpRequest.prototype.send = this.originalXhrSend), this.originalXhrSetRequestHeader && (XMLHttpRequest.prototype.setRequestHeader = this.originalXhrSetRequestHeader));
+@@ -1324,6 +1326,50 @@ var me = class {
+ 	notifyChange() {
+ 		for (let e of [...this.changeListeners]) e();
+ 	}
++	taoCapture() {
++		// 只在请求入口取方法与固定路由段，绝不克隆正文、记录请求头或读取响应内容。
++		const safe = new Set("api v1 local accounts device system status session boards sources conversations tasks events catalog files queries drafts shares users admin".split(" "));
++		const begin = (kind, method, input) => {
++			if (!this.enabled) return;
++			try {
++				const url = new URL(input, location.href);
++				if (url.origin !== location.origin || !url.pathname.startsWith("/api/")) return;
++				const path = url.pathname.split("/").slice(1, 9).map(part => safe.has(part) ? part : "_");
++				const entry = {
++					id: B("net"), kind, method: /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(method) ? method : "OTHER",
++					url: location.origin + "/" + path.join("/"), status: 0, statusText: "", pending: true,
++					startAt: Date.now(), duration: 0, ok: false, requestHeaders: {}, responseHeaders: {}, responseSize: 0
++				};
++				this.push(entry);
++				return status => {
++					if (!this.list.includes(entry)) return;
++					Object.assign(entry, {status, pending: false, ok: status >= 200 && status < 400, duration: Date.now() - entry.startAt});
++					this.update(entry);
++				};
++			} catch {}
++		};
++		const fetch = this.originalFetch = window.fetch;
++		if (fetch) window.fetch = async (input, init) => {
++			const request = input instanceof Request ? input : undefined;
++			const finish = begin("fetch", init?.method ?? request?.method ?? "GET", request?.url ?? input);
++			try {
++				const result = await fetch.call(window, input, init);
++				finish?.(result.status);
++				return result;
++			} catch (error) {
++				finish?.(0);
++				throw error;
++			}
++		};
++		const xhr = XMLHttpRequest.prototype;
++		const open = this.originalXhrOpen = xhr.open;
++		xhr.open = function(method, url, ...args) {
++			const result = open.call(this, method, url, ...args);
++			const finish = begin("xhr", method, url);
++			if (finish) this.addEventListener("loadend", () => finish(this.status), {once: true});
++			return result;
++		};
++	}
+ 	patchFetch() {
+ 		let e = window.fetch;
+ 		if (!e) return;
+@@ -1511,6 +1557,8 @@ var me = class {
+ 		} catch {}
+ 	}
+ 	async replay(e, t = {}) {
++		// 脱敏后的请求不具备重放条件，编辑覆盖也不例外。
++		if (this.taoCapture) return;
+ 		let n = this.list.find((t) => t.id === e);
+ 		if (!n) return;
+ 		let r = (t.method ?? n.method).toUpperCase(), i;
+@@ -9785,42 +9833,39 @@ var ka = {
+ function Ma(e) {
+ 	return new Blob([e]).size;
+ }
+-function Na(e) {
++// 仅允许已知非敏感偏好，读写都按值域验证，禁止遍历其他键或 Cookie。
++function taoPreference(kind, key, raw) {
++	if (kind === "session" && key === "tao:dev:network" && ["on","off"].includes(raw)) return raw;
++	if (kind !== "local" || !["tao:theme:last","tao:theme:guest"].includes(key)) return;
+ 	try {
+-		if (e === "cookie") return document.cookie.split(";").map((e) => e.trim()).filter(Boolean).map((e) => {
+-			let t = e.indexOf("="), n = t < 0 ? e : e.slice(0, t), r = t < 0 ? "" : e.slice(t + 1), i = n;
+-			try {
+-				i = decodeURIComponent(n);
+-			} catch {}
+-			return {
+-				key: i,
+-				value: r,
+-				size: Ma(r)
+-			};
+-		});
+-		let t = e === "local" ? window.localStorage : window.sessionStorage, n = [];
+-		for (let e = 0; e < t.length; e++) {
+-			let r = t.key(e);
+-			if (r === null) continue;
+-			let i = t.getItem(r) ?? "";
+-			n.push({
+-				key: r,
+-				value: i,
+-				size: Ma(i)
+-			});
+-		}
+-		return n.sort((e, t) => e.key.localeCompare(t.key));
+-	} catch {
+-		return [];
+-	}
++		const {mode, accent} = JSON.parse(raw);
++		if (["light","dark","system"].includes(mode) && ["violet","blue","emerald","amber"].includes(accent))
++			return JSON.stringify({mode, accent});
++	} catch {}
+ }
+-function Pa(e) {
+-	return e === "local" ? window.localStorage : window.sessionStorage;
++function Na(kind) {
++	if (kind === "cookie") return [];
++	const keys = kind === "local" ? ["tao:theme:last","tao:theme:guest"] : ["tao:dev:network"];
++	try {
++		const store = kind === "local" ? window.localStorage : window.sessionStorage;
++		return keys.flatMap(key => {
++			const value = taoPreference(kind, key, store.getItem(key));
++			return value ? [{key, value, size: Ma(value)}] : [];
++		});
++	} catch { return []; }
+ }
+-function Fa(e) {
+-	let t = encodeURIComponent(e);
+-	return document.cookie = `${t}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`, document.cookie = `${t}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${location.pathname}`, !Na("cookie").some((t) => t.key === e);
++function Pa(kind) {
++	const store = kind === "local" ? window.localStorage : window.sessionStorage;
++	return {
++		removeItem(key) { if (Na(kind).some(item => item.key === key)) store.removeItem(key); },
++		setItem(key, raw) {
++			const safe = taoPreference(kind, key, raw);
++			if (!safe) throw new Error("仅允许安全偏好");
++			store.setItem(key, safe);
++		}
++	};
+ }
++function Fa() { return false; }
+ var Ia = ea();
+ function La(e) {
+ 	return {
+@@ -10551,7 +10596,7 @@ function Ka(e = {}) {
+ 		},
+ 		network: {
+ 			entries: () => m.entries(),
+-			clear: () => m.clear(),
++			taoPrivacy: true, clear: () => { m.clear(); h.clear(); },
+ 			replay: (e, t) => m.replay(e, t),
+ 			capturing: () => m.capturing(),
+ 			setCapturing: (e) => m.setCapturing(e)

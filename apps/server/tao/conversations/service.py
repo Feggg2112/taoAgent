@@ -173,13 +173,22 @@ def serialize_task(task: Task) -> dict[str, Any]:
     }
 
 
+def public_chunk(chunk: dict[str, Any]) -> dict[str, Any]:
+    """调用方已核验会话归属。仅回环开发服务允许会话本人查看白名单调试记录。"""
+    from django.conf import settings
+
+    if chunk.get("type") == "data-process" and settings.ROOT_URLCONF != "tao.local_urls":
+        return {**chunk, "data": {k: v for k, v in chunk["data"].items() if k != "debug"}}
+    return chunk
+
+
 def serialize_message(msg: Message) -> dict[str, Any]:
     """组装 ``ChatMessage`` 响应字典。"""
     return {
         "id": encode_id("message", msg.id),
         "role": msg.role,
         "status": msg.status,
-        "parts": list(msg.parts or []),
+        "parts": [public_chunk(part) for part in msg.parts or []],
         "task_id": encode_id("task", msg.task_id) if msg.task_id else None,
         "created_at": msg.created_at,
     }
@@ -472,6 +481,40 @@ def update_conversation(
 
 
 # ---------------------------------------------------------------- 消息、追问与问题
+def _restore_result_labels(
+    items: list[dict[str, Any]], conv: Conversation, user: CurrentUser
+) -> None:
+    """只投影同一会话、当前授权版本、已核验工具结果的输出标题，绝不读取原始参数和结果行。"""
+    refs = [p["data"] for m in items for p in m["parts"] if p.get("type") == "data-result"]
+    if not refs:
+        return
+    if not conv.board_id or not has_grant(conv.source_id, user.id):
+        for ref in refs:
+            ref.pop("label", None)
+        return
+    missing = [ref for ref in refs if not ref.get("label")]
+    if not missing:
+        return
+    labels = rows(
+        """
+        SELECT msg->'payload'->>'execution_id' AS execution_ref,
+               col->>'id' AS output_ref, col->>'label' AS label
+        FROM agent_checkpoint cp
+        JOIN data_source s ON s.id=%s AND cp.ai_scope_epoch=s.ai_scope_epoch
+         AND cp.grant_epoch=s.grant_epoch AND cp.structure_id=s.current_structure_id
+        CROSS JOIN LATERAL jsonb_array_elements(cp.model_messages) msg
+        CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(msg->'payload'->'outputs')='array'
+         THEN msg->'payload'->'outputs' ELSE '[]'::jsonb END) col
+        WHERE cp.conversation_id=%s AND msg->>'kind'='tool_result' AND msg->>'tool_name'='submit_plan'
+         AND msg->'payload'->'verified'='true'::jsonb AND msg->'payload'->>'execution_id'=ANY(%s)
+        """,
+        [conv.source_id, conv.id, list({ref["execution_id"] for ref in missing})],
+    )
+    by_output = {(r["execution_ref"], r["output_ref"]): r["label"] for r in labels}
+    for ref in missing:
+        ref["label"] = by_output.get((ref["execution_id"], ref["output_id"]))
+
+
 def list_messages(
     user: CurrentUser,
     conversation_id: UUID,
@@ -507,8 +550,25 @@ def list_messages(
         Task.objects.filter(conversation_id=conv.id).order_by("-created_at", "-id").first()
     )
 
+    # 历史消息中的事件快照可能仍为 open，以追问表的当前状态为准，原始消息保持不变。
+    items = [serialize_message(m) for m in page_items]
+    _restore_result_labels(items, conv, user)
+    cards = [
+        part for item in items for part in item["parts"] if part.get("type") == "data-clarification"
+    ]
+    if cards:
+        ids = [
+            uid for part in cards if (uid := try_decode_id("clarification", part.get("id") or ""))
+        ]
+        statuses = {
+            encode_id("clarification", c.id): c.status
+            for c in Clarification.objects.filter(conversation_id=conv.id, id__in=ids)
+        }
+        for card in cards:
+            card["data"] = {**card["data"], "status": statuses.get(card.get("id"), "cancelled")}
+
     return {
-        "items": [serialize_message(m) for m in page_items],
+        "items": items,
         "next_cursor": next_cursor,
         "conversation": serialize_conversation(conv),
         "questions": questions,
@@ -698,20 +758,19 @@ def answer_clarification(
         )
 
         # 口径类选项附带服务端生成的计算说明和指纹时，选中即追加一条口径确认记录
-        if (
-            matched_option is not None
-            and conv.board_id is not None
-            and draft is not None
-            and matched_option.get("caliber_id")
-            and matched_option.get("basis")
-        ):
+        confirmations = (
+            (matched_option.get("confirmations") or [matched_option]) if matched_option else []
+        )
+        for option in confirmations:
+            if not (conv.board_id and draft and option.get("caliber_id") and option.get("basis")):
+                continue
             CaliberConfirmation.objects.create(
                 board_id=conv.board_id,
-                caliber_id=str(matched_option["caliber_id"]),
+                caliber_id=str(option["caliber_id"]),
                 draft_revision=draft.revision,
-                plan_ids=list(matched_option.get("plan_ids") or []),
-                summary=list(matched_option.get("lines") or []),
-                basis=dict(matched_option["basis"]),
+                plan_ids=list(option.get("plan_ids") or []),
+                summary=list(option.get("lines") or []),
+                basis=dict(option["basis"]),
                 clarification_id=clar.id,
                 confirmed_id=user.id,
             )

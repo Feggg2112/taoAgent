@@ -4,7 +4,7 @@
  * 职责：
  * - 用 `@ai-sdk/vue` 的 `useChat` 驱动实时 `UIMessageChunk` 流消费与断线重放合并；
  * - 用 `@/api/client` 负责历史分页、追问回答、问题排除/恢复、任务取消/重试和模型设置；
- * - 自动维护全部 8 种 `data-*` 片段对应的派生状态，并在断线或静默断流时按任务状态自动重连且不重复消息。
+ * - 维护任务和问题等派生状态，公开进展随消息原地更新，并在断线或静默断流时按任务状态自动重连且不重复消息。
  */
 import { useChat } from '@ai-sdk/vue'
 import { computed, getCurrentScope, onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue'
@@ -349,8 +349,15 @@ export function useTaoChat(options: UseTaoChatOptions) {
       )
       if (disposed || gen !== loadGeneration) return
       applyHistorySnapshot(history, true)
+      // 历史已就绪。续接可能持续整轮，不能让骨架遮住已收到的事件。
+      historyLoading.value = false
       if (resumeIfActive && shouldAutoResume(history)) {
-        await resumeStreamInternal()
+        try {
+          await resumeStreamInternal()
+        } catch (error) {
+          // 续接失败仍保留可读的历史与已到达的进展。
+          if (!disposed && gen === loadGeneration && !isAbort(error)) actionError.value = error
+        }
       }
     } catch (error) {
       if (disposed || gen !== loadGeneration || isAbort(error)) return

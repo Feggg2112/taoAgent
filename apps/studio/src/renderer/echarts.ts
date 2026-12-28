@@ -8,7 +8,7 @@
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
-import { LegacyGridContainLabel } from 'echarts/features'
+import { LabelLayout, LegacyGridContainLabel } from 'echarts/features'
 import { SVGRenderer } from 'echarts/renderers'
 
 echarts.use([
@@ -20,6 +20,7 @@ echarts.use([
   LegendComponent,
   LegacyGridContainLabel,
   SVGRenderer,
+  LabelLayout,
 ])
 
 /** 对放入 ECharts HTML 悬停提示的业务文本执行转义，防止原始数据含尖括号引起注入。 */
@@ -30,20 +31,6 @@ export function escapeTooltipText(text: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
-}
-
-/**
- * 安全初始化 ECharts SVG 实例。
- * 容器尚未产生布局尺寸（例如测试环境 `clientWidth === 0`）时提供兜底宽高。
- */
-export function initSvgChart(container: HTMLElement, fallbackHeight = 260): echarts.ECharts {
-  const width = container.clientWidth > 0 ? container.clientWidth : 480
-  const height = container.clientHeight > 0 ? container.clientHeight : fallbackHeight
-  return echarts.init(container, undefined, {
-    renderer: 'svg',
-    width,
-    height,
-  })
 }
 
 export { echarts }

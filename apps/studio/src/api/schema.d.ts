@@ -3442,7 +3442,7 @@ export interface components {
             /** Id */
             id: string;
             /** Parts */
-            parts: (components["schemas"]["TextPart"] | components["schemas"]["TaskPart"] | components["schemas"]["QuestionsPart"] | components["schemas"]["ClarificationPart"] | components["schemas"]["AdminRequestPart"] | components["schemas"]["VerificationPart"] | components["schemas"]["ResultPart"] | components["schemas"]["DraftPart"] | components["schemas"]["UsagePart"])[];
+            parts: (components["schemas"]["TextPart"] | components["schemas"]["TaskPart"] | components["schemas"]["QuestionsPart"] | components["schemas"]["ClarificationPart"] | components["schemas"]["AdminRequestPart"] | components["schemas"]["VerificationPart"] | components["schemas"]["ResultPart"] | components["schemas"]["DraftPart"] | components["schemas"]["UsagePart"] | components["schemas"]["ProcessPart"])[];
             /**
              * Role
              * @enum {string}
@@ -6116,6 +6116,20 @@ export interface components {
             type: string;
         };
         /**
+         * ProcessPart
+         * @description 消息内按首次出现的位置展示，同编号的后续事件仅更新状态。
+         */
+        ProcessPart: {
+            data: components["schemas"]["StreamProcess"];
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "data-process";
+        };
+        /**
          * ProviderModel
          * @description 供应商下的一个模型。``default_effort`` 为空表示沿用供应商的设置。
          */
@@ -7183,6 +7197,30 @@ export interface components {
             widget_ids: string[];
         };
         /**
+         * StreamProcess
+         * @description 一次实际请求的公开进展。标题和说明由平台生成，不含模型思维链和原始工具输入输出。
+         */
+        StreamProcess: {
+            /** Debug */
+            debug?: string[] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "progress" | "tool";
+            /** Notes */
+            notes?: string[] | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "running" | "succeeded" | "failed" | "stopped";
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * StreamQuestionItem
          * @description 一个问题。``window`` 是它自己的时间范围，如 ``2026-12``，没有时间条件时为空。
          *
@@ -7221,6 +7259,8 @@ export interface components {
         StreamResult: {
             /** Execution Id */
             execution_id: string;
+            /** Label */
+            label?: string | null;
             /** Output Id */
             output_id: string;
             /**

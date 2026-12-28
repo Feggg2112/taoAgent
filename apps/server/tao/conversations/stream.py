@@ -299,7 +299,7 @@ async def open_stream(
                 for seq, chunk in snap["events"]:
                     last_seq = seq
                     assert message_id is not None
-                    yield _format_event(message_id, seq, chunk)
+                    yield _format_event(message_id, seq, conv_service.public_chunk(chunk))
                     if isinstance(chunk, dict) and chunk.get("type") in _TERMINAL_CHUNK_TYPES:
                         yield "data: [DONE]\n\n"
                         return

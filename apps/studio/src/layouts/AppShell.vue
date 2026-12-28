@@ -31,6 +31,7 @@ const showSidebar = computed(() => sidebar && session.user !== null)
 <template>
   <div class="flex h-dvh w-full flex-col overflow-hidden">
     <header
+      v-if="$route.name !== 'board-editor'"
       class="z-40 flex h-[54px] shrink-0 items-center gap-2.5 border-b border-border bg-card px-4 max-[760px]:gap-1.5 max-[760px]:px-2.5"
     >
       <SidebarDrawer v-if="showSidebar" />

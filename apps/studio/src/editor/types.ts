@@ -11,6 +11,10 @@ export type DraftDetail = Schemas['DraftDetail']
 
 /** `LowCodeEditor` 公开组件属性契约。 */
 export interface LowCodeEditorProps {
+  panel?: 'palette' | 'catalog' | null
+  toolHost?: HTMLElement | null
+  railOpen?: boolean
+  renderKey?: number
   /** 看板编号。 */
   boardId: string
   /** 当前看板绑定的来源编号。 */

@@ -26,6 +26,7 @@ const props = withDefaults(defineProps<BoardRendererProps>(), {
   readonlyGuest: false,
 })
 
+const emit = defineEmits<{ changePage: [pageId: string] }>()
 const queryClient = useQueryClient()
 const canvasScrollEl = ref<HTMLElement | null>(null)
 
@@ -86,6 +87,13 @@ const interaction = useInteraction(
   },
 )
 
+watch(() => props.editorPageId, (id) => {
+  if (id) interaction.setActivePage(id)
+}, { immediate: true })
+watch(interaction.activePageId, (id) => {
+  if (id && props.editorPageId && id !== props.editorPageId) emit('changePage', id)
+})
+
 // 规则触发或独立刷新按钮递增 refreshVersion 时统一刷新当前看板全部计划（避免重复触发）
 watch(
   () => interaction.refreshVersion.value,
@@ -120,6 +128,8 @@ defineExpose({
 
 <template>
   <div class="flex h-full min-h-0 flex-col bg-background text-foreground" data-testid="board-renderer">
+    <slot v-if="$slots.editor" name="editor" />
+    <template v-else>
     <!-- 页签栏：仅 1 页时隐藏，>= 2 页时显示 -->
     <nav
       v-if="interaction.showTabs.value"
@@ -177,6 +187,7 @@ defineExpose({
       </div>
     </div>
 
+    </template>
     <!-- 下钻面板抽屉（桌面右抽屉 / 窄屏底部抽屉） -->
     <DrillPanel
       :panel-state="interaction.activePanel.value"

@@ -1,7 +1,7 @@
 /**
  * 对话分析领域类型与 Vercel AI SDK 消息映射工具。
  *
- * 将后端 OpenAPI 生成的 8 种 `data-*` 片段类型绑定到 `ai` 的 `UIMessage`，
+ * 将后端 OpenAPI 生成的 9 种 `data-*` 片段类型绑定到 `ai` 的 `UIMessage`，
  * 并提供历史消息（`ChatMessage`）与运行时 `TaoUIMessage` 的无损转换及中文状态标签映射。
  */
 import type { DataUIPart, UIMessage } from 'ai'
@@ -12,8 +12,9 @@ type Schemas = components['schemas']
 /** 推理强度档位。 */
 export type ReasoningEffort = 'off' | 'low' | 'medium' | 'high'
 
-/** Vercel AI SDK UIMessage 的全部 8 种 `data-*` 片段映射（使用精确对象类型以启用联合类型收窄）。 */
+/** Vercel AI SDK UIMessage 的全部 9 种 `data-*` 片段映射（使用精确对象类型以启用联合类型收窄）。 */
 export type TaoUIDataTypes = {
+  process: Schemas['StreamProcess']
   task: Schemas['StreamTask']
   questions: Schemas['StreamQuestions']
   clarification: Schemas['StreamClarification']
@@ -36,7 +37,7 @@ export interface TaoMessageMetadata {
   clientMessageId?: string
 }
 
-/** 绑定 Tao Agent 全部 8 种 `data-*` 片段的强类型 AI SDK UI 消息。 */
+/** 绑定 Tao Agent 全部 9 种 `data-*` 片段的强类型 AI SDK UI 消息。 */
 export type TaoUIMessage = UIMessage<TaoMessageMetadata, TaoUIDataTypes>
 
 /** `TaoUIMessage` 中的任一 `data-*` 片段类型。 */
@@ -62,7 +63,7 @@ export type TrackedVerification = Schemas['StreamVerification'] & {
 
 /**
  * 将历史消息接口返回的 `ChatMessage` 转为 AI SDK `TaoUIMessage`。
- * 保留全部 8 种 `data-*` 片段与 `id`，以便后续 SSE 重放按 `id` 原地合并。
+ * 保留全部 9 种 `data-*` 片段与 `id`，以便后续 SSE 重放按 `id` 原地合并。
  */
 export function chatMessageToUIMessage(message: Schemas['ChatMessage']): TaoUIMessage {
   const parts: TaoUIMessage['parts'] = message.parts.map((part) => {
@@ -202,7 +203,12 @@ export const ADMIN_REQUEST_STATUS_META: Record<
   withdrawn: { label: '已撤回', tone: 'neutral' },
 }
 
-/** 格式化数字（千分位，供上下文 token 数量展示）。 */
-export function formatTokenCount(value: number): string {
-  return Math.round(value).toLocaleString('zh-CN')
+/** 上下文计数仅在展示时缩写，按十进制保留至多一位小数。 */
+export function formatTokenCount(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value) || value < 0) return '—'
+  const count = Math.round(value)
+  if (count < 1_000) return String(count)
+  const thousands = Math.round(count / 100) / 10
+  if (thousands < 1_000) return `${thousands}K`
+  return `${Math.round(count / 100_000) / 10}M`
 }

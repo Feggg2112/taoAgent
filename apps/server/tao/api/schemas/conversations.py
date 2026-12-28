@@ -122,6 +122,8 @@ class StreamResult(ApiModel):
 
     execution_id: str
     output_id: str
+    # 已核验的输出标题。历史消息在授权范围内尽量恢复。
+    label: str | None = None
     rows: Literal["total", "groups"]
 
 
@@ -130,6 +132,17 @@ class StreamDraft(ApiModel):
 
     revision: int
     widget_ids: list[str]
+
+
+class StreamProcess(ApiModel):
+    """一次实际请求的公开进展。标题和说明由平台生成，不含模型思维链和原始工具输入输出。"""
+
+    kind: Literal["progress", "tool"]
+    state: Literal["running", "succeeded", "failed", "stopped"]
+    title: str
+    summary: str
+    debug: list[str] | None = None
+    notes: list[str] | None = None
 
 
 class StreamUsage(ApiModel):
@@ -208,6 +221,14 @@ class DraftPart(ApiModel):
     data: StreamDraft
 
 
+class ProcessPart(ApiModel):
+    """消息内按首次出现的位置展示，同编号的后续事件仅更新状态。"""
+
+    type: Literal["data-process"]
+    id: str
+    data: StreamProcess
+
+
 class UsagePart(ApiModel):
     """上下文用量，编号是会话编号。"""
 
@@ -226,6 +247,7 @@ DATA_PARTS = (
     ResultPart,
     DraftPart,
     UsagePart,
+    ProcessPart,
 )
 
 MessagePart = Annotated[
@@ -237,7 +259,8 @@ MessagePart = Annotated[
     | VerificationPart
     | ResultPart
     | DraftPart
-    | UsagePart,
+    | UsagePart
+    | ProcessPart,
     Field(discriminator="type"),
 ]
 

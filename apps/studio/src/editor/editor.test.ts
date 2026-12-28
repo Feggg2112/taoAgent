@@ -184,6 +184,25 @@ async function mountEditor(draft = buildBlankDraft(1), etag = '"1"') {
 }
 
 describe('LowCodeEditor 低代码可视化看板编辑器（P-06 / T-17）', () => {
+  it('选择组件才显示属性栏，撤销和重做只还原本地定义', async () => {
+    server.use(
+      http.get('/api/v1/sources/:sourceId/catalog', () => HttpResponse.json(buildMockCatalog())),
+    )
+    const { wrapper, store } = await mountEditor()
+    const revision = store.revision
+    expect(wrapper.find('[data-editor-property-panel]').exists()).toBe(false)
+    await wrapper.find('[data-palette-widget="heading"]').trigger('click')
+    expect(wrapper.find('[data-editor-property-panel]').exists()).toBe(true)
+    await wrapper.find('[aria-label="撤销"]').trigger('click')
+    expect(store.activeWidgets).toHaveLength(0)
+    expect(store.dirty).toBe(false)
+    expect(wrapper.find('[data-editor-property-panel]').exists()).toBe(false)
+    await wrapper.find('[aria-label="重做"]').trigger('click')
+    expect(store.activeWidgets).toHaveLength(1)
+    expect(store.dirty).toBe(true)
+    expect(store.revision).toBe(revision)
+  })
+
   it('从空白页无需 AI 即可添加 11 种组件、验证单页隐藏页签栏/两页显示页签栏并支持实时协议校验', async () => {
     server.use(
       http.get('/api/v1/sources/:sourceId/catalog', () => HttpResponse.json(buildMockCatalog())),

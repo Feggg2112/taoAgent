@@ -30,9 +30,10 @@ const leaving = ref(false)
 function navEntryClasses(groupId: string, isCurrent: boolean) {
   if (groupId === 'create') {
     return [
-      'mb-2 h-[38px] justify-center gap-[7px] rounded-[10px] bg-primary text-[13.5px] font-[620] text-primary-foreground shadow-[0_3px_12px_var(--as-glow)] hover:brightness-106 active:scale-[0.985]',
-      isCurrent &&
-        'shadow-[0_0_0_2px_var(--card),0_0_0_4px_color-mix(in_srgb,var(--primary)_45%,transparent)]',
+      'mb-2 h-[38px] justify-center gap-[7px] rounded-[10px] bg-primary text-[13.5px] font-[620] text-primary-foreground hover:brightness-106 active:scale-[0.985]',
+      isCurrent
+        ? 'shadow-[0_0_0_2px_var(--card),0_0_0_4px_color-mix(in_srgb,var(--primary)_45%,transparent),0_3px_12px_var(--as-glow)]'
+        : 'shadow-[0_3px_12px_var(--as-glow)]',
     ]
   }
   return [

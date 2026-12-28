@@ -23,7 +23,7 @@ from tao.accounts.models import UserAccount
 from tao.accounts.service import CurrentUser
 from tao.agent import business as business_agent
 from tao.agent import source_helper as helper_agent
-from tao.agent.business import EditPageResult, PlanSubmissionResult
+from tao.agent.business import EditPageResult, PlanSubmissionResult, plan_path
 from tao.agent.context import UserMessageRecord
 from tao.aiconfig import service as aiconfig_service
 from tao.boards import service as boards_service
@@ -335,14 +335,15 @@ def _hydrate_confirmed_calibers(board_id: UUID, analysis: Analysis) -> Analysis:
         "caliber_id", "-confirmed_at", "-id"
     ):
         latest_by_cal.setdefault(conf.caliber_id, conf)
-    if not latest_by_cal:
-        return analysis
 
     updated_any = False
     raw = analysis.to_json()
     for cal_dict in raw.get("calibers") or ():
         cid = cal_dict.get("id")
-        if cid in latest_by_cal and cal_dict.get("confirmed") is None:
+        # 业务助手提交的确认凭据不可信，只接受本看板的服务端记录。
+        if cal_dict.pop("confirmed", None) is not None:
+            updated_any = True
+        if cid in latest_by_cal:
             conf = latest_by_cal[cid]
             cal_dict["confirmed"] = CaliberConfirmed(
                 confirmation_id=encode_id("confirmation", conf.id),
@@ -355,6 +356,83 @@ def _hydrate_confirmed_calibers(board_id: UUID, analysis: Analysis) -> Analysis:
             ).to_json()
             updated_any = True
     return Analysis.model_validate(raw) if updated_any else analysis
+
+
+def _layout_path(document: str, parts: Sequence[Any]) -> str:
+    """过滤动态键和联合分支，禁止把模型输入或底层消息作为纠错内容。"""
+    keys = {
+        "pages",
+        "panels",
+        "widgets",
+        "id",
+        "type",
+        "props",
+        "title",
+        "variant",
+        "binding",
+        "rows",
+        "category",
+        "values",
+        "columns",
+        "value",
+        "plan_id",
+        "span",
+        "schema",
+        "plans",
+        "calibers",
+        "variables",
+        "actions",
+        "v",
+    }
+    return ".".join(
+        [
+            document,
+            *(
+                str(x)
+                for x in parts
+                if x in keys or isinstance(x, int) or (str(x).isdigit() and len(str(x)) < 4)
+            ),
+        ]
+    )
+
+
+def _verified_layout(analysis: Analysis, initial_page: dict[str, Any]) -> PageDoc:
+    """从已核对计划的真实输出生成首屏，表格合计沿用查询返回，不在客户端重算。"""
+    widgets = []
+    for index, plan in enumerate(analysis.plans):
+        binding = {"plan_id": plan.id, "rows": "groups"}
+        dimensions = [o.id for o in plan.outputs if o.role == "dimension"]
+        metrics = [
+            o.id for o in plan.outputs if o.role == "metric" and o.type in ("integer", "decimal")
+        ]
+        if plan.mode == "aggregate" and len(plan.dimensions) == len(dimensions) == 1:
+            for start in range(0, len(metrics), 4):
+                widgets.append(
+                    {
+                        "id": f"wg_chart_{index}_{start}",
+                        "v": 1,
+                        "span": 12,
+                        "type": "chart",
+                        "props": {"title": plan.title, "variant": "column"},
+                        "binding": {
+                            **binding,
+                            "category": dimensions[0],
+                            "values": metrics[start : start + 4],
+                        },
+                    }
+                )
+        widgets.append(
+            {
+                "id": f"wg_table_{index}",
+                "v": 1,
+                "span": 12,
+                "type": "table",
+                "props": {"title": plan.title, "page_size": 20},
+                "binding": {**binding, "columns": [o.id for o in plan.outputs]},
+            }
+        )
+    page = (initial_page.get("pages") or [{"id": "pg_main", "title": analysis.plans[0].title}])[0]
+    return PageDoc.model_validate({**initial_page, "pages": [{**page, "widgets": widgets}]})
 
 
 # ---------------------------------------------------------------- 业务助手运行时实现
@@ -382,6 +460,11 @@ class _WorkerBusinessRuntime:
         self.owner_id = owner.id
         self._owner = owner
         self.timezone = source.timezone
+        self._verified: dict[str, Analysis] = {}
+
+    def clear_verified(self) -> None:
+        """授权范围变化后不能用上一次核验生成布局。"""
+        self._verified.clear()
 
     def check_cancel(self) -> None:
         self._lease.check()
@@ -476,12 +559,18 @@ class _WorkerBusinessRuntime:
                     cond["window"] = str(item["window"])
                 raw_status = str(item.get("status") or "active")
                 status = raw_status if raw_status in _VALID_QUESTION_STATUSES else "active"
+                # 完成状态只由已绑定的核验结果推进。
+                if status == "answered":
+                    status = "active"
                 reason = str(item["reason"]) if item.get("reason") is not None else None
 
                 if q_ref and str(q_ref) in existing_by_id:
                     target = existing_by_id[str(q_ref)]
                     # 保留已由用户标记为 excluded 或已 terminated 的问题不被模型篡改
-                    if target.status in ("excluded", "terminated"):
+                    if (
+                        target.status in ("excluded", "terminated", "answered")
+                        or target.status_reason == "AWAITING_LAYOUT"
+                    ):
                         continue
                     merged_cond = {**(target.conditions or {}), **cond}
                     QuestionItem.objects.filter(id=target.id).update(
@@ -598,10 +687,6 @@ class _WorkerBusinessRuntime:
             if isinstance(line, dict) and line.get("item") and line.get("text")
         ]
         result: dict[str, Any] = {"id": opt_id, "label": label, "lines": clean_lines}
-        if opt.get("caliber_id") and isinstance(opt.get("basis"), dict):
-            result["caliber_id"] = str(opt["caliber_id"])
-            result["plan_ids"] = [str(x) for x in (opt.get("plan_ids") or ())]
-            result["basis"] = {str(k): str(v) for k, v in opt["basis"].items()}
         return result
 
     def open_clarification(
@@ -625,6 +710,29 @@ class _WorkerBusinessRuntime:
             for opt in options
             if isinstance(opt, dict)
         ]
+        # 只合并同一份分析、不同指标、均有服务端说明的并列确认。互斥方案仍需单选。
+        specs = [opt.get("caliber_spec") for opt in options if isinstance(opt, dict)]
+        if (
+            kind == "choice"
+            and len(built_options) > 1
+            and all(opt.get("basis") for opt in built_options)
+            and len({opt["caliber_id"] for opt in built_options}) == len(built_options)
+            and all(spec["analysis"] == specs[0]["analysis"] for spec in specs)
+            and set.intersection(*(set(opt["plan_ids"]) for opt in built_options))
+            and not any(opt["id"] == "op_confirm_all" for opt in built_options)
+        ):
+            built_options.insert(
+                0,
+                {
+                    "id": "op_confirm_all",
+                    "label": "确认全部口径（"
+                    + "、".join(opt["label"] for opt in built_options)
+                    + "）",
+                    "lines": [],
+                    "confirmations": list(built_options),
+                },
+            )
+        prompt = prompt.replace(r"\n", "\n")
         q_uuids = [
             uid for ref in question_ids if (uid := try_decode_id("question", ref)) is not None
         ]
@@ -809,13 +917,30 @@ class _WorkerBusinessRuntime:
         _ = question_ids
         try:
             analysis = Analysis.model_validate(analysis_raw)
-        except ValidationError:
-            return PlanSubmissionResult(ok=False, plan_id=plan_id, error_code="PLAN_INVALID")
+        except ValidationError as exc:
+            # Pydantic 的输入、上下文和消息都可能带原值，联合类型还会生成多条分支错误。
+            diagnostics = []
+            for err in exc.errors(include_input=False, include_context=False, include_url=False):
+                item = {"stage": "schema", "path": plan_path(err["loc"]), "rule": err["type"]}
+                if item not in diagnostics:
+                    diagnostics.append(item)
+                if len(diagnostics) == 6:
+                    break
+            return PlanSubmissionResult(
+                False, plan_id, error_code="PLAN_INVALID", diagnostics=tuple(diagnostics)
+            )
 
-        analysis = _hydrate_confirmed_calibers(self.board_id, analysis)
         plan = analysis.plan(plan_id)
         if plan is None:
-            return PlanSubmissionResult(ok=False, plan_id=plan_id, error_code="PLAN_INVALID")
+            return PlanSubmissionResult(
+                False,
+                plan_id,
+                error_code="PLAN_INVALID",
+                diagnostics=(
+                    {"stage": "lookup", "path": "plan_id", "rule": "MUST_MATCH_PLANS_ID"},
+                ),
+            )
+        analysis = _hydrate_confirmed_calibers(self.board_id, analysis)
 
         defs = boards_service.draft_definitions(self.board_id)
         full_catalog = catalog_resolve.load(self.source_id, defs.target.structure_id)
@@ -826,6 +951,19 @@ class _WorkerBusinessRuntime:
                 plan_id=plan_id,
                 plan_mode=plan.mode,
                 error_code=issues[0].rule,
+                diagnostics=tuple(
+                    {
+                        "stage": "check",
+                        "path": plan_path(
+                            [
+                                int(p) if p.isascii() and p.isdigit() and len(p) < 4 else p
+                                for p in (issue.path or "").split(".")
+                            ]
+                        ),
+                        "rule": issue.rule,
+                    }
+                    for issue in issues[:6]
+                ),
             )
 
         ctx = AccessContext(
@@ -849,16 +987,33 @@ class _WorkerBusinessRuntime:
             )
         except Problem as exc:
             raw_exec_id = exc.details.get("execution_id") if isinstance(exc.details, dict) else None
+            if not isinstance(raw_exec_id, str) or try_decode_id("execution", raw_exec_id) is None:
+                raw_exec_id = None
             ver_status = {
                 "VERIFICATION_FAILED": "failed",
                 "VERIFICATION_INCONCLUSIVE": "inconclusive",
                 "VERIFICATION_INSUFFICIENT": "insufficient",
             }.get(exc.code)
+            diagnostics = []
+            if exc.code == "PLAN_INVALID":
+                details = exc.details if isinstance(exc.details, dict) else {}
+                # 只允许已知的编译规则，不能直接转发底层 details 或 message。
+                rule = details.get("rule")
+                if rule not in ("ENGINE_UNSUPPORTED", "SCOPE_UNSUPPORTED", "FIELD_UNAVAILABLE"):
+                    rule = "PLAN_INVALID"
+                diagnostics.append(
+                    {
+                        "stage": "execution",
+                        "path": f"analysis.plans.{analysis.plans.index(plan)}",
+                        "rule": rule,
+                    }
+                )
             return PlanSubmissionResult(
                 ok=False,
                 plan_id=plan_id,
                 plan_mode=plan.mode,
                 error_code=exc.code,
+                diagnostics=tuple(diagnostics),
                 execution_id=str(raw_exec_id) if raw_exec_id else None,
                 verification_status=ver_status,
             )
@@ -871,6 +1026,7 @@ class _WorkerBusinessRuntime:
                 error_code="SOURCE_UNAVAILABLE",
             )
 
+        self._verified[plan_id] = analysis
         exec_ref = encode_id("execution", q_res.execution_id)
         referenced_fields = _extract_plan_field_refs(analysis, plan)
         grouped_by_bk = _is_grouped_by_business_key(plan, full_catalog)
@@ -924,12 +1080,63 @@ class _WorkerBusinessRuntime:
         page_raw: dict[str, Any] | None,
         interaction_raw: dict[str, Any] | None,
     ) -> EditPageResult:
+        document = "page"
         draft = BoardDraft.objects.get(board_id=self.board_id)
         rev = expected_revision if expected_revision is not None else int(draft.revision)
         old_sigs = _widget_signatures(draft.page)
         try:
+            if analysis_raw is None and page_raw is None and interaction_raw is None:
+                # 默认布局仅用于空白初稿，已有编辑、交互或计划不能被隐式覆盖。
+                if (
+                    not self._verified
+                    or old_sigs
+                    or draft.analysis.get("plans")
+                    or draft.analysis.get("calibers")
+                    or len(draft.page.get("pages", [])) > 1
+                    or draft.page.get("panels")
+                ):
+                    return EditPageResult(
+                        False,
+                        error_code="VALIDATION_FAILED",
+                        rule="EXPLICIT_PAGE_REQUIRED",
+                        path="page",
+                    )
+                if len({a.timezone for a in self._verified.values()}) != 1:
+                    return EditPageResult(
+                        False,
+                        error_code="VALIDATION_FAILED",
+                        rule="TIMEZONE_CONFLICT",
+                        path="analysis.timezone",
+                    )
+                plans = []
+                calibers = {}
+                for pid, verified in self._verified.items():
+                    target = verified.plan(pid)
+                    assert target is not None
+                    plans.append(target.to_json())
+                    for binding in target.calibers:
+                        cal = verified.caliber(binding.caliber_id)
+                        if cal is None or calibers.setdefault(cal.id, cal) != cal:
+                            return EditPageResult(
+                                False,
+                                error_code="VALIDATION_FAILED",
+                                rule="CALIBER_CONFLICT",
+                                path="analysis.calibers",
+                            )
+                analysis_raw = {
+                    "schema": "tao.analysis/1.0",
+                    "timezone": verified.timezone,
+                    "plans": plans,
+                    "calibers": [c.to_json() for c in calibers.values()],
+                }
+                page_raw = _verified_layout(
+                    Analysis.model_validate(analysis_raw), draft.page
+                ).to_json()
+            document = "analysis"
             a_obj = Analysis.model_validate(analysis_raw) if analysis_raw is not None else None
+            document = "page"
             p_obj = PageDoc.model_validate(page_raw) if page_raw is not None else None
+            document = "interaction"
             i_obj = (
                 Interaction.model_validate(interaction_raw) if interaction_raw is not None else None
             )
@@ -940,7 +1147,41 @@ class _WorkerBusinessRuntime:
             eff_i = i_obj if i_obj is not None else upgrade.load_interaction(draft.interaction)
             checked = def_check.check_definitions(eff_a, eff_p, eff_i)
             if checked.issues:
-                return EditPageResult(ok=False, error_code="VALIDATION_FAILED")
+                issue = checked.issues[0]
+                return EditPageResult(
+                    False,
+                    error_code="VALIDATION_FAILED",
+                    rule=issue.rule,
+                    path=_layout_path(issue.document, issue.path.split(".")),
+                )
+            bound = {
+                w.binding.plan_id
+                for page in eff_p.pages
+                for w in page.widgets
+                if getattr(w, "binding", None)
+            }
+            for pid, verified in self._verified.items():
+                if (
+                    pid not in bound
+                    or eff_a.timezone != verified.timezone
+                    or eff_a.plan(pid) != verified.plan(pid)
+                ):
+                    return EditPageResult(
+                        False,
+                        error_code="VALIDATION_FAILED",
+                        rule="BIND_VERIFIED_PLAN",
+                        path="page.pages.widgets.binding",
+                    )
+                if any(
+                    eff_a.caliber(b.caliber_id) != verified.caliber(b.caliber_id)
+                    for b in verified.plan(pid).calibers
+                ):
+                    return EditPageResult(
+                        False,
+                        error_code="VALIDATION_FAILED",
+                        rule="CALIBER_CHANGED",
+                        path="analysis.calibers",
+                    )
             updated = boards_service.write_draft(
                 self.board_id,
                 expected_revision=rev,
@@ -949,8 +1190,14 @@ class _WorkerBusinessRuntime:
                 page=p_obj,
                 interaction=i_obj,
             )
-        except ValidationError:
-            return EditPageResult(ok=False, error_code="VALIDATION_FAILED")
+        except ValidationError as exc:
+            err = exc.errors(include_input=False, include_context=False, include_url=False)[0]
+            return EditPageResult(
+                False,
+                error_code="VALIDATION_FAILED",
+                rule=err["type"],
+                path=_layout_path(document, err["loc"]),
+            )
         except Problem as exc:
             return EditPageResult(ok=False, error_code=exc.code)
 
@@ -960,6 +1207,7 @@ class _WorkerBusinessRuntime:
             ok=True,
             revision=int(updated.revision),
             widget_ids=tuple(changed),
+            bound_plans=tuple(bound),
         )
 
     def get_calibers_and_draft_summary(

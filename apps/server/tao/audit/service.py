@@ -13,6 +13,7 @@ from tao.common.pagination import decode_cursor, encode_cursor
 
 # 动作的中文说明，供治理审计列表显示。新增动作时在这里补一行，失败的动作写成 …_failed，不用另外登记
 _LABELS = {
+    "account.local_switch": "本机开发切换账号",
     "account.register": "自行注册",
     "account.create": "添加账号",
     "account.change_role": "调整角色",

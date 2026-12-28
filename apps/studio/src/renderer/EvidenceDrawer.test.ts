@@ -97,7 +97,7 @@ const RICH_EXECUTION: ExecutionDetail = {
   diff: createDiffs(25),
 }
 
-function mountDrawer(props: { executionId: string | null; open: boolean }) {
+function mountDrawer(props: { executionId: string | null; open: boolean; outputId?: string }) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: 0 } },
   })
@@ -238,4 +238,25 @@ describe('EvidenceDrawer 执行依据抽屉', () => {
     expect(wrapper.find('[data-testid="evidence-error"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('找不到对应的执行依据')
   })
+})
+
+it('结果引用使用原参数重查当前草稿，合计仅取服务端结果', async () => {
+  let body: unknown
+  server.use(
+    http.get('/api/v1/executions/:executionId', () => HttpResponse.json({
+      ...RICH_EXECUTION, verification: 'passed', params: { area: '东' },
+    })),
+    http.post('/api/v1/boards/bd_1/draft/plans/pl_sales/data', async ({ request }) => {
+      body = await request.json()
+      return HttpResponse.json({ plan_id: 'pl_sales', verification: 'passed', read_at: '2026-12-27T23:39:55Z',
+        columns: [{ id: 'ou_region', label: '区域', type: 'text' },{ id: 'ou_due', label: '应收', type: 'decimal' }],
+        rows: [['东','12.34']], totals: [null,'56.78'], truncated: true })
+    }),
+  )
+  const wrapper = mountDrawer({ executionId: 'ex_detail_99', open: true, outputId: 'ou_due' })
+  await waitForFetch()
+  expect(body).toEqual({ purpose: 'render', params: { area: '东' } })
+  expect(wrapper.get('[data-execution-result] tbody').text()).toContain('12.34')
+  expect(wrapper.get('[data-execution-result] tfoot').text()).toContain('合计56.78')
+  wrapper.unmount()
 })

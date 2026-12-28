@@ -68,3 +68,9 @@ tools/sales/compose.yaml、extra.py、README.md、recheck.py 和本日志。仅�
 ### 自检结果
 
 单独复测 Doris、重启 Doris 再测、最后一键核对四库全部通过。每库 17 表、141010 单、494080 行明细，12 组核对与固定答案一致，净实收 11359881756 分。MySQL、PostgreSQL、SQL Server 拒绝空 UPDATE，Doris 拒绝空 INSERT。原有两个容器未重建或重启。仅验证本机样本可用性，未做全量逐行哈希、跨机器重建、压测或应用层联调。
+
+## 2026-12-28 06:54 独立 Excel 测试样本
+
+Rina · feature/rina · 开发。按 Jove 指定原样复制样本，无需求或界面变更，跳过产品与设计。在 tools/sales/ 增加零售订单_5万笔.xlsx，更新同目录 README.md。cmp 与 SHA-256 一致，Git 未忽略。只读核对 2024–2025 年、16 列、50,000 个唯一订单、净销售额 28,108,088.64 元。已完成｜样本可供团队使用｜未执行应用导入｜后续由测试按需验证。
+
+2026-12-28 06:55 Rina · feature/rina · 已将样本改名为 tools/sales/retail_orders_50000.xlsx，同步相邻 README.md，核对 SHA-256 一致，现行引用无遗漏。

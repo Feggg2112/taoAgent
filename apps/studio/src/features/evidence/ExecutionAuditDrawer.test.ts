@@ -3,29 +3,11 @@ import { VueQueryPlugin } from '@tanstack/vue-query'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
 import { rememberTokens } from '@/api/client'
 import { queryClient } from '@/api/query-client'
 import { resetMockState, setMockUser } from '@/mocks/data'
 import { server } from '@/mocks/server'
 import ExecutionAuditDrawer from './ExecutionAuditDrawer.vue'
-
-vi.mock('@/renderer', () => ({
-  EvidenceDrawer: defineComponent({
-    name: 'EvidenceDrawer',
-    props: {
-      executionId: { type: String, default: null },
-      open: { type: Boolean, default: false },
-    },
-    emits: ['update:open'],
-    setup(props) {
-      return () =>
-        props.open
-          ? h('div', { 'data-mock-evidence-open': props.executionId ?? '' }, `依据:${props.executionId}`)
-          : null
-    },
-  }),
-}))
 
 let mounted: VueWrapper | null = null
 
@@ -86,7 +68,15 @@ describe('ExecutionAuditDrawer 执行审计面板（T-19）', () => {
 
     row.click()
     await vi.waitFor(() => {
-      expect(document.body.querySelector('[data-mock-evidence-open="ex_sales_q4_1"]')).not.toBeNull()
+      expect(document.querySelector('[data-testid="evidence-drawer-close"]')).not.toBeNull()
+    })
+    const detailClose = document.querySelector<HTMLButtonElement>('[data-testid="evidence-drawer-close"]')!
+    expect(detailClose.closest('[data-slot="dialog-content"]')).toBe(row.closest('[data-slot="dialog-content"]'))
+    detailClose.click()
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-testid="evidence-drawer"]')).toBeNull()
+      expect(document.activeElement).toBe(row)
+      expect(row.isConnected).toBe(true)
     })
   })
 })

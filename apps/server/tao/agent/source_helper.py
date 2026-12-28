@@ -26,6 +26,7 @@ from tao.agent.outbound import (
     ToolCallSpec,
     ToolSpec,
 )
+from tao.agent.progress import ProcessTrace
 from tao.aiconfig.service import ResolvedModel
 from tao.catalog import ai_view
 from tao.catalog.ai_view import AiCatalog
@@ -354,6 +355,7 @@ def run_source_helper_turn(
         runtime.set_stage(stage)
         emit({"type": "data-task", "id": task_ref, "data": {"status": "running", "stage": stage}})
 
+    trace = ProcessTrace(emit)
     emit({"type": "start", "messageId": msg_ref})
     set_stage("understanding")
 
@@ -436,7 +438,9 @@ def run_source_helper_turn(
             *ref_ctx.fragments,
         ]
         try:
-            gw_resp = gw.invoke(
+            gw_resp = trace.run(
+                None,
+                gw.invoke,
                 task_id=runtime.task_id,
                 model=model,
                 source_id=runtime.source_id,
@@ -498,6 +502,8 @@ def run_source_helper_turn(
         step_no += 1
 
         if gw_resp.tool_calls:
+            public_text = (gw_resp.text or "").strip()
+            trace.publish(public_text, persisted_parts)
             stored_messages.append(
                 ctx_mod.serialize_assistant_turn(gw_resp.text, gw_resp.tool_calls)
             )
@@ -506,7 +512,9 @@ def run_source_helper_turn(
                 tool_calls_total += 1
                 if tool_calls_total > MAX_TOOL_CALLS_PER_TURN:
                     break
-                payload = _execute_source_helper_tool(
+                payload = trace.run(
+                    tc.tool_name,
+                    _execute_source_helper_tool,
                     runtime=runtime,
                     catalog=catalog,
                     tc=tc,
@@ -531,11 +539,7 @@ def run_source_helper_turn(
         _persist_checkpoint()
         break
 
-    if final_text:
-        emit({"type": "text-start", "id": "t1"})
-        emit({"type": "text-delta", "id": "t1", "delta": final_text})
-        emit({"type": "text-end", "id": "t1"})
-        persisted_parts.append({"type": "text", "text": final_text})
+    trace.publish(final_text, persisted_parts)
 
     emit(
         {

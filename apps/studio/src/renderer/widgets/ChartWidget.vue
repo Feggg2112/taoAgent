@@ -7,13 +7,14 @@
  * `highlight_variable_id` 联动高亮（未选中项降不透明度）以及点击触发 `select` 交互。
  */
 
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import type { ECElementEvent, EChartsCoreOption } from 'echarts/core'
+import { computed } from 'vue'
+import type { EChartsCoreOption } from 'echarts/core'
 import type { ChartWidget } from '@/protocol'
 import WidgetFrame from '../components/WidgetFrame.vue'
-import { echarts, escapeTooltipText, initSvgChart } from '../echarts'
+import SvgPlot from '../components/SvgPlot.vue'
+import { escapeTooltipText } from '../echarts'
 import { formatCell, rowToRecord, toChartNumber } from '../format'
-import { orderedChords, readChartThemePalette, useThemeRevision } from '../theme'
+import { orderedChords, readChartThemePalette } from '../theme'
 import { useRendererRuntime, type ParamMap, type PlanDataColumn } from '../types'
 import { usePlanQuery } from '../usePlanQuery'
 
@@ -53,11 +54,6 @@ const query = usePlanQuery({
 const highlightedValues = computed(() =>
   runtime.interaction.getHighlightValues(props.widget.props.highlight_variable_id),
 )
-
-const themeRevision = useThemeRevision()
-const chartEl = ref<HTMLElement | null>(null)
-let chartInstance: echarts.ECharts | null = null
-let resizeObserver: ResizeObserver | null = null
 
 /** 抽取分类列与 1～4 个数值列元信息。 */
 const chartMeta = computed(() => {
@@ -108,11 +104,27 @@ function handleSelectRow(rowIndex: number): void {
   })
 }
 
-function buildOption(): EChartsCoreOption | null {
+const plots = computed(() => {
+  const groups = new Map<string, number[]>()
+  chartMeta.value?.valueCols.forEach(({ column }, index) => {
+    const unit =
+      column.unit?.trim() || (/订单(笔数|数|量)$|计数$/.test(column.label) ? 'count' : column.type)
+    const indices = groups.get(unit) ?? []
+    indices.push(index)
+    groups.set(unit, indices)
+  })
+  return Array.from(groups, ([unit, indices]) => ({
+    unit,
+    label: indices.map((index) => chartMeta.value?.valueCols[index]?.column.label).join('、'),
+    buildOption: (el: HTMLElement) => buildOption(el, indices),
+  }))
+})
+
+function buildOption(el: HTMLElement, indices: number[]): EChartsCoreOption | null {
   const meta = chartMeta.value
   if (!meta) return null
 
-  const palette = readChartThemePalette(chartEl.value)
+  const palette = readChartThemePalette(el)
   const chords = orderedChords(palette, props.widget.props.accent)
   const variant = props.widget.props.variant
   const isHorizontal = variant === 'bar'
@@ -124,15 +136,19 @@ function buildOption(): EChartsCoreOption | null {
   const categories = categoryItems.value.map((c) => c.label)
   const categoryKeys = categoryItems.value.map((c) => c.key)
 
-  const series = meta.valueCols.map((entry, seriesIdx) => {
+  let labelSpace = 0
+  const series = indices.map((seriesIdx) => {
+    const entry = meta.valueCols[seriesIdx]!
     const baseColor = chords[seriesIdx % Math.max(chords.length, 1)] || undefined
     const seriesData = meta.data.rows.map((row, rowIdx) => {
       const rawCell = row[entry.index]
+      const rawFormatted = formatCell(rawCell, entry.column)
+      if (isHorizontal && showValues) labelSpace = Math.max(labelSpace, rawFormatted.length * 6.5)
       const catKey = categoryKeys[rowIdx] ?? ''
       const isSelected = !hasHighlight || activeHighlights.includes(catKey)
       return {
         value: toChartNumber(rawCell),
-        rawFormatted: formatCell(rawCell, entry.column),
+        rawFormatted,
         itemStyle: {
           color: baseColor,
           opacity: isSelected ? 1 : 0.32,
@@ -156,12 +172,19 @@ function buildOption(): EChartsCoreOption | null {
         borderRadius: isLine ? 0 : isHorizontal ? [0, 6, 6, 0] : [6, 6, 0, 0],
       },
       lineStyle: isLine ? { width: 2.2, color: baseColor } : undefined,
+      labelLayout: { hideOverlap: true },
       label: {
         show: showValues,
         position: isHorizontal ? 'right' : 'top',
         color: palette.mutedForeground || undefined,
         fontSize: 11,
-        formatter: (params: { data?: { rawFormatted?: string } }) => params.data?.rawFormatted ?? '',
+        formatter: (params: { data?: { rawFormatted?: string } }) => {
+          const text = params.data?.rawFormatted ?? ''
+          const room = isHorizontal
+            ? 110
+            : (el.clientWidth - 80) / (categories.length * indices.length)
+          return text.length * 6.5 <= room ? text : ''
+        },
       },
     }
   })
@@ -177,14 +200,21 @@ function buildOption(): EChartsCoreOption | null {
     data: categories,
     axisLine: axisLineStyle,
     axisTick: { show: false },
-    axisLabel: axisLabelStyle,
+    axisLabel: {
+      ...axisLabelStyle,
+      interval: categories.length <= 6 && categories.every((c) => c.length <= 3) ? 0 : 'auto',
+    },
   }
 
   const valueAxis = {
     type: 'value' as const,
     axisLine: { show: false },
     axisTick: { show: false },
-    axisLabel: axisLabelStyle,
+    axisLabel: {
+      ...axisLabelStyle,
+      formatter: (v: number) =>
+        Math.abs(v) >= 10000 && v % 1000 === 0 ? v / 10000 + '万' : String(v),
+    },
     splitLine: splitLineStyle,
   }
 
@@ -201,13 +231,14 @@ function buildOption(): EChartsCoreOption | null {
         : undefined,
     grid: {
       top: meta.valueCols.length > 1 ? 32 : showValues ? 26 : 14,
-      right: isHorizontal && showValues ? 56 : 16,
+      right: Math.min(labelSpace, 110) + 16,
       bottom: 24,
       left: 12,
       containLabel: true,
     },
     tooltip: {
       trigger: 'axis',
+      confine: true,
       axisPointer: { type: isLine ? 'line' : 'shadow' },
       backgroundColor: palette.popover || undefined,
       borderColor: palette.border || undefined,
@@ -234,52 +265,6 @@ function buildOption(): EChartsCoreOption | null {
     series,
   }
 }
-
-function disposeChart(): void {
-  resizeObserver?.disconnect()
-  resizeObserver = null
-  chartInstance?.dispose()
-  chartInstance = null
-}
-
-function syncChart(): void {
-  const el = chartEl.value
-  const option = buildOption()
-  if (!el || !option) {
-    disposeChart()
-    return
-  }
-
-  if (!chartInstance) {
-    chartInstance = initSvgChart(el, 260)
-    chartInstance.on('click', (params: ECElementEvent) => {
-      if (typeof params.dataIndex === 'number') {
-        handleSelectRow(params.dataIndex)
-      }
-    })
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => {
-        if (chartInstance && el.clientWidth > 0 && el.clientHeight > 0) {
-          chartInstance.resize()
-        }
-      })
-      resizeObserver.observe(el)
-    }
-  }
-  chartInstance.setOption(option, true)
-}
-
-watch(
-  [chartEl, chartMeta, highlightedValues, themeRevision, () => props.widget.props],
-  () => {
-    void nextTick(() => syncChart())
-  },
-  { immediate: true, deep: true },
-)
-
-onBeforeUnmount(() => {
-  disposeChart()
-})
 </script>
 
 <template>
@@ -313,12 +298,15 @@ onBeforeUnmount(() => {
     </template>
 
     <div class="relative flex flex-col">
-      <div
-        ref="chartEl"
+      <SvgPlot
+        v-for="plot in plots"
+        :key="plot.unit"
+        :build-option="plot.buildOption"
         data-testid="chart-container"
-        class="h-[260px] w-full"
-        role="img"
-        :aria-label="widget.props.title"
+        :aria-label="
+          plots.length > 1 ? widget.props.title + ' · ' + plot.label : widget.props.title
+        "
+        @select-row="handleSelectRow"
       />
       <!-- 键盘与读屏无障碍点选入口（保持视觉完全由 ECharts 呈现） -->
       <div v-if="categoryItems.length" class="sr-only">

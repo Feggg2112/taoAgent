@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import os
 import select
+import socket
 import threading
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -77,43 +77,43 @@ class NotificationHub:
         self._thread: threading.Thread | None = None
         self._ready = threading.Event()
         self._stop_event = threading.Event()
-        self._wake_r: int | None = None
-        self._wake_w: int | None = None
+        self._wake_r: socket.socket | None = None
+        self._wake_w: socket.socket | None = None
 
-    def _ensure_pipe(self) -> None:
+    def _ensure_sockets(self) -> None:
         if self._wake_r is None:
-            self._wake_r, self._wake_w = os.pipe()
-            os.set_blocking(self._wake_r, False)
-            os.set_blocking(self._wake_w, False)
+            self._wake_r, self._wake_w = socket.socketpair()
+            self._wake_r.setblocking(False)
+            self._wake_w.setblocking(False)
 
     def _wake_thread(self) -> None:
         w = self._wake_w
         if w is not None:
             try:
-                os.write(w, b"x")
+                w.send(b"x")
             except OSError:
                 pass
 
-    def _drain_pipe(self) -> None:
+    def _drain_sockets(self) -> None:
         r = self._wake_r
         if r is None:
             return
         while True:
             try:
-                if not os.read(r, 1024):
+                if not r.recv(1024):
                     break
             except BlockingIOError:
                 break
             except OSError:
                 break
 
-    def _close_pipe(self) -> None:
+    def _close_sockets(self) -> None:
         for fd_attr in ("_wake_r", "_wake_w"):
             fd = getattr(self, fd_attr)
             if fd is not None:
                 setattr(self, fd_attr, None)
                 try:
-                    os.close(fd)
+                    fd.close()
                 except OSError:
                     pass
 
@@ -142,7 +142,7 @@ class NotificationHub:
             if self._thread is None or not self._thread.is_alive():
                 self._stop_event.clear()
                 self._ready.clear()
-                self._ensure_pipe()
+                self._ensure_sockets()
                 self._thread = threading.Thread(
                     target=self._run_loop, name="tao-pg-listen-hub", daemon=True
                 )
@@ -213,7 +213,7 @@ class NotificationHub:
                         watch = [conn.fileno()] + ([wake_r] if wake_r is not None else [])
                         ready_fds, _, _ = select.select(watch, [], [], 1.0)
                         if wake_r is not None and wake_r in ready_fds:
-                            self._drain_pipe()
+                            self._drain_sockets()
                             if self._stop_event.is_set():
                                 break
                         if conn.fileno() in ready_fds:
@@ -237,7 +237,7 @@ class NotificationHub:
                             pass
         finally:
             self._ready.set()
-            self._close_pipe()
+            self._close_sockets()
 
 
 def _put_drop_oldest(
@@ -264,9 +264,9 @@ class WorkerListener:
     ) -> None:
         self._channels = tuple(dict.fromkeys(channels))
         self._conn: psycopg.Connection[Any] | None = None
-        self._wake_r, self._wake_w = os.pipe()
-        os.set_blocking(self._wake_r, False)
-        os.set_blocking(self._wake_w, False)
+        self._wake_r, self._wake_w = socket.socketpair()
+        self._wake_r.setblocking(False)
+        self._wake_w.setblocking(False)
         self._closed = False
 
     def _ensure_conn(self) -> psycopg.Connection[Any] | None:
@@ -311,14 +311,14 @@ class WorkerListener:
         """从其他线程或信号处理器立即唤醒正在阻塞的 ``poll``。"""
         if not self._closed:
             try:
-                os.write(self._wake_w, b"x")
+                self._wake_w.send(b"x")
             except OSError:
                 pass
 
     def _drain_wake(self) -> None:
         while True:
             try:
-                if not os.read(self._wake_r, 1024):
+                if not self._wake_r.recv(1024):
                     break
             except BlockingIOError:
                 break
@@ -334,14 +334,14 @@ class WorkerListener:
             self._conn = None
 
     def close(self) -> None:
-        """关闭数据库连接与唤醒管道。"""
+        """关闭数据库连接与唤醒套接字。"""
         if self._closed:
             return
         self._closed = True
         self._drop_conn()
         for fd in (self._wake_r, self._wake_w):
             try:
-                os.close(fd)
+                fd.close()
             except OSError:
                 pass
 

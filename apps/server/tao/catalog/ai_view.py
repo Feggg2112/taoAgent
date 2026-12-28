@@ -46,6 +46,7 @@ class AiTable:
     row_meaning: str | None
     comment: str | None
     fields: tuple[AiField, ...]
+    grain: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -407,6 +408,20 @@ def load_ai_catalog(
             )
         )
 
+    # 只取当前结构已确认的整组标识，复合键中有任何不可见列就不返回粒度。
+    grains = {}
+    if ai_table_ids:
+        for key in rows(
+            "SELECT k.table_id, array_agg(f.field_id ORDER BY f.position) AS ids"
+            " FROM business_key k JOIN business_key_field f ON f.business_key_id = k.id"
+            " JOIN business_key_confirmation c ON c.business_key_id = k.id"
+            " WHERE k.table_id = ANY(%s) AND k.kind = 'identity'"
+            " AND c.structure_id = %s AND c.status = 'confirmed'"
+            " GROUP BY k.id, k.table_id ORDER BY k.created_at, k.id",
+            [list(ai_table_ids), structure_id],
+        ):
+            grains.setdefault(key["table_id"], tuple(encode_id("field", x) for x in key["ids"]))
+
     tables: list[AiTable] = []
     for t in table_rows:
         t_name = t["display_name"]
@@ -421,6 +436,8 @@ def load_ai_catalog(
             leaked = True
         if leaked:
             held_back.append(HeldBackItem(t_name, None, HELD_BACK_COMMENT_REASON))
+        visible = tuple(fields_by_table.get(t["id"], ()))
+        grain = grains.get(t["id"], ())
         tables.append(
             AiTable(
                 id=encode_id("table", t["id"]),
@@ -429,7 +446,8 @@ def load_ai_catalog(
                 physical_name=None if kind == "csv" else t["physical_name"],
                 row_meaning=row_meaning,
                 comment=comment,
-                fields=tuple(fields_by_table.get(t["id"], ())),
+                fields=visible,
+                grain=grain if set(grain) <= {f.id for f in visible} else (),
             )
         )
 

@@ -14,3 +14,9 @@ peerDependencyRules:
   allowedVersions:
     # 声明只写到 TypeScript 5，用 6.0.3 生成接口类型已验证可用
     "openapi-typescript>typescript": "6"
+
+overrides:
+  "@rinova/devtools-vue>@rinova/devtools": "1.0.1"
+
+patchedDependencies:
+  "@rinova/devtools@1.0.1": patches/rinova-privacy.patch

@@ -21,7 +21,7 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   ArrowLeft,
   BookOpen,
-  Bot,
+  Sparkles,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -31,6 +31,7 @@ import {
   Eye,
   FileSearch,
   History,
+  LayoutDashboard,
   LayoutGrid,
   LoaderCircle,
   Pencil,
@@ -41,7 +42,8 @@ import {
   ShieldCheck,
   X,
 } from '@lucide/vue'
-import { computed, ref, watch } from 'vue'
+import ThemeSwitcher from '@/layouts/ThemeSwitcher.vue'
+import { computed, ref, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, call, callWithRevision, ifMatch, isProblem, QUERY_TIMEOUT_MS, withTimeout } from '@/api/client'
 import { IdempotentSubmission } from '@/api/idempotency'
@@ -52,7 +54,7 @@ import NoticeBar from '@/components/NoticeBar.vue'
 import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { showToast } from '@/composables/toast'
-import { LowCodeEditor, type DraftUpdatedPayload } from '@/editor'
+import { LowCodeEditor, useEditorStore, type DraftUpdatedPayload } from '@/editor'
 import ChatRail from '@/features/chat/ChatRail.vue'
 import ExecutionAuditDrawer from '@/features/evidence/ExecutionAuditDrawer.vue'
 import ShareDialog from '@/features/sharing/ShareDialog.vue'
@@ -219,19 +221,11 @@ const draftCalibers = computed(() =>
   }),
 )
 const unconfirmedCount = computed(() => explanations.value.filter((e) => !e.confirmed).length)
+const blockersOpen = ref(false)
 const caliberPanelOpen = ref(false)
 const highlightedCaliberId = ref<string | null>(null)
 const confirmingCaliberId = ref<string | null>(null)
 const caliberError = ref<string | null>(null)
-
-// 存在待确认口径时自动展开面板，提醒业务员逐条确认
-watch(
-  unconfirmedCount,
-  (count) => {
-    if (count > 0) caliberPanelOpen.value = true
-  },
-  { immediate: true },
-)
 
 /** 从分析定义中查找口径术语与文字描述，辅助展示口径标题。 */
 function caliberMeta(caliberId: string): { term: string; statement: string | null } {
@@ -242,10 +236,17 @@ function caliberMeta(caliberId: string): { term: string; statement: string | nul
   }
 }
 
+function toggleCalibers() {
+  if (window.innerWidth < 1024) rail.value = null
+  caliberPanelOpen.value = !caliberPanelOpen.value
+}
+
 /** 定位并高亮阻断项对应的口径卡片。 */
-function focusCaliber(caliberId: string | null | undefined) {
+async function focusCaliber(caliberId: string | null | undefined) {
+  if (window.innerWidth < 1024) rail.value = null
   caliberPanelOpen.value = true
   highlightedCaliberId.value = caliberId ?? null
+  await nextTick()
   if (caliberId) {
     const el = document.querySelector(`[data-caliber-card="${caliberId}"]`)
     if (el && typeof el.scrollIntoView === 'function') {
@@ -299,6 +300,7 @@ const recheckError = ref<string | null>(null)
 /** 重新执行并核对草稿全部查询计划（不带 `If-Match`）。 */
 async function runRecheck() {
   if (rechecking.value || isArchived.value || !boardId.value) return
+  if (window.innerWidth < 1024) rail.value = null
   rechecking.value = true
   recheckError.value = null
   try {
@@ -404,11 +406,59 @@ async function submitSaveVersion() {
 const auditOpen = ref(false)
 const shareOpen = ref(false)
 const evidenceOpen = ref(false)
+const selectedOutput = ref<string | null>(null)
+const referenceLabels = computed(() => {
+  const labels: Record<string, string> = {}
+  // 同名局部编号跨计划可能指向不同指标，正文缺少计划上下文时不猜测。
+  function add(id: string, label: string) {
+    labels[id] = labels[id] === undefined || labels[id] === label ? label : ''
+  }
+  for (const plan of draft.value?.analysis.plans ?? []) {
+    add(plan.id, plan.title)
+    for (const output of plan.outputs) {
+      add(output.id, output.label)
+      add(output.from, output.label)
+      labels[plan.id + ':' + output.id] = output.label
+    }
+  }
+  for (const caliber of draft.value?.analysis.calibers ?? []) add(caliber.id, caliber.term)
+  const widgetKinds: Record<string, string> = { chart: '图表', table: '明细表', kpi: '指标卡', donut: '环形图' }
+  for (const page of draft.value?.page.pages ?? []) {
+    add(page.id, page.title)
+    for (const widget of page.widgets ?? []) {
+      const kind = widgetKinds[widget.type]
+      if (kind) add(widget.id, 'title' in widget.props && widget.props.title ? widget.props.title + ' · ' + kind : kind)
+    }
+  }
+  return labels
+})
 const selectedExecutionId = ref<string | null>(null)
-const workspaceMode = ref<'preview' | 'edit'>('preview')
-const chatOpen = ref(false)
+const editor = useEditorStore()
+const railItems = [
+  { key: 'chat', label: '对话', icon: Sparkles },
+  { key: 'palette', label: '组件', icon: LayoutGrid },
+  { key: 'catalog', label: '数据', icon: Database },
+] as const
+type Rail = (typeof railItems)[number]['key']
+const rail = ref<Rail | null>('chat')
+const preview = computed(() => !isArchived.value && editor.mode === 'preview')
+const toolHost = ref<HTMLElement | null>(null)
+watch(boardId, () => {
+  editor.setMode('edit')
+  editor.mobileDrawer = 'none'
+  editor.selectWidget(null)
+  rail.value = 'chat'
+  blockersOpen.value = false
+  caliberPanelOpen.value = false
+}, { immediate: true })
+function exitPreview(event: KeyboardEvent) {
+  if (event.key === 'Escape' && !event.defaultPrevented && preview.value) editor.setMode('edit')
+}
+onMounted(() => window.addEventListener('keydown', exitPreview))
+onUnmounted(() => window.removeEventListener('keydown', exitPreview))
 
-function openEvidence(executionId: string) {
+function openEvidence(executionId: string, outputId?: string) {
+  selectedOutput.value = outputId ?? null
   selectedExecutionId.value = executionId
   evidenceOpen.value = true
 }
@@ -447,14 +497,12 @@ function openVersionsHistory() {
 <template>
   <div class="flex min-h-0 flex-1 flex-col overflow-hidden" data-board-draft-view>
     <!-- 顶部工具栏 -->
-    <header
-      class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5 max-[760px]:px-3"
-    >
-      <div class="flex min-w-0 flex-wrap items-center gap-2">
-        <Button as-child variant="ghost" size="sm">
+    <header v-show="!preview" class="flex min-h-[54px] shrink-0 items-center gap-2 border-b border-border bg-card px-3 max-xl:flex-wrap max-xl:py-1">
+      <div class="flex min-w-0 flex-1 items-center gap-2 max-xl:basis-full xl:min-w-[230px]">
+        <Button as-child variant="ghost" size="sm" class="shrink-0 px-2">
           <RouterLink :to="{ name: 'boards' }">
             <ArrowLeft :size="14" aria-hidden="true" />
-            我的看板
+            <span class="sr-only">我的看板</span>
           </RouterLink>
         </Button>
 
@@ -488,6 +536,7 @@ function openVersionsHistory() {
         <div v-else class="flex min-w-0 items-center gap-1.5">
           <h1
             data-draft-title
+            @dblclick="board && !isArchived && startRename()"
             class="m-0 max-w-[260px] truncate text-[15px] font-[700] text-foreground"
             :title="board?.title"
           >
@@ -515,10 +564,10 @@ function openVersionsHistory() {
         <!-- 来源与文件版本提示 -->
         <div
           v-if="board"
-          class="hidden items-center gap-1.5 text-[12px] text-muted-foreground lg:flex"
+          class="hidden min-w-0 items-center gap-1.5 truncate text-[12px] text-muted-foreground 2xl:flex"
         >
           <Database :size="13" aria-hidden="true" />
-          <span>{{ board.source.name }}</span>
+          <span class="truncate" :title="board.source.name">{{ board.source.name }}</span>
           <span class="rounded border border-border bg-secondary px-1.5 py-0.5 text-[11px]">
             {{ sourceKindLabel(board.source.kind) }}
           </span>
@@ -529,65 +578,18 @@ function openVersionsHistory() {
       </div>
 
       <!-- 右侧操作按钮组 -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <Button
-          v-if="board?.conversation_id"
-          type="button"
-          :variant="chatOpen ? 'default' : 'outline'"
-          size="sm"
-          data-draft-chat-toggle
-          @click="chatOpen = !chatOpen"
-        >
-          <Bot :size="14" aria-hidden="true" />
-          分析助手
+      <div class="flex min-w-0 items-center gap-1.5 overflow-x-auto max-xl:w-full">
+        <div ref="toolHost" class="flex shrink-0 items-center gap-1" />
+        <Button v-if="draft && !isArchived" variant="ghost" size="sm" class="shrink-0 px-2" data-draft-mode-preview @click="editor.setMode('preview')">
+          <Eye :size="14" />预览
         </Button>
-
-        <div
-          v-if="draft"
-          role="group"
-          aria-label="草稿视图模式"
-          class="inline-flex rounded-lg border border-border bg-secondary/60 p-0.5"
-        >
-          <button
-            type="button"
-            data-draft-mode-preview
-            :aria-pressed="workspaceMode === 'preview'"
-            class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors"
-            :class="
-              workspaceMode === 'preview'
-                ? 'bg-card text-primary shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            "
-            @click="workspaceMode = 'preview'"
-          >
-            <Eye :size="13" aria-hidden="true" />
-            预览
-          </button>
-          <button
-            type="button"
-            data-draft-mode-edit
-            :aria-pressed="workspaceMode === 'edit'"
-            :disabled="isArchived"
-            class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-            :class="
-              workspaceMode === 'edit'
-                ? 'bg-card text-primary shadow-xs'
-                : 'text-muted-foreground hover:text-foreground'
-            "
-            @click="workspaceMode = 'edit'"
-          >
-            <LayoutGrid :size="13" aria-hidden="true" />
-            低代码编辑
-          </button>
-        </div>
-
         <Button
           v-if="explanations.length"
           type="button"
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="sm" class="shrink-0 px-2"
           data-draft-calibers-toggle
-          @click="caliberPanelOpen = !caliberPanelOpen"
+          @click="toggleCalibers"
         >
           <BookOpen :size="14" aria-hidden="true" />
           口径说明
@@ -603,29 +605,41 @@ function openVersionsHistory() {
 
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="sm" class="shrink-0 px-2"
+          title="重新核对"
           data-draft-recheck-btn
           :disabled="rechecking || isArchived || !draft"
           @click="runRecheck"
         >
           <LoaderCircle v-if="rechecking" :size="14" class="animate-spin" aria-hidden="true" />
           <RefreshCw v-else :size="14" aria-hidden="true" />
-          {{ rechecking ? '正在核对…' : '重新核对' }}
+          <span class="min-[1280px]:max-[1380px]:sr-only">{{ rechecking ? '正在核对…' : '重新核对' }}</span>
         </Button>
 
         <Button
+          v-if="draft?.blockers.length && !isArchived"
+          type="button"
+          variant="outline"
+          size="sm"
+          class="max-xl:order-first shrink-0 border-warn-line bg-warn px-2 text-warn-ink hover:bg-warn"
+          data-draft-blockers-trigger
+          aria-haspopup="dialog"
+          title="查看无法保存正式版本的原因"
+          @click="blockersOpen = true"
+        >
+          <ShieldAlert :size="14" aria-hidden="true" />
+          仅留草稿
+          <ChevronDown :size="12" aria-hidden="true" />
+        </Button>
+        <Button
+          v-else
           type="button"
           size="sm"
+          class="max-xl:order-first shrink-0 px-2"
           data-draft-save-btn
           :disabled="!canSaveVersion"
-          :title="
-            isArchived
-              ? '已归档看板不可保存版本'
-              : draft && draft.blockers.length > 0
-                ? '存在未解除的阻断项，请先处理后再保存'
-                : '确认预览并保存为不可变正式版本'
-          "
+          :title="isArchived ? '已归档看板不可保存版本' : '确认预览并保存为不可变正式版本'"
           @click="openSaveDialog"
         >
           <Save :size="14" aria-hidden="true" />
@@ -634,30 +648,32 @@ function openVersionsHistory() {
 
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="sm" class="shrink-0 px-2"
+          aria-label="版本历史" title="版本历史"
           data-draft-versions-btn
           @click="openVersionsHistory"
         >
           <History :size="14" aria-hidden="true" />
-          版本历史
+          {{ board?.latest_version ? `V${board.latest_version.version_no}` : '版本历史' }}
         </Button>
 
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="sm" class="shrink-0 px-2"
+          title="执行审计"
           data-draft-audit-btn
           @click="auditOpen = true"
         >
           <FileSearch :size="14" aria-hidden="true" />
-          执行审计
+          <span class="sr-only">执行审计</span>
         </Button>
 
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="sm" class="shrink-0 px-2"
           data-draft-share-btn
           :disabled="isArchived || !board"
           @click="shareOpen = true"
@@ -665,17 +681,46 @@ function openVersionsHistory() {
           <Share2 :size="14" aria-hidden="true" />
           分享
         </Button>
+        <ThemeSwitcher />
       </div>
     </header>
 
-    <!-- 主体区：左侧可选 AI 对话轨 + 右侧草稿预览/低代码编辑滚动区 -->
-    <div class="flex min-h-0 flex-1 overflow-hidden max-[960px]:flex-col">
+    <div class="draft-workspace relative flex min-h-0 flex-1 overflow-hidden">
+      <nav v-if="!preview && (!isArchived || board?.conversation_id)" class="flex w-[54px] shrink-0 flex-col items-center gap-2 border-r border-border bg-card py-3" aria-label="编辑器导航">
+        <template v-for="item in railItems" :key="item.key">
+          <button
+            v-if="item.key === 'chat' ? board?.conversation_id : !isArchived"
+            type="button"
+            :data-rail="item.key"
+            :aria-pressed="rail === item.key"
+            class="flex w-11 flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-semibold text-muted-foreground hover:bg-secondary aria-pressed:bg-accent aria-pressed:text-primary"
+            @click="rail = rail === item.key ? null : item.key"
+          >
+            <component :is="item.icon" :size="18" />
+            {{ item.label }}
+          </button>
+        </template>
+        <button
+          type="button"
+          data-rail="canvas"
+          :aria-pressed="!rail || (rail === 'chat' && !board?.conversation_id)"
+          class="hidden flex-col items-center rounded-xl text-[11px] font-semibold text-muted-foreground hover:bg-secondary aria-pressed:bg-accent aria-pressed:text-primary"
+          @click="rail = null"
+        >
+          <LayoutDashboard :size="18" />
+          画布
+        </button>
+      </nav>
       <aside
-        v-if="chatOpen && board?.conversation_id"
+        v-if="board?.conversation_id"
+        v-show="rail === 'chat' && !preview"
         data-draft-chat-rail
-        class="flex min-h-0 w-[360px] shrink-0 flex-col border-r border-border bg-card max-[960px]:max-h-[45dvh] max-[960px]:w-full max-[960px]:border-r-0 max-[960px]:border-b"
+        class="flex min-h-0 w-[clamp(272px,25vw,344px)] shrink-0 flex-col border-r border-border bg-card max-lg:w-[296px]"
       >
         <ChatRail
+          :key="board.conversation_id"
+          @collapse="rail = null"
+          @show-fields="rail = 'catalog'"
           :conversation-id="board.conversation_id"
           mode="business"
           :board-id="boardId"
@@ -683,13 +728,14 @@ function openVersionsHistory() {
           :source-name="board.source.name"
           :readonly="isArchived"
           @draft-updated="reloadAll"
-          @open-execution="(res) => openEvidence(res.execution_id)"
+          :reference-labels="referenceLabels"
+          @open-execution="(res) => openEvidence(res.execution_id, res.output_id)"
           @open-files="router.push({ name: 'files' })"
         />
       </aside>
 
-      <!-- 主内容滚动区 -->
-      <div class="scroll-area flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-4 sm:p-5">
+      <!-- 提示区独立滚动，保留画布空间。 -->
+      <div class="draft-main flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <SkeletonBlock
           v-if="isLoading"
           :lines="6"
@@ -705,6 +751,7 @@ function openVersionsHistory() {
         />
 
         <template v-else-if="board && draft">
+          <div v-show="!preview" class="scroll-area max-h-[45%] shrink-0 space-y-2 empty:hidden">
           <!-- 归档提醒 -->
           <NoticeBar v-if="isArchived" tone="warn" title="该看板已归档">
             归档期间不可修改草稿、重新核对、保存版本或创建分享，请先前往「已归档」恢复看板。
@@ -738,86 +785,6 @@ function openVersionsHistory() {
           >
             文件数据已解绑，请重新绑定数据后再取数或保存版本。
           </NoticeBar>
-
-          <!-- 阻断项清单（存在任意阻断时锁定仅留草稿，列出每项原因与修正入口） -->
-          <section
-            v-if="draft.blockers.length > 0"
-            data-draft-blockers
-            class="flex flex-col gap-2.5 rounded-2xl border border-warn-line bg-warn/70 p-4"
-          >
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 text-warn-ink">
-                <ShieldAlert :size="16" aria-hidden="true" />
-                <h2 class="m-0 text-[14px] font-[700]">
-                  当前仅留草稿，还有 {{ draft.blockers.length }} 项阻断需先处理
-                </h2>
-              </div>
-              <span class="text-[12px] text-warn-ink/80">全部解除后「保存版本」将自动解锁</span>
-            </div>
-
-            <ul class="m-0 flex list-none flex-col gap-2 p-0">
-              <li
-                v-for="(blocker, idx) in draft.blockers"
-                :key="`${blocker.code}-${idx}`"
-                :data-blocker-code="blocker.code"
-                class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5"
-              >
-                <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                  <StatusBadge :tone="BLOCKER_META[blocker.code].tone">
-                    {{ BLOCKER_META[blocker.code].label }}
-                  </StatusBadge>
-                  <span class="text-[13px] text-foreground">{{ blocker.message }}</span>
-                  <span
-                    v-if="blocker.ticket_no != null"
-                    class="text-[12px] text-muted-foreground"
-                  >
-                    （工单 #{{ blocker.ticket_no }}）
-                  </span>
-                  <span
-                    v-if="blocker.widget_id"
-                    class="text-[12px] text-muted-foreground"
-                  >
-                    组件：{{ blocker.widget_id }}
-                  </span>
-                </div>
-
-                <div class="flex shrink-0 items-center gap-1.5">
-                  <Button
-                    v-if="blocker.code === 'CALIBER_UNCONFIRMED'"
-                    type="button"
-                    variant="outline"
-                    size="mini"
-                    @click="focusCaliber(blocker.caliber_id)"
-                  >
-                    去确认口径
-                  </Button>
-                  <Button
-                    v-if="
-                      ['TASK_CANCELLED', 'VERIFICATION_FAILED', 'VERIFICATION_INCONCLUSIVE', 'EXECUTION_FAILED'].includes(
-                        blocker.code,
-                      )
-                    "
-                    type="button"
-                    variant="outline"
-                    size="mini"
-                    :disabled="rechecking || isArchived"
-                    @click="runRecheck"
-                  >
-                    重新核对
-                  </Button>
-                  <Button
-                    v-if="blocker.execution_id"
-                    type="button"
-                    variant="outline"
-                    size="mini"
-                    @click="openEvidence(blocker.execution_id)"
-                  >
-                    查看依据
-                  </Button>
-                </div>
-              </li>
-            </ul>
-          </section>
 
           <!-- 重新核对结果反馈 -->
           <NoticeBar v-if="recheckError" tone="danger">{{ recheckError }}</NoticeBar>
@@ -982,14 +949,22 @@ function openVersionsHistory() {
             </div>
           </section>
 
+          </div>
           <!-- 画布渲染 / 低代码编辑区 -->
           <section
-            class="flex flex-1 flex-col"
-            :class="workspaceMode === 'edit' && !isArchived ? 'min-h-[620px]' : 'min-h-[320px]'"
+            class="flex min-h-0 flex-1 flex-col"
             data-draft-canvas
           >
             <LowCodeEditor
-              v-if="workspaceMode === 'edit' && !isArchived"
+              v-if="!isArchived"
+              :panel="rail === 'chat' ? null : rail"
+              :tool-host="toolHost"
+              :rail-open="Boolean(rail && (rail !== 'chat' || board.conversation_id))"
+              :render-key="renderKey"
+              @page-error="handleRendererError"
+              @close-panel="rail = null"
+              @confirm-caliber="focusCaliber(explanations.find(exp => !exp.confirmed)?.caliber_id)"
+              @open-chat="rail = board.conversation_id ? 'chat' : 'palette'"
               :board-id="boardId"
               :source-id="board.source.id"
               :draft="draft"
@@ -1009,6 +984,81 @@ function openVersionsHistory() {
         </template>
       </div>
     </div>
+
+    <Dialog v-if="draft?.blockers.length" v-model:open="blockersOpen">
+      <DialogContent class="w-[min(94vw,620px)]">
+        <DialogHeader>
+          <DialogTitle>保存版本前还有 {{ draft.blockers.length }} 项待处理</DialogTitle>
+          <DialogDescription>可以继续编辑草稿，全部处理后才能保存正式版本。</DialogDescription>
+        </DialogHeader>
+            <ul data-draft-blockers class="scroll-area max-h-[60dvh] m-0 flex list-none flex-col gap-2 p-0">
+              <li
+                v-for="(blocker, idx) in draft.blockers"
+                :key="`${blocker.code}-${idx}`"
+                :data-blocker-code="blocker.code"
+                class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5"
+              >
+                <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                  <StatusBadge :tone="BLOCKER_META[blocker.code].tone">
+                    {{ BLOCKER_META[blocker.code].label }}
+                  </StatusBadge>
+                  <span class="text-[13px] text-foreground">{{ blocker.message }}</span>
+                  <span
+                    v-if="blocker.ticket_no != null"
+                    class="text-[12px] text-muted-foreground"
+                  >
+                    （工单 #{{ blocker.ticket_no }}）
+                  </span>
+                  <span
+                    v-if="blocker.widget_id"
+                    class="text-[12px] text-muted-foreground"
+                  >
+                    组件：{{ blocker.widget_id }}
+                  </span>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <Button
+                    v-if="blocker.code === 'CALIBER_UNCONFIRMED'"
+                    type="button"
+                    variant="outline"
+                    size="mini"
+                    @click="blockersOpen = false; focusCaliber(blocker.caliber_id)"
+                  >
+                    去确认口径
+                  </Button>
+                  <Button
+                    v-if="
+                      ['TASK_CANCELLED', 'VERIFICATION_FAILED', 'VERIFICATION_INCONCLUSIVE', 'EXECUTION_FAILED'].includes(
+                        blocker.code,
+                      )
+                    "
+                    type="button"
+                    variant="outline"
+                    size="mini"
+                    :disabled="rechecking || isArchived"
+                    @click="blockersOpen = false; runRecheck()"
+                  >
+                    重新核对
+                  </Button>
+                  <Button v-if="blocker.code === 'EMPTY_PAGE'" variant="outline" size="mini"
+                    @click="blockersOpen = false; rail = 'palette'">打开组件库</Button>
+                  <Button v-if="blocker.code === 'CALIBER_INPUT_MISSING' && board?.conversation_id" variant="outline" size="mini"
+                    @click="blockersOpen = false; rail = 'chat'">返回对话</Button>
+                  <Button
+                    v-if="blocker.execution_id"
+                    type="button"
+                    variant="outline"
+                    size="mini"
+                    @click="blockersOpen = false; openEvidence(blocker.execution_id)"
+                  >
+                    查看依据
+                  </Button>
+                </div>
+              </li>
+            </ul>
+      </DialogContent>
+    </Dialog>
 
     <!-- 保存正式版本确认弹窗 -->
     <Dialog v-model:open="saveDialogOpen">
@@ -1072,7 +1122,7 @@ function openVersionsHistory() {
           <DialogHeader>
             <DialogTitle class="flex items-center gap-2">
               <History :size="16" class="text-primary" aria-hidden="true" />
-              版本历史
+              {{ board?.latest_version ? `V${board.latest_version.version_no}` : '版本历史' }}
             </DialogTitle>
             <DialogDescription>
               每个正式版本均为不可变快照，可随时打开独立运行或恢复为草稿继续迭代。
@@ -1133,7 +1183,7 @@ function openVersionsHistory() {
       :board-id="boardId"
       :board-title="board?.title"
     />
-    <EvidenceDrawer v-model:open="evidenceOpen" :execution-id="selectedExecutionId" />
+    <EvidenceDrawer v-model:open="evidenceOpen" :execution-id="selectedExecutionId" :output-id="selectedOutput" />
     <ShareDialog
       v-model:open="shareOpen"
       :board-id="boardId"
@@ -1142,3 +1192,124 @@ function openVersionsHistory() {
     />
   </div>
 </template>
+
+<style scoped>
+[data-draft-chat-rail] :deep([data-chat-rail]) {
+  overflow-y: auto;
+}
+[data-draft-chat-rail] :deep([data-chat-rail] > .scroll-area) {
+  min-height: 48px;
+}
+
+@media (max-width: 760px), (max-width: 1023px) and (max-height: 520px) {
+  .draft-workspace [data-rail="canvas"] {
+    display: flex;
+  }
+  .draft-workspace {
+    flex-direction: column;
+  }
+  .draft-workspace > nav {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-evenly;
+    gap: 6px;
+    padding: 10px 6px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .draft-workspace [data-rail] {
+    width: 42px;
+    gap: 3px;
+    padding: 7px 2px;
+  }
+  [data-draft-chat-rail] {
+    position: static;
+    width: 100%;
+    flex: 1;
+    border: 0;
+    box-shadow: none;
+  }
+  /* 对话保持挂载以保留输入；收起或进入预览时直接释放整屏。 */
+  .draft-workspace:has([data-rail="chat"][aria-pressed="true"]) > .draft-main {
+    display: none;
+  }
+  .draft-main :deep([data-editor-left-sidebar]) {
+    width: 100%;
+  }
+  .draft-main:has([data-editor-left-sidebar]) :deep([data-editor-canvas]) {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 1279px) {
+  [data-draft-recheck-btn] {
+    order: -1;
+    flex-shrink: 0;
+  }
+}
+@media (max-height: 520px) and (max-width: 1023px) {
+  [data-board-draft-view] > header {
+    min-height: 44px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  [data-board-draft-view] > header > div {
+    flex: none;
+    width: auto;
+    overflow: visible;
+  }
+  [data-board-draft-view] > header > div:first-child {
+    max-width: 36vw;
+  }
+  .draft-main :deep([data-editor-empty-canvas]) {
+    padding-block: 12px;
+    gap: 6px;
+  }
+  .draft-main :deep([data-editor-empty-canvas] > span) {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .draft-workspace > nav {
+    padding-block: 3px;
+  }
+  .draft-workspace [data-rail] {
+    flex-direction: row;
+    justify-content: center;
+    gap: 5px;
+    width: auto;
+    padding: 5px 10px;
+  }
+}
+
+@media (min-width: 560px) and (max-width: 1023px) and (max-height: 520px) {
+  /* 矮横屏将来源与助手标题并排，消息和操作共用完整宽度。 */
+  [data-draft-chat-rail] :deep([data-chat-rail]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+  [data-draft-chat-rail] :deep([data-chat-rail] > header),
+  [data-draft-chat-rail] :deep([data-chat-rail] > :has(> [data-chat-source-pill])) {
+    grid-row: 1;
+    min-width: 0;
+    padding-block: 4px;
+  }
+  [data-draft-chat-rail] :deep([data-chat-rail] > .scroll-area),
+  [data-draft-chat-rail] :deep([data-assistant-unavailable]) {
+    grid-area: 2 / 1 / 3 / -1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  [data-draft-chat-rail] :deep([data-chat-rail] > :has([data-chat-error])) {
+    grid-area: 3 / 1 / 4 / -1;
+    max-height: 48px;
+    overflow-y: auto;
+  }
+  [data-draft-chat-rail] :deep([data-chat-rail] > :has(> [data-model-composer])) {
+    grid-area: 4 / 1 / 5 / -1;
+    min-width: 0;
+    padding: 5px 8px;
+  }
+}
+</style>

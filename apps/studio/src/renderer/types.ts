@@ -34,6 +34,8 @@ export interface CaliberInfo {
 
 /** `BoardRenderer` 组件公开属性契约。 */
 export interface BoardRendererProps {
+  /** 编辑画布拥有独立的页签栏。 */
+  editorPageId?: string
   /** 取数上下文（草稿 / 版本 / 分享）。 */
   context: QueryContext
   /** 页面定义文档（`tao.page/1.0`）。 */

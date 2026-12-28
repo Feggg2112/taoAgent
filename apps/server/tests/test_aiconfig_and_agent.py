@@ -739,6 +739,67 @@ class AiConfigAndProbeTests(RealDbTestCase):
 # 2. 模型输入隔离全场景（T-24）
 # ========================================================================
 class ModelInputIsolationTests(RealDbTestCase):
+    def test_visible_provider_notes_only(self):
+        from tao.agent.outbound import _public_notes
+
+        self.assertEqual(
+            _public_notes(
+                "gemini",
+                {
+                    "candidates": [
+                        {
+                            "content": {
+                                "parts": [
+                                    {"text": "正文"},
+                                    {
+                                        "thought": True,
+                                        "text": "公开摘要",
+                                        "thoughtSignature": "secret",
+                                    },
+                                ]
+                            }
+                        }
+                    ]
+                },
+            ),
+            ("公开摘要",),
+        )
+        self.assertEqual(
+            _public_notes(
+                "anthropic_messages",
+                {
+                    "content": [
+                        {
+                            "type": "thinking",
+                            "thinking": "第一段。\n第二段。",
+                            "signature": "secret",
+                        },
+                        {"type": "redacted_thinking", "data": "secret"},
+                    ]
+                },
+            ),
+            ("第一段。\n第二段。",),
+        )
+        self.assertEqual(
+            _public_notes(
+                "openai_compatible",
+                {
+                    "choices": [
+                        {
+                            "message": {
+                                "reasoning_content": "secret",
+                                "reasoning": "secret",
+                                "reasoning_details": [
+                                    {"type": "reasoning.summary", "summary": "公开说明"}
+                                ],
+                            }
+                        }
+                    ]
+                },
+            ),
+            ("公开说明",),
+        )
+
     """完整覆盖《04 模型与助手 · 模型输入隔离》全部场景与出口双层拦截。"""
 
     @classmethod
@@ -1271,6 +1332,15 @@ class ModelInputIsolationTests(RealDbTestCase):
         self.assertEqual(len(backend.recorded_requests), 3)
         msg = Message.objects.filter(conversation_id=conv_id, role="assistant").first()
         texts = [p["text"] for p in msg.parts if p.get("type") == "text"]
+        progress = [p for p in msg.parts if p["type"] == "data-process"]
+        self.assertEqual([p["id"] for p in progress], ["pr_1", "pr_2", "pr_3"])
+        self.assertTrue(
+            all(
+                p["data"]["kind"] == "progress" and p["data"]["state"] == "succeeded"
+                for p in progress
+            )
+        )
+        self.assertNotIn("99,888", json.dumps(progress))
         self.assertEqual(texts, [business_agent.FIXED_NO_DATA_FALLBACK_TEXT])
         self.assertEqual(business_agent.find_ungrounded_numbers(texts[0]), [])
 
@@ -1609,9 +1679,9 @@ class BusinessConversationFlowTests(RealDbTestCase):
         ):
             self.assertTrue(worker.run_once())
 
-        # 验证：任务停在 waiting_admin，qs_1 已完成，qs_2 等待管理员，待办已生成，且开启了新的助手消息 ID
+        # 验证：任务停在 waiting_admin，qs_1 已核验待展示，qs_2 等待管理员，待办已生成，且开启了新的助手消息 ID
         self.assertEqual(Task.objects.get(id=task_id).status, "waiting_admin")
-        self.assertEqual(QuestionItem.objects.get(id=qs[0].id).status, "answered")
+        self.assertEqual(QuestionItem.objects.get(id=qs[0].id).status, "active")
         self.assertEqual(QuestionItem.objects.get(id=qs[1].id).status, "waiting_admin")
         req_row = AdminRequest.objects.get(task_id=task_id, status="open")
         self.assertGreater(req_row.ticket_no, 0)
@@ -1794,6 +1864,345 @@ class BusinessConversationFlowTests(RealDbTestCase):
             self.assertTrue(worker.run_once())
         self.assertEqual(Task.objects.get(id=tid).status, "finished")
 
+    def test_batch_caliber_confirmation_and_layout_recovery(self):
+        """并列指标一次确认，错误布局只返回契约路径，改用核验计划后落图。"""
+        analysis = self._orders_plan_payload(plan_id="pl_sales", title="分区统计", cal_id="cb_due")
+        plan = analysis["plans"][0]
+        analysis["calibers"].append(
+            {
+                **analysis["calibers"][0],
+                "id": "cb_avg",
+                "term": "平均应收",
+                "aggregate": "avg",
+                "statement": "平均应收金额",
+            }
+        )
+        plan["calibers"].append({**plan["calibers"][0], "caliber_id": "cb_avg", "as": "rw_avg"})
+        plan["metrics"].append({"id": "mt_avg", "caliber_id": "cb_avg"})
+        plan["outputs"].append(
+            {**plan["outputs"][1], "id": "ou_avg", "from": "mt_avg", "label": "平均应收"}
+        )
+        r = _send(
+            self.member_client,
+            "post",
+            "/boards",
+            {
+                "source_id": encode_id("source", self.source.id),
+                "client_message_id": str(uuid4()),
+                "text": "分区汇总及平均应收",
+            },
+        )
+        board = decode_id("board", r.json()["board_id"])
+        conv = decode_id("conversation", r.json()["conversation_id"])
+
+        def turn(name, args, text=None):
+            return OutboundResponse(
+                text=text,
+                public_notes=("检查布局。",) if text else ("Bearer ", "private_key", "金额 8888 元"),
+                tool_calls=(ToolCallSpec(tool_call_id=str(uuid4()), tool_name=name, args=args),),
+            )
+
+        backend = ScriptedTestBackend(
+            turn_responses=[
+                turn(
+                    "ask_user",
+                    {
+                        "kind": "choice",
+                        "prompt": r"请核对\n计算方式",
+                        "question_ids": [],
+                        "shared_analysis": analysis,
+                        "options": [
+                            {"id": c["id"], "caliber_id": c["id"], "label": c["term"]}
+                            for c in analysis["calibers"]
+                        ],
+                    },
+                ),
+                OutboundResponse(text="请核对。"),
+            ]
+        )
+        worker = Worker(worker_id="w-batch", verify_bootstrap=False, register_jobs=False)
+        with use_test_backend(backend):
+            self.assertTrue(worker.run_once())
+        clar = Clarification.objects.get(conversation_id=conv, status="open")
+        self.assertIn("\n", clar.prompt)
+        self.assertEqual(clar.options["options"][0]["id"], "op_confirm_all")
+        self.assertFalse(CaliberConfirmation.objects.filter(board_id=board).exists())
+        answer = _send(
+            self.member_client,
+            "post",
+            f"/clarifications/{encode_id('clarification', clar.id)}/answer",
+            {"client_message_id": str(uuid4()), "option_id": "op_confirm_all", "text": None},
+        )
+        self.assertEqual(answer.status_code, 200)
+        self.assertEqual(CaliberConfirmation.objects.filter(board_id=board).count(), 2)
+        history = _send(
+            self.member_client, "get", f"/conversations/{r.json()['conversation_id']}/messages"
+        )
+        self.assertEqual(
+            [
+                p["data"]["status"]
+                for m in history.json()["items"]
+                for p in m["parts"]
+                if p["type"] == "data-clarification"
+            ],
+            ["answered"],
+        )
+        for response in [
+            turn("submit_plan", {"plan_id": "pl_sales", "analysis": analysis}),
+            turn("edit_page", {"page": {"private_key": "private_value"}}, "开始排版。"),
+            turn("edit_page", {"auto_layout": True}, "重新排版。"),
+            OutboundResponse(text="已生成。"),
+        ]:
+            backend.push_turn_response(response)
+        result = mock.Mock(
+            execution_id=new_uuid(),
+            columns=tuple(ColumnInfo(o["id"], o["type"], o["label"]) for o in plan["outputs"]),
+            rows=[["甲", "16", "8"]],
+            totals=["合计", "16", "8"],
+        )
+        with (
+            use_test_backend(backend),
+            mock.patch("tao.query.service.run_plan_sync", return_value=result) as run,
+        ):
+            self.assertTrue(worker.run_once())
+        edits = [
+            m.tool_payload
+            for m in backend.recorded_requests[-1].messages
+            if m.tool_name == "edit_page"
+        ]
+        message = (
+            Message.objects.filter(conversation_id=conv, role="assistant").order_by("seq").last()
+        )
+        processes = [p for p in message.parts if p["type"] == "data-process"]
+        self.assertEqual(
+            [p["data"]["kind"] for p in processes],
+            ["progress", "tool", "progress", "tool", "progress", "tool", "progress"],
+        )
+        self.assertEqual(
+            [p["data"]["state"] for p in processes[1::2]], ["succeeded", "failed", "succeeded"]
+        )
+        self.assertNotIn("private", json.dumps(processes))
+        events = [
+            e.chunk
+            for e in TaskEvent.objects.filter(message_id=message.id).order_by("seq")
+            if e.chunk["type"] == "data-process"
+        ]
+        self.assertEqual(events[1::2], processes)
+        self.assertEqual([e["id"] for e in events[::2]], [p["id"] for p in processes])
+        self.assertTrue(all(e["data"]["state"] == "running" for e in events[::2]))
+        history = _send(
+            self.member_client, "get", f"/conversations/{r.json()['conversation_id']}/messages"
+        )
+        parts = history.json()["items"][-1]["parts"]
+        self.assertTrue(
+            all(not p["data"].get("debug") for p in parts if p["type"] == "data-process")
+        )
+        self.assertNotIn("notes", processes[0]["data"])
+        self.assertEqual(processes[2]["data"]["notes"], ["检查布局。"])
+        self.assertIn("工具 edit_page", processes[3]["data"]["debug"])
+        self.assertIn("错误 VALIDATION_FAILED", processes[3]["data"]["debug"])
+        self.assertIn("auto_layout=True", processes[5]["data"]["debug"])
+        with self.settings(ROOT_URLCONF="tao.local_urls"):
+            from tao.conversations.service import public_chunk
+
+            self.assertEqual(public_chunk(events[7]), processes[3])
+        expected = [
+            "pr_1",
+            "pr_2",
+            "pr_3",
+            "开始排版。",
+            "pr_4",
+            "pr_5",
+            "重新排版。",
+            "pr_6",
+            "pr_7",
+            "已生成。",
+        ]
+        self.assertEqual(
+            [p.get("text", p.get("id")) for p in parts if p["type"] in ("text", "data-process")],
+            expected,
+        )
+        chunks = TaskEvent.objects.filter(message_id=message.id).order_by("seq")
+        self.assertEqual(
+            [
+                e.chunk.get("delta", e.chunk["id"])
+                for e in chunks
+                if e.chunk["type"] == "text-delta"
+                or (e.chunk["type"] == "data-process" and e.chunk["data"]["state"] == "running")
+            ],
+            expected,
+        )
+        # 旧消息没有标题且不依赖画布，按执行与输出二元组回查受限元数据。
+        result_parts = [p for p in message.parts if p["type"] == "data-result"]
+        self.assertEqual([p["data"].pop("label") for p in result_parts], ["销售额", "平均应收"])
+        Message.objects.filter(id=message.id).update(parts=message.parts)
+
+        def history_labels():
+            response = _send(
+                self.member_client, "get", f"/conversations/{r.json()['conversation_id']}/messages"
+            )
+            return [
+                p["data"].get("label")
+                for p in response.json()["items"][-1]["parts"]
+                if p["type"] == "data-result"
+            ]
+
+        self.assertEqual(history_labels(), ["销售额", "平均应收"])
+        DataSource.objects.filter(id=self.source.id).update(
+            ai_scope_epoch=self.source.ai_scope_epoch + 1
+        )
+        self.assertEqual(history_labels(), [None, None])
+        self.assertEqual(edits[0]["path"], "page.schema")
+        self.assertNotIn("private", json.dumps(edits[0]))
+        self.assertTrue(edits[1]["ok"])
+        run.assert_called_once()
+        draft = BoardDraft.objects.get(board_id=board)
+        self.assertEqual(
+            draft.page["pages"][0]["widgets"][0]["binding"]["values"], ["ou_due", "ou_avg"]
+        )
+
+    def test_order_plan_contract_correction_and_duplicate_guard(self):
+        """同轮先提交错误结构，再纠正编号和定义，只有有效计划进入查询。"""
+        analysis = self._orders_plan_payload(plan_id="pl_orders", title="订单数量")
+        plan = analysis["plans"][0]
+        catalog = load_ai_catalog(self.source.id, user_id=self.member.id)
+        description = business_agent._handle_describe_tables(
+            catalog, {"table_ids": [plan["base"]["table"]]}
+        )
+        self.assertEqual(description["source"], plan["source"])
+        self.assertEqual(description["tables"][0]["grain"], plan["base"]["grain"])
+        schema = next(
+            t for t in business_agent.BUSINESS_TOOLS if t.name == "submit_plan"
+        ).parameters_json_schema
+        self.assertIn("plans", schema["properties"]["analysis"]["required"])
+        self.assertIn("from", schema["$defs"]["Output"]["properties"])
+        bad = {
+            **analysis,
+            "plans": [{**plan, "base": {"unknown_private_key": "private"}, "limit": 50000}],
+        }
+        submissions = [bad, bad, {**analysis, "plans": [{**plan, "id": "pl_other"}]}, analysis]
+        backend = ScriptedTestBackend(
+            turn_responses=[
+                OutboundResponse(
+                    tool_calls=(
+                        ToolCallSpec(
+                            tool_call_id=f"tc_{n}",
+                            tool_name="submit_plan",
+                            args={"analysis": value, "plan_id": "pl_orders"},
+                        ),
+                    )
+                )
+                for n, value in enumerate(submissions)
+            ]
+            + [OutboundResponse(text="核对完成。")]
+        )
+        r = _send(
+            self.member_client,
+            "post",
+            "/boards",
+            {
+                "source_id": catalog.source_ref,
+                "client_message_id": str(uuid4()),
+                "text": "统计各区订单数量",
+            },
+        )
+        self.assertEqual(r.status_code, 201)
+        worker = Worker(worker_id="w-correction", verify_bootstrap=False, register_jobs=False)
+        result = mock.Mock(
+            execution_id=new_uuid(),
+            columns=(
+                ColumnInfo("ou_reg", "text", "大区"),
+                ColumnInfo("ou_cnt", "integer", "订单数"),
+            ),
+            rows=[["华东", 8]],
+            totals=["合计", 8],
+        )
+        with (
+            use_test_backend(backend),
+            mock.patch("tao.query.service.run_plan_sync", return_value=result) as run,
+        ):
+            self.assertTrue(worker.run_once())
+        replies = [
+            [m.tool_payload for m in req.messages if m.tool_name == "submit_plan"][-1]
+            for req in backend.recorded_requests[1:]
+        ]
+        self.assertEqual(len(replies), 4)
+        self.assertIn(
+            {"stage": "schema", "path": "analysis.plans.0.base.grain", "rule": "missing"},
+            replies[0]["diagnostics"],
+        )
+        self.assertNotIn("unknown_private_key", json.dumps(replies[0]))
+        self.assertNotIn("private", json.dumps(replies[0]))
+        self.assertTrue(replies[1]["duplicate"])
+        self.assertEqual(replies[2]["diagnostics"][0]["stage"], "lookup")
+        self.assertTrue(replies[3]["verified"])
+        run.assert_called_once()
+        draft = BoardDraft.objects.get(board_id=decode_id("board", r.json()["board_id"]))
+        widgets = draft.page["pages"][0]["widgets"]
+        self.assertEqual([w["type"] for w in widgets], ["chart", "table"])
+        self.assertEqual(widgets[1]["binding"]["columns"], ["ou_reg", "ou_cnt"])
+        self.assertTrue(draft.analysis["plans"][0]["totals"])
+
+    def test_invalid_plan_execution_is_redacted_and_bounded(self):
+        """只转发可信的执行规则，超过本轮失败上限后不再执行。"""
+        plan = self._orders_plan_payload(plan_id="pl_err", title="订单数量")
+        r = _send(
+            self.member_client,
+            "post",
+            "/boards",
+            {
+                "source_id": encode_id("source", self.source.id),
+                "client_message_id": str(uuid4()),
+                "text": "统计各区订单数量",
+            },
+        )
+        self.assertEqual(r.status_code, 201)
+        backend = ScriptedTestBackend(
+            turn_responses=[
+                OutboundResponse(
+                    tool_calls=(
+                        ToolCallSpec(
+                            tool_call_id=f"tc_{n}",
+                            tool_name="submit_plan",
+                            args={
+                                "analysis": {
+                                    **plan,
+                                    "plans": [{**plan["plans"][0], "limit": n + 1}],
+                                },
+                                "plan_id": "pl_err",
+                            },
+                        ),
+                    )
+                )
+                for n in range(4)
+            ]
+            + [OutboundResponse(text="未获得核验结果。")]
+        )
+        worker = Worker(worker_id="w-limit", verify_bootstrap=False, register_jobs=False)
+        error = Problem(
+            "PLAN_INVALID",
+            "salary",
+            details={"rule": "ENGINE_UNSUPPORTED", "execution_id": "salary", "path": "salary"},
+        )
+        with (
+            use_test_backend(backend),
+            mock.patch("tao.query.service.run_plan_sync", side_effect=error) as run,
+        ):
+            self.assertTrue(worker.run_once())
+        replies = [
+            m.tool_payload
+            for m in backend.recorded_requests[-1].messages
+            if m.tool_name == "submit_plan"
+        ]
+        self.assertEqual(run.call_count, business_agent.MAX_PLAN_RETRIES)
+        self.assertEqual(
+            replies[0]["diagnostics"],
+            [{"stage": "execution", "path": "analysis.plans.0", "rule": "ENGINE_UNSUPPORTED"}],
+        )
+        self.assertNotIn("salary", json.dumps(replies))
+        self.assertFalse(replies[-2]["retryable"])
+        self.assertEqual(replies[-1]["error_code"], "PLAN_RETRY_LIMIT")
+
     def test_source_db_raw_error_never_leaks_column_name_to_model(self):
         # 源库底层报错携带未开放字段名 "salary"/"工资" 时，模型仅收到安全错误代码 SOURCE_UNAVAILABLE
         r = _send(
@@ -1937,6 +2346,9 @@ class BusinessConversationFlowTests(RealDbTestCase):
         msg = Message.objects.filter(conversation_id=conv_id, role="assistant").last()
         assert msg is not None
         self.assertEqual(msg.status, "aborted")
+        self.assertEqual(
+            [p["data"]["state"] for p in msg.parts if p["type"] == "data-process"], ["stopped"]
+        )
 
 
 # ========================================================================

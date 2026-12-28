@@ -5,3 +5,6 @@ __pycache__
 tests
 bin
 *.md
+
+tao/settings/local.py
+tao/local_urls.py
