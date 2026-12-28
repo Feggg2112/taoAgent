@@ -9,7 +9,7 @@ from django.db import DatabaseError, connection, transaction
 from django.test import TestCase
 
 DOC = (
-    Path(__file__).resolve().parents[3] / "docs/milestones/05-tao-agent/develop/shared/数据模型.md"
+    Path(__file__).resolve().parents[3] / "docs/develop/shared/数据模型.md"
 )
 _PG = {
     "int4": "integer", "int8": "bigint", "int2": "smallint", "bool": "boolean",

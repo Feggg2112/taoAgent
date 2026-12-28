@@ -1,4 +1,4 @@
-# 第五期本机销售样本
+# 第一期本机销售样本
 
 四库共用原有 Docker Compose 项目 `tao05sales`，由[同一份配置](compose.yaml)管理。Doris 有 FE 和 BE 两个容器，共 5 个服务。所有对外端口仅监听宿主机回环地址，不接入平台数据库。四库统一使用库名 `sales_lab` 和只读账号 `analyst`。
 
@@ -24,7 +24,7 @@ tools/sales/.venv/bin/python tools/sales/recheck.py --restart ms doris
 tools/sales/.venv/bin/python tools/sales/verify.py pg my ms doris
 ```
 
-在 `tools/sales` 目录执行 `docker compose ps` 查看，`docker compose stop` 暂停，`docker compose start` 启动，`docker compose restart` 重启。不要删除卷。若只复测原有双库，可继续用 `../../apps/api/.venv/bin/python verify.py`。
+在 `tools/sales` 目录执行 `docker compose ps` 查看，`docker compose stop` 暂停，`docker compose start` 启动，`docker compose restart` 重启。不要删除卷。
 
 ## 首次搭建（仅全新空环境）
 

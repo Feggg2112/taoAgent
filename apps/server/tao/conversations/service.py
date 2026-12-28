@@ -177,7 +177,8 @@ def public_chunk(chunk: dict[str, Any]) -> dict[str, Any]:
     """调用方已核验会话归属。仅回环开发服务允许会话本人查看白名单调试记录。"""
     from django.conf import settings
 
-    if chunk.get("type") == "data-process" and settings.ROOT_URLCONF != "tao.local_urls":
+    local = settings.ROOT_URLCONF == "tao.local_urls" and getattr(settings, "TAO_ENV", "") == "local"
+    if chunk.get("type") == "data-process" and not local:
         return {**chunk, "data": {k: v for k, v in chunk["data"].items() if k != "debug"}}
     return chunk
 

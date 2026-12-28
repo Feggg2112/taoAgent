@@ -10,7 +10,7 @@ from tao.api.errors import install
 api = NinjaAPI(
     title="Tao Agent",
     version="1.0",
-    description="第五期接口。约定见 docs/milestones/05-tao-agent/接口契约.md",
+    description="平台接口。约定见 docs/接口契约.md",
     urls_namespace="tao",
     docs_url=None,
     openapi_url="/openapi.json",

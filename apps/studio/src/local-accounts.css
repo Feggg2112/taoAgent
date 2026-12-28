@@ -4,7 +4,7 @@
   line-height: 1.5;
   container-type: inline-size;
 }
-.tao-panel :is(.tao-heading, .tao-controls, .tao-identity, .tao-row) {
+.tao-panel :is(.tao-heading, .tao-identity, .tao-row) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -13,7 +13,7 @@
   justify-content: space-between;
   margin-bottom: 10px;
 }
-.tao-panel :is(.tao-pair, .tao-list, .tao-identity) {
+.tao-panel :is(.tao-list, .tao-identity) {
   background: var(--rdt-surface);
   border: 1px solid var(--rdt-border);
   border-radius: var(--rdt-radius-lg);
@@ -90,38 +90,7 @@
   border-color: transparent;
   cursor: default;
 }
-.tao-panel :is(.tao-primary, .tao-identity .tao-avatar) {
+.tao-panel .tao-identity .tao-avatar {
   color: var(--rdt-on-accent);
   background: var(--rdt-accent);
-}
-.tao-panel .tao-primary:hover:not(:disabled) {
-  background: var(--rdt-accent-hover);
-}
-.tao-panel :is(.tao-pair, .tao-steps) {
-  display: grid;
-  gap: 14px;
-  justify-items: start;
-  min-width: 0;
-}
-.tao-panel .tao-pair {
-  padding: 22px;
-}
-.tao-panel .tao-controls {
-  flex-wrap: wrap;
-}
-.tao-panel .tao-command {
-  background: var(--rdt-code-bg);
-  padding: 12px;
-  border-radius: var(--rdt-radius-md);
-  overflow-wrap: anywhere;
-  user-select: text;
-  font-family: var(--rdt-font-mono);
-}
-@container (max-width: 340px) {
-  .tao-panel .tao-avatar {
-    display: none;
-  }
-  .tao-panel :is(.tao-row, .tao-identity, .tao-pair) {
-    padding: 12px;
-  }
 }

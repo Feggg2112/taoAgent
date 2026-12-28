@@ -1,4 +1,4 @@
-/* 全局样式入口：Tailwind、共享主题变量，以及第五期补充的状态色和外壳基线。 */
+/* 全局样式入口：Tailwind、共享主题变量，以及第一期补充的状态色和外壳基线。 */
 @import 'tailwindcss';
 @import '@agent-studio/ui/styles/tokens.css';
 @import './status.css';

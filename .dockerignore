@@ -12,13 +12,14 @@ __pycache__
 .ruff_cache
 .test-tools
 docs
-e2e/*.cjs
-e2e/node_modules
-config/models.json
-config/*.tmp
 .env
 .env.*
 
-deploy/tao/secrets/
+deploy/secrets/
 .pnpm-store/
 **/.env*
+
+storage/
+dev.local.toml
+deploy/postgres/db_owner
+deploy/postgres/db_readonly

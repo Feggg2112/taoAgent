@@ -14,7 +14,8 @@ export default defineConfig(({ mode, command }) => {
     define: {
       __MOCK__: JSON.stringify(mock),
       __LOCAL_ACCOUNTS__: JSON.stringify(
-        command === 'serve' && mode === 'development' && !mock && process.env.TAO_LOCAL_VITE === '1',
+        !mock && process.env.TAO_DEVTOOLS === '1' &&
+          ((command === 'serve' && mode === 'development') || mode === 'devtools'),
       ),
     },
     plugins: [
@@ -40,7 +41,7 @@ export default defineConfig(({ mode, command }) => {
     test: {
       environment: 'jsdom',
       environmentOptions: { jsdom: { url: 'http://localhost:5180/' } },
-      include: ['src/**/*.test.ts'],
+      include: ['tests/unit/**/*.test.ts'],
     },
   }
 })

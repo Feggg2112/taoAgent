@@ -1,82 +1,90 @@
-API_DIR := apps/api
-PYTHON ?= $(if $(wildcard $(API_DIR)/.venv/bin/python),.venv/bin/python,python3)
+.DEFAULT_GOAL := help
+COMPOSE := docker compose -f docker-compose.dev.yml
+SERVER := bash apps/server/bin/dev
+STUDIO := pnpm --filter @tao/studio
+ifeq ($(OS),Windows_NT)
+PYTHON ?= py -3
+LOCAL := cmd.exe /c dev.cmd
+else
+PYTHON ?= python3
+LOCAL := ./dev
+endif
 
-SERVER := apps/server/bin/dev
-TAO := docker compose -f docker-compose.tao.yml
+.PHONY: help install dev dev-studio secrets up down restart logs ps build build-studio dev-image \
+        lint lint-server format typecheck test-server test-studio contract clean
 
-.PHONY: install install-api install-web dev-api dev-web build lint lint-api lint-web format typecheck test-api e2e e2e-csv docker-build docker-up docker-dev docker-down \
-	lint-server test-server contract tao-secrets tao-up tao-down
+help:
+	@echo Tao Agent
+	@echo   install / dev / dev-studio    安装前端依赖 / 本机启动 / 仅启动前端
+	@echo   secrets / up / down          补齐密钥 / 构建并启动 / 停止并保留数据卷
+	@echo   build / restart / logs / ps  构建镜像 / 重启 / 跟踪日志 / 查看状态，可选 S=web
+	@echo   build-studio / dev-image     构建前端 / 构建后端检查镜像
+	@echo   lint / lint-server / format  前后端检查 / 后端检查 / 前后端格式化
+	@echo   typecheck / contract         前端类型检查 / 同步接口契约
+	@echo   test-server T=tests.test_common
+	@echo   test-studio T=tests/unit/renderer/format.test.ts
+	@echo   clean                        清理构建产物和工具缓存，保留数据与密钥
 
-install: install-api install-web
+install:
+	pnpm install --frozen-lockfile
 
-install-api:
-	cd $(API_DIR) && $(PYTHON) -m pip install -e ".[dev]"
+dev:
+	$(LOCAL) start
 
-install-web:
-	pnpm install
+dev-studio:
+	pnpm dev:studio
 
-dev-api:
-	cd $(API_DIR) && $(PYTHON) -m uvicorn app.main:app --host 127.0.0.1 --port 8765 --reload
+secrets:
+	$(PYTHON) deploy/init_secrets.py
 
-dev-web:
-	pnpm dev:web
+up: secrets
+	$(COMPOSE) up -d --build $(S)
+
+down:
+	$(COMPOSE) down
+
+restart:
+	$(COMPOSE) restart $(S)
+
+logs:
+	$(COMPOSE) logs --tail=100 -f $(S)
+
+ps:
+	$(COMPOSE) ps -a $(S)
 
 build:
+	$(COMPOSE) build $(S)
+
+build-studio:
 	pnpm build
 
-lint-api:
-	cd $(API_DIR) && $(PYTHON) -m ruff check app tests && $(PYTHON) -m ruff format --check app tests
+dev-image:
+	docker build -t tao-server-dev --target dev apps/server
 
-lint-web:
-	pnpm lint && pnpm format:check
+lint: lint-server
+	pnpm lint
 
-lint: lint-api lint-web lint-server
+lint-server:
+	$(SERVER) sh -c "ruff check . && ruff format --check . && lint-imports && python manage.py export_contract --check"
 
 format:
-	cd $(API_DIR) && $(PYTHON) -m ruff format app tests
+	$(SERVER) ruff format .
 	pnpm format
 
 typecheck:
 	pnpm typecheck
 
-test-api:
-	cd $(API_DIR) && $(PYTHON) -m unittest discover -s tests -v
-
-e2e:
-	pnpm e2e
-
-e2e-csv:
-	pnpm e2e:csv
-
-docker-build:
-	docker compose build
-
-docker-up:
-	docker compose up -d --build
-
-docker-dev:
-	docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
-
-docker-down:
-	docker compose down
-
-# ---- 第五期 Tao Agent ----
-lint-server:
-	$(SERVER) sh -c 'ruff check . && ruff format --check . && lint-imports && python manage.py export_contract --check'
-
-# 只跑受影响的模块：make test-server T="tests.test_common tests.test_schema"
 test-server:
+	$(if $(strip $(T)),,$(error 请指定 T=tests.test_common 等测试模块，全部后端测试用 T=tests))
 	$(SERVER) python manage.py test $(T)
+
+test-studio:
+	$(if $(strip $(T)),,$(error 请指定 T=tests/unit/renderer/format.test.ts 等路径，全部前端单测用 T=tests/unit))
+	$(STUDIO) test -- $(T)
 
 contract:
 	$(SERVER) python manage.py export_contract
-	pnpm --filter @tao/studio contract:types
+	$(STUDIO) contract:types
 
-tao-secrets:
-	python3 deploy/tao/init_secrets.py
-
-tao-up:
-	$(TAO) up -d --build
-
-tao-down:
-	$(TAO) down
+clean:
+	node tools/clean.mjs

@@ -17,7 +17,7 @@ async function start() {
   app.use(createPinia())
   app.use(VueQueryPlugin, { queryClient })
   app.use(createAppRouter(createWebHistory()))
-  if (__LOCAL_ACCOUNTS__ && location.hostname === '127.0.0.1') {
+  if (__LOCAL_ACCOUNTS__) {
     const { installAccounts } = await import('./local-accounts')
     installAccounts(app)
   }

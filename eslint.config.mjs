@@ -9,7 +9,7 @@ export default tseslint.config(
       '**/dist/**',
       '**/node_modules/**',
       '**/public/vendor/**',
-      'apps/web/src/vendor/**',
+      'apps/studio/src/api/schema.d.ts',
     ],
   },
   js.configs.recommended,

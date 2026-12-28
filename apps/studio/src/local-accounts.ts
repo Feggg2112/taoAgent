@@ -26,57 +26,18 @@ function element(tag: string, kind: string, text = '') {
   return node
 }
 
-function action(label: string, run: () => void, primary = false) {
+function action(label: string, run: () => void) {
   const button = document.createElement('button')
   button.type = 'button'
-  button.className = primary ? 'tao-action tao-primary' : 'tao-action'
+  button.className = 'tao-action'
   button.textContent = label
   button.onclick = run
   return button
 }
 
-export function showPairing(
-  root: HTMLElement,
-  command: string,
-  copy: (text: string) => Promise<boolean>,
-  refresh: () => void,
-) {
-  const card = element('section', 'pair')
-  const steps = element('div', 'steps')
-  const controls = element('div', 'controls')
-  const copyButton = action('复制命令', async () => {
-    copyButton.textContent = (await copy(command)) ? '已复制' : '请手动复制'
-  })
-  controls.append(copyButton, action('确认授权', refresh, true))
-  steps.append(
-    element('p', 'hint', '在项目根目录运行以下命令，再点击「确认授权」。'),
-    element('code', 'command', command),
-    controls,
-  )
-  const enable = action(
-    '开启账号切换',
-    () => {
-      enable.replaceWith(steps)
-      copyButton.focus()
-    },
-    true,
-  )
-  card.append(
-    element('span', 'badge', '未开启'),
-    element('strong', 'name', '授权当前浏览器'),
-    element(
-      'p',
-      'hint',
-      '本机终端确认后即可切换开发账号。授权最长 8 小时，仅批准你自己浏览器显示的编号。',
-    ),
-    enable,
-  )
-  root.replaceChildren(card)
-}
-
 export function showAccounts(root: HTMLElement, data: Roster, select: (id: string) => void) {
   const heading = element('div', 'heading')
-  heading.append(element('strong', 'name', '当前身份'), element('span', 'badge', '账号切换已开启'))
+  heading.append(element('strong', 'name', '当前身份'), element('span', 'badge', '开发环境 · 免密切换'))
   const list = element('section', 'list')
   const current = data.users.find((user) => user.id === data.current)
   function row(user: Roster['users'][number], active: boolean) {
@@ -94,7 +55,7 @@ export function showAccounts(root: HTMLElement, data: Roster, select: (id: strin
     if (active) item.append(element('span', 'current', '当前'))
     else {
       const button = action(
-        !user.is_active ? '已停用' : user.id === data.start ? '切回' : '切换',
+        !user.is_active ? '已停用' : !data.current ? '登录' : user.id === data.start ? '切回' : '切换',
         () => select(user.id),
       )
       button.disabled = !user.is_active
@@ -143,7 +104,7 @@ export function installAccounts(app: App) {
         title: '切换账号',
         icon: 'users',
         order: 0,
-        subtitle: '切换会刷新所有本机标签页，请先保存编辑。',
+        subtitle: '切换会刷新所有同源标签页，请先保存编辑。',
         render(root, ctx) {
           ctx.addStyle(panelStyles)
           root.classList.add('tao-panel')
@@ -151,20 +112,8 @@ export function installAccounts(app: App) {
           async function refresh() {
             if (busy) return
             busy = true
-            root.textContent = '正在读取本机账号…'
+            root.textContent = '正在读取开发账号…'
             try {
-              const device = await (
-                await request('/api/local/device', { cache: 'no-store' })
-              ).json()
-              if (!device.allowed) {
-                if (!/^[a-f0-9]{20}$/.test(device.code)) throw new Error()
-                const command =
-                  (navigator.platform.startsWith('Win') ? '.\\tao-local.cmd' : './tao-local') +
-                  ' allow ' +
-                  device.code
-                showPairing(root, command, (text) => ctx.copy(text), refresh)
-                return
-              }
               const data: Roster = await (await request(endpoint, { cache: 'no-store' })).json()
               if (data.current !== (session.user?.id ?? '')) {
                 root.textContent = '当前页面身份已过期，请刷新后再试。'
@@ -187,7 +136,7 @@ export function installAccounts(app: App) {
                 }
               })
             } catch {
-              root.textContent = '无法读取账号，请重新打开面板核对本机授权。'
+              root.textContent = '无法读取账号，请检查开发环境配置。'
             } finally {
               busy = false
             }

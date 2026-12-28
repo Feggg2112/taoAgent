@@ -1,20 +1,18 @@
 {
-  "name": "agent-studio-monorepo",
+  "name": "tao-agent",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.3.4",
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "dev:web": "pnpm --filter @agent-studio/web dev",
-    "build": "pnpm --filter @agent-studio/web build",
-    "typecheck": "pnpm --filter @agent-studio/web typecheck",
-    "lint": "eslint apps/web packages/ui",
-    "format": "prettier --write \"apps/web/src/**/*.{ts,vue,css,html}\" \"packages/ui/src/**/*.{ts,vue,css}\" \"e2e/**/*.cjs\"",
-    "format:check": "prettier --check \"apps/web/src/**/*.{ts,vue,css,html}\" \"packages/ui/src/**/*.{ts,vue,css}\" \"e2e/**/*.cjs\"",
-    "e2e": "pnpm --filter @agent-studio/e2e test:browser",
-    "e2e:csv": "pnpm --filter @agent-studio/e2e test:csv"
+    "dev:studio": "cd apps/studio && node --run dev",
+    "build": "cd apps/studio && node --run build",
+    "typecheck": "cd apps/studio && node --run typecheck",
+    "lint": "eslint apps/studio packages/ui",
+    "format": "prettier --write \"apps/studio/{src,tests}/**/*.{ts,vue,css,html}\" \"packages/ui/src/**/*.{ts,vue,css}\"",
+    "format:check": "prettier --check \"apps/studio/{src,tests}/**/*.{ts,vue,css,html}\" \"packages/ui/src/**/*.{ts,vue,css}\""
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",

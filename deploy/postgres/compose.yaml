@@ -1,0 +1,27 @@
+name: tao-dev-postgres
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    command: ["postgres", "-c", "max_connections=200"]
+    environment:
+      POSTGRES_USER: tao_owner
+      POSTGRES_DB: tao
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_owner
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --encoding=UTF8 --locale=C"
+    secrets: [db_owner]
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - data:/var/lib/postgresql
+      - ./init.sql:/docker-entrypoint-initdb.d/10-tao.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tao_owner", "-d", "tao"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  data:
+secrets:
+  db_owner:
+    file: ./db_owner

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900">
+  <title>08 只读分享 · 访客数据源维护暂停态 (P-20)</title>
+  <defs>
+    <filter id="shCard" x="-4%" y="-4%" width="108%" height="118%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15224d" flood-opacity="0.045"/></filter>
+    <filter id="shPop" x="-10%" y="-10%" width="120%" height="128%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#10152e" flood-opacity="0.16"/></filter>
+    <filter id="shDialog" x="-10%" y="-10%" width="120%" height="128%"><feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#101837" flood-opacity="0.24"/></filter>
+    <pattern id="dotGrid20" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="rgba(103,71,232,0.14)"/></pattern>
+    <pattern id="dotGrid16" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="rgba(103,71,232,0.14)"/></pattern>
+    <radialGradient id="washLeft" cx="14%" cy="0%" r="52%"><stop offset="0%" stop-color="#6747e8" stop-opacity="0.10"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="washRight" cx="88%" cy="10%" r="48%"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.09"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="landWash1" cx="4%" cy="60%" r="48%"><stop offset="0%" stop-color="#6747e8" stop-opacity="0.10"/><stop offset="100%" stop-color="#6747e8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="landWash2" cx="98%" cy="30%" r="52%"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.10"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="landWash3" cx="50%" cy="34%" r="32%"><stop offset="0%" stop-color="#ec4899" stop-opacity="0.055"/><stop offset="100%" stop-color="#ec4899" stop-opacity="0"/></radialGradient>
+    <linearGradient id="accentTitleGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6747e8"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1440" height="900" fill="#f4f5fa"/>
+  <rect x="0" y="0" width="1440" height="900" fill="#f4f5fa"/><g id="topbar"><rect x="0" y="0" width="1440" height="54" fill="#ffffff"/><line x1="0" y1="53.5" x2="1440" y2="53.5" stroke="#e3e5f0" stroke-width="1"/><g transform="translate(22,11.5) scale(0.4688,0.4688)" >
+  <defs>
+    <clipPath id="c6fClip_30_u1"><circle cx="32" cy="32" r="22"></circle></clipPath>
+    <linearGradient id="c6fDome_30_u1" x1="10" y1="10" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6747e8"></stop><stop offset="1" stop-color="#ec4899"></stop>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#c6fClip_30_u1)"><g transform="rotate(-45 32 32)">
+    <rect x="4" y="6" width="56" height="24.2" fill="url(#c6fDome_30_u1)"></rect>
+    <g class="c6f-r1"><rect x="2" y="33.3" width="30.5" height="4.8" rx="1.6" fill="#ec4899"></rect><rect x="35.3" y="33.3" width="26" height="4.8" rx="1.6" fill="#06b6d4"></rect></g>
+    <g class="c6f-r2"><rect x="2" y="40.9" width="23" height="3.7" rx="1.5" fill="#f59e0b"></rect><rect x="27.8" y="40.9" width="34" height="3.7" rx="1.5" fill="#6747e8"></rect></g>
+    <g class="c6f-r3"><rect x="2" y="47.3" width="33.5" height="2.6" rx="1.2" fill="#06b6d4"></rect><rect x="38.2" y="47.3" width="22" height="2.6" rx="1.2" fill="#f59e0b"></rect></g>
+    <g class="c6f-r4"><rect x="8" y="52.0" width="48" height="1.6" rx=".8" fill="#ec4899"></rect></g>
+  </g></g>
+</g><text x="61" y="30.7" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="15" font-weight="750" fill="#181b2e" letter-spacing="-0.3">Tao Agent</text><rect x="148.3" y="15.2" width="52.5" height="22.7" rx="11.3" fill="#fff8eb"/><rect x="148.8" y="15.7" width="51.5" height="21.7" rx="10.8" fill="none" stroke="#f4d7a1" stroke-width="1"/><text x="157.3" y="29.2" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="11.5" font-weight="550" fill="#9a5204">维护中</text><rect x="1332" y="13" width="92" height="27" rx="7" fill="#ffffff"/><rect x="1332.5" y="13.5" width="91" height="26" rx="7" fill="none" stroke="#e3e5f0" stroke-width="1"/><text x="1342" y="29.8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="12" font-weight="500" fill="#181b2e">退出访客预览</text></g><g id="main-stage"><rect x="0" y="54" width="1440" height="303.1" fill="#f4f5fa"/><rect x="0" y="54" width="1440" height="303.1" fill="url(#washLeft)"/><rect x="0" y="54" width="1440" height="303.1" fill="url(#washRight)"/><rect x="490" y="78" width="460" height="255.1" rx="14" fill="#ffffff" filter="url(#shCard)"/><rect x="490.5" y="78.5" width="459" height="254.1" rx="14" fill="none" stroke="#e3e5f0" stroke-width="1"/><rect x="693" y="109" width="54" height="54" rx="14" fill="#fff8eb"/><g transform="translate(711,127) scale(0.7500,0.7500)" fill="none" stroke="#9a5204" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"></path></g><text x="585" y="194.2" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="18" font-weight="730" fill="#181b2e">数据源临时维护中（已暂停访问）</text><text x="524.3" y="229.2" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#687089">当前看板依赖的数据源正由管理员维护，系统已暂时清空数据并暂</text><text x="551.3" y="250.8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13.5" font-weight="400" fill="#687089">停取数。维护结束后原链接将自动恢复，无需重新分享。</text><rect x="674.5" y="270.1" width="91" height="32" rx="8" fill="#6d51e8"/><text x="687.5" y="290.3" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif" font-size="13" font-weight="500" fill="#ffffff">返回工作区</text></g>
+</svg>

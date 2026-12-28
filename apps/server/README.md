@@ -1,6 +1,6 @@
-# Tao Agent 第五期后端
+# Tao Agent 后端
 
-Python 3.13 + Django 6.1。一份代码、两个进程：Web 处理页面请求和真实取数，Worker 处理对话、文件解析和结构读取。设计见[架构设计](../../docs/milestones/05-tao-agent/架构设计.md)，写法见[工程约定](../../docs/milestones/05-tao-agent/develop/工程约定.md)。
+Python 3.13 + Django 6.1。一份代码、两个进程：Web 处理页面请求和真实取数，Worker 处理对话、文件解析和结构读取。设计见[架构设计](../../docs/架构设计.md)，写法见[工程约定](../../docs/develop/工程约定.md)。
 
 ## 启动
 
@@ -9,13 +9,13 @@ Python 3.13 + Django 6.1。一份代码、两个进程：Web 处理页面请求�
 首次生成本机密钥，已存在的不覆盖：
 
 ```bash
-python3 deploy/tao/init_secrets.py
+python3 deploy/init_secrets.py
 ```
 
 构建并启动全部服务，入口 <http://localhost:8780>：
 
 ```bash
-docker compose -f docker-compose.tao.yml up -d --build
+docker compose -f docker-compose.dev.yml up -d --build
 ```
 
 首次启动后按[项目 README](../../README.md#前后端联调) 创建管理员。应用容器不挂载源码，修改后重新构建。
@@ -23,13 +23,13 @@ docker compose -f docker-compose.tao.yml up -d --build
 样本数据截至 2026-12-26。日期过了之后，用 `TAO_BUSINESS_NOW` 固定“本月”：
 
 ```bash
-TAO_BUSINESS_NOW=2026-12-26T12:00:00 docker compose -f docker-compose.tao.yml up -d
+TAO_BUSINESS_NOW=2026-12-26T12:00:00 docker compose -f docker-compose.dev.yml up -d
 ```
 
 停掉 Worker，已保存的页面仍能重新取数、筛选和下钻：
 
 ```bash
-docker compose -f docker-compose.tao.yml stop worker
+docker compose -f docker-compose.dev.yml stop worker
 ```
 
 | 服务 | 作用 | 网络 |
@@ -41,9 +41,9 @@ docker compose -f docker-compose.tao.yml stop worker
 | `db` | 平台库 PostgreSQL 18 | 只在内部 |
 | `migrate` | 一次性：迁移并设置应用账号密码 | 只在内部 |
 
-平台里登记源库时，主机填 `source-gateway`，端口与源库相同。新增源库要先在 [source-gateway.conf](../../deploy/tao/source-gateway.conf) 加一项。
+平台里登记源库时，主机填 `source-gateway`，端口与源库相同。新增源库要先在 [source-gateway.conf](../../deploy/source-gateway.conf) 加一项。
 
-`deploy/tao/secrets/` 不进代码库。主密钥丢失后，已保存的源库密码、模型密钥和分享链接都解不开，要与数据库备份分开保管。
+`deploy/secrets/` 不进代码库。主密钥丢失后，已保存的源库密码、模型密钥和分享链接都解不开，要与数据库备份分开保管。
 
 ## 检查
 

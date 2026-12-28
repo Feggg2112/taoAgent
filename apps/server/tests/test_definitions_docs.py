@@ -11,7 +11,7 @@ from tao.definitions.analysis import Analysis
 from tao.definitions.interaction import Interaction
 from tao.definitions.page import PageDoc
 
-DOCS = Path(__file__).resolve().parents[3] / "docs/milestones/05-tao-agent/develop"
+DOCS = Path(__file__).resolve().parents[3] / "docs/develop"
 
 
 def examples(path: Path) -> list[dict]:

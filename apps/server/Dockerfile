@@ -18,13 +18,13 @@ CMD ["bash"]
 
 # 导入方向检查。两个运行镜像都依赖它的产物，违规导入会让构建失败，而不是等到上线后才发现
 FROM dev AS check
-COPY . .
+COPY --exclude=tao/local_urls.py --exclude=tao/settings/local.py . .
 RUN lint-imports > /tmp/import-check.txt || (cat /tmp/import-check.txt && exit 1)
 
 FROM base AS web
 RUN uv sync --frozen --no-default-groups
 COPY --from=check /tmp/import-check.txt /opt/import-check.txt
-COPY . .
+COPY --exclude=tao/local_urls.py --exclude=tao/settings/local.py . .
 # agent 包只随 Worker 发布，Web 镜像里没有它，也没有任何模型 SDK
 RUN rm -rf tao/agent && useradd --uid 10001 --create-home tao \
     && mkdir -p /data/staging /data/files && chown -R tao /data
@@ -33,10 +33,16 @@ ENV DJANGO_SETTINGS_MODULE=tao.settings.web
 EXPOSE 8000
 CMD ["uvicorn", "tao.asgi:application", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
 
+# 只有开发目标包含免密快切入口，正式 web 和 worker 均不复制。
+FROM web AS web-dev
+COPY tao/local_urls.py ./tao/
+COPY tao/settings/local.py ./tao/settings/
+ENV DJANGO_SETTINGS_MODULE=tao.settings.local TAO_ENV=development
+
 FROM base AS worker
 RUN uv sync --frozen --no-default-groups --group worker
 COPY --from=check /tmp/import-check.txt /opt/import-check.txt
-COPY . .
+COPY --exclude=tao/local_urls.py --exclude=tao/settings/local.py . .
 RUN useradd --uid 10001 --create-home tao \
     && mkdir -p /data/staging /data/files && chown -R tao /data
 USER tao

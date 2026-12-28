@@ -1,9 +1,5 @@
 """仅用独立测试库验证本机身份切换。"""
 
-import os
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
 from django.test import Client, override_settings
 
 from tao.audit.models import AuditLog
@@ -14,23 +10,18 @@ PATH = "/api/local/accounts"
 HOST = "127.0.0.1:5181"
 
 
-@override_settings(ROOT_URLCONF="tao.local_urls", TAO_PUBLIC_URL=f"http://{HOST}")
+@override_settings(
+    ROOT_URLCONF="tao.local_urls",
+    TAO_PUBLIC_URL=f"http://{HOST}",
+    TAO_ENV="local",
+    TAO_DEVTOOLS=True,
+)
 class SwitchTests(RealDbTestCase):
     def setUp(self):
-        temp = TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        self.grant = Path(temp.name) / "browser"
-        self.enterContext(override_settings(TAO_LOCAL_GRANT=str(self.grant)))
         self.client = Client(enforce_csrf_checks=True, HTTP_HOST=HOST)
         self.admin = make_user("localadmin", role="admin")
         self.member = make_user("member")
         self.disabled = make_user("disabled", is_active=False)
-
-    def pair(self):
-        data = self.client.get("/api/local/device").json()
-        self.assertFalse(data["allowed"])
-        self.grant.write_text(data["code"])
-        self.assertTrue(self.client.get("/api/local/device").json()["allowed"])
 
     def authenticate(self, user):
         session = self.client.session
@@ -55,17 +46,13 @@ class SwitchTests(RealDbTestCase):
         self.assertEqual(self.switch(self.member).status_code, 404)
 
     def test_boundaries(self):
-        self.assertEqual(self.client.get(PATH).status_code, 403)
-        self.authenticate(self.member)
-        self.assertEqual(self.client.get(PATH).status_code, 403)
-        self.assertEqual(self.switch(self.admin).status_code, 403)
         self.authenticate(self.admin)
-        self.assertEqual(self.client.get(PATH).status_code, 403)
-        self.pair()
+        self.assertEqual(self.client.get(PATH).status_code, 200)
         for headers in (
             {"REMOTE_ADDR": "10.1.1.1"},
             {"HTTP_X_FORWARDED_FOR": "127.0.0.1"},
             {"HTTP_HOST": "localhost"},
+            {"HTTP_SEC_FETCH_SITE": "cross-site"},
             {"HTTP_ORIGIN": "http://evil.test"},
         ):
             self.assertEqual(self.client.get(PATH, **headers).status_code, 404)
@@ -74,7 +61,6 @@ class SwitchTests(RealDbTestCase):
 
     def test_round_trip(self):
         self.authenticate(self.admin)
-        self.pair()
         self.assertEqual(self.client.head(PATH).status_code, 204)
         roster = self.client.get(PATH).json()
         self.assertEqual(roster["current"], self.client.get("/api/v1/session").json()["user"]["id"])
@@ -96,23 +82,32 @@ class SwitchTests(RealDbTestCase):
         )
 
     def test_anonymous_and_member(self):
-        self.pair()
         self.assertEqual(self.client.get(PATH).json()["current"], "")
         self.assertEqual(self.switch(self.member).status_code, 204)
         self.assertEqual(self.switch(self.admin).status_code, 204)
-        self.grant.unlink()
-        self.assertEqual(self.switch(self.member).status_code, 403)
 
-    def test_device_binding(self):
-        self.pair()
-        other = Client(HTTP_HOST=HOST)
-        other.cookies["tao_local_browser"] = self.grant.read_text()
-        self.assertEqual(other.get(PATH).status_code, 403)
-        os.utime(self.grant, (1, 1))
-        self.assertEqual(self.client.get(PATH).status_code, 403)
+    def test_disabled_and_production(self):
+        for options in ({"TAO_DEVTOOLS": False}, {"TAO_ENV": "production"}):
+            with self.settings(**options):
+                self.assertEqual(self.client.get(PATH).status_code, 404)
+                self.assertEqual(self.switch(self.admin).status_code, 404)
+
+    @override_settings(TAO_ENV="development", TAO_PUBLIC_URL="https://dev.example.test")
+    def test_development_proxy(self):
+        self.client = Client(
+            enforce_csrf_checks=True,
+            HTTP_HOST="dev.example.test",
+            REMOTE_ADDR="10.0.0.2",
+            HTTP_ORIGIN="https://dev.example.test",
+            HTTP_X_FORWARDED_PROTO="https",
+        )
+        self.assertEqual(self.client.get(PATH).json()["current"], "")
+        self.assertEqual(self.client.post(PATH).status_code, 403)
+        self.assertEqual(self.switch(self.disabled).status_code, 403)
+        self.assertEqual(self.switch(self.admin).status_code, 204)
+        self.assertEqual(self.client.get(PATH, HTTP_ORIGIN="https://evil.test").status_code, 404)
 
     def test_stale_session(self):
-        self.pair()
         self.authenticate(self.member)
         self.member.session_epoch += 1
         self.member.save(update_fields=["session_epoch"])

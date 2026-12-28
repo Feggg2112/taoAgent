@@ -1,7 +1,7 @@
-<!-- collab:generated 3.4.0 sha=fa5b4d2af7bf BEGIN：本块由 collab 生成。要改规则，请让 AI 用 collab 重新生成，不要手改本块。collab：.agents/skills/collab/ · https://github.com/rinova-studio/rinova-skills -->
+<!-- collab:generated 3.4.0 sha=192233999105 BEGIN：本块由 collab 生成。要改规则，请让 AI 用 collab 重新生成，不要手改本块。collab：.agents/skills/collab/ · https://github.com/rinova-studio/rinova-skills -->
 # AGENTS.md
 
-Agent Studio：本机单用户 Excel 查询页设计器，支持 Excel 和 CSV 数据（Monorepo + Docker）。技术栈：Python 3.11、FastAPI、Vue 3、TypeScript、Vite、Vue Router、Pinia、Axios、Tailwind CSS v4、shadcn-vue（Reka UI）、@lucide/vue、SheetJS、Docker。
+Tao Agent：支持数据库、Excel 和 CSV 的对话分析与看板平台。技术栈：Python 3.13、Django、PostgreSQL、Vue 3、TypeScript、Vite、Pinia、Tailwind CSS、Docker。
 
 与用户沟通使用简体中文；文档和日志使用简体中文，代码标识保留原文。
 
@@ -33,8 +33,7 @@ Agent Studio：本机单用户 Excel 查询页设计器，支持 Excel 和 CSV �
 ## 硬约束
 
 - 按角色分工写入。跨角色只可同步本次变更必需的链接、改名或笔误，记入日志。语义变化交负责人，需求取舍问用户。
-- 开发编写单元测试，可以执行受影响的已有和新增单元测试做自检；正式执行、测试报告和回归由测试负责，开发不执行 E2E。
-- 测试负责编写 E2E，配置命令后执行。
+- 开发编写单元测试，可以执行受影响的已有和新增单元测试做自检；正式执行、测试报告和回归由测试负责。
 - 仅执行已配置的测试，按影响范围做增量，用户明确要求才跑全量。
 - 根层文档只写现行最终形态，不链接里程碑；已归档的里程碑不回改，不作现行依据。
 - 在当前分支工作，不擅自切换或新建分支。
@@ -61,7 +60,7 @@ Agent Studio：本机单用户 Excel 查询页设计器，支持 Excel 和 CSV �
 - [ ] 没有 commit，也没有 push。
 <!-- collab:generated END -->
 
-<!-- collab:state BEGIN config_sha=5b3cd85479d3 source_sha=e929fd3a1d5d -->
+<!-- collab:state BEGIN config_sha=0b77910aca92 source_sha=3523a334adf0 -->
 <!-- collab:state END -->
 
 ## 项目补充

@@ -22,7 +22,7 @@ from tao.definitions.interaction import Interaction
 from tao.definitions.page import PageDoc
 
 ROOT = Path(__file__).resolve().parents[3]
-DOCS = ROOT / "docs/milestones/05-tao-agent/develop"
+DOCS = ROOT / "docs/develop"
 #: 验收参考日期
 BUSINESS_NOW = "2026-12-26T12:00:00"
 

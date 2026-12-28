@@ -1,33 +1,128 @@
-services:
-  api:
-    command:
-      [
-        "uvicorn",
-        "app.main:app",
-        "--host",
-        "0.0.0.0",
-        "--port",
-        "8765",
-        "--reload",
-      ]
-    ports:
-      - "127.0.0.1:8765:8765"
-    volumes:
-      - ./apps/api/app:/app/app
-      - ./config:/app/config
+# Tao Agent Docker 开发环境。
+# 首次：python3 deploy/init_secrets.py && docker compose -f docker-compose.dev.yml up -d --build
+# 入口：http://localhost:8780
+name: tao-agent
 
-  web:
-    image: node:22-alpine
-    build: !reset null
-    working_dir: /workspace
+x-server-env: &server-env
+  TAO_DB_HOST: db
+  TAO_DB_NAME: tao
+  TAO_SECRET_KEY_FILE: /run/secrets/secret_key
+  TAO_MASTER_KEYS_FILE: /run/secrets/master_keys
+  TAO_PUBLIC_URL: ${TAO_PUBLIC_URL:-http://localhost:8780}
+  TAO_ALLOWED_HOSTS: ${TAO_ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+  TAO_COOKIE_SECURE: ${TAO_COOKIE_SECURE:-1}
+  # 固定“本月”等业务时间，验收和演示时设置，如 2026-12-26T12:00:00
+  TAO_BUSINESS_NOW: ${TAO_BUSINESS_NOW:-}
+  TAO_FORCE_LIVE_READ: ${TAO_FORCE_LIVE_READ:-0}
+  TAO_MODEL_PRIVATE_HOSTS: ${TAO_MODEL_PRIVATE_HOSTS:-}
+
+services:
+  db:
+    image: postgres:18-alpine
     environment:
-      VITE_API_TARGET: http://api:8765
-    command: sh -c "corepack enable && pnpm install --filter @agent-studio/web... && pnpm --filter @agent-studio/web dev"
-    ports: !override
-      - "127.0.0.1:5173:5173"
+      POSTGRES_DB: tao
+      POSTGRES_USER: tao_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_owner
+    command: ["-c", "max_connections=200"]
+    secrets: [db_owner]
+    volumes: ["dbdata:/var/lib/postgresql"]
+    networks: [app]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -U tao_owner -d tao"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # 一次性步骤：迁移，并给两个应用账号设置密码
+  migrate:
+    image: tao-agent-web
+    build: { context: ./apps/server, target: web }
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py set_runtime_passwords"]
+    environment:
+      <<: *server-env
+      DJANGO_SETTINGS_MODULE: tao.settings.migrate
+      TAO_DB_USER: tao_owner
+      TAO_DB_PASSWORD_FILE: /run/secrets/db_owner
+      TAO_WEB_PASSWORD_FILE: /run/secrets/db_web
+      TAO_WORKER_PASSWORD_FILE: /run/secrets/db_worker
+    secrets: [db_owner, db_web, db_worker, secret_key, master_keys]
+    networks: [app]
+    depends_on:
+      db: { condition: service_healthy }
+
+  # 只在 app 网络里，没有外网出口，因此访问不到任何模型地址
+  web:
+    image: tao-agent-web-dev
+    build: { context: ./apps/server, target: web-dev }
+    environment:
+      <<: *server-env
+      TAO_DEVTOOLS: ${TAO_DEVTOOLS:-0}
+      TAO_DB_USER: tao_web
+      TAO_DB_PASSWORD_FILE: /run/secrets/db_web
+    secrets: [db_web, secret_key, master_keys]
     volumes:
-      - ./:/workspace
-      - web_node_modules:/workspace/node_modules
+      - staging:/data/staging
+      - files:/data/files:ro
+    networks: [app]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  worker:
+    image: tao-agent-worker
+    build: { context: ./apps/server, target: worker }
+    environment:
+      <<: *server-env
+      TAO_DB_USER: tao_worker
+      TAO_DB_PASSWORD_FILE: /run/secrets/db_worker
+    secrets: [db_worker, secret_key, master_keys]
+    volumes:
+      - staging:/data/staging
+      - files:/data/files
+    networks: [app, outbound]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+  source-gateway:
+    image: nginx:1.29-alpine
+    volumes: ["./deploy/source-gateway.conf:/etc/nginx/nginx.conf:ro"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [app, outbound]
+    restart: unless-stopped
+
+  proxy:
+    image: tao-agent-proxy-dev
+    build:
+      context: .
+      dockerfile: deploy/proxy.Dockerfile
+      args:
+        TAO_DEVTOOLS: ${TAO_DEVTOOLS:-0}
+    ports: ["127.0.0.1:8780:8080"]
+    networks: [app, edge]
+    depends_on:
+      web: { condition: service_healthy }
+    restart: unless-stopped
+
+networks:
+  edge: {}
+  outbound: {}
+  app: { internal: true }
 
 volumes:
-  web_node_modules:
+  dbdata:
+  staging:
+  files:
+
+secrets:
+  db_owner: { file: ./deploy/secrets/db_owner }
+  db_web: { file: ./deploy/secrets/db_web }
+  db_worker: { file: ./deploy/secrets/db_worker }
+  secret_key: { file: ./deploy/secrets/secret_key }
+  master_keys: { file: ./deploy/secrets/master_keys }

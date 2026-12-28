@@ -1,0 +1,5 @@
+[postgres]
+# 复制为 dev.local.toml。通过 SSH 隧道连接服务器，改为 false 恢复本机模式。
+enabled = true
+host = "127.0.0.1"
+port = 55433

@@ -13,11 +13,7 @@ dist/
 .test-tools/
 
 # Local secrets & runtime temp files
-.env
-.env.*
 !.env.example
-config/models.json
-config/*.tmp
 
 # OS & Editors
 .DS_Store
@@ -25,3 +21,7 @@ Thumbs.db
 
 # Local pnpm cache
 .pnpm-store/
+
+/storage/
+/deploy/postgres/db_owner
+/deploy/postgres/db_readonly

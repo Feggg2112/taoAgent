@@ -2002,9 +2002,11 @@ class BusinessConversationFlowTests(RealDbTestCase):
         self.assertIn("工具 edit_page", processes[3]["data"]["debug"])
         self.assertIn("错误 VALIDATION_FAILED", processes[3]["data"]["debug"])
         self.assertIn("auto_layout=True", processes[5]["data"]["debug"])
-        with self.settings(ROOT_URLCONF="tao.local_urls"):
-            from tao.conversations.service import public_chunk
+        from tao.conversations.service import public_chunk
 
+        with self.settings(ROOT_URLCONF="tao.local_urls", TAO_ENV="development"):
+            self.assertNotIn("debug", public_chunk(events[7])["data"])
+        with self.settings(ROOT_URLCONF="tao.local_urls", TAO_ENV="local"):
             self.assertEqual(public_chunk(events[7]), processes[3])
         expected = [
             "pr_1",

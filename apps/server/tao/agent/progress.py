@@ -91,7 +91,7 @@ class ProcessTrace:
     def __init__(self, emit: Callable[[dict[str, Any]], None]) -> None:
         self.emit = emit
         self.debug = os.environ.get("DJANGO_SETTINGS_MODULE") == "tao.settings.test" or (
-            os.environ.get("TAO_DB_HOST") == "127.0.0.1" and bool(os.environ.get("TAO_LOCAL_GRANT"))
+            os.environ.get("TAO_ENV") == "local" and os.environ.get("TAO_DEVTOOLS") == "1"
         )
         self.index = 0
         self.text_index = 0
